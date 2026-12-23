@@ -218,7 +218,11 @@
     const CHECKOUT_JS = 'https://www.blockonomics.co/js/checkout.js';
     // Mirrors MAX_UNCONFIRMED_CREDIT_USD in api/constants.py.
     const INSTANT_MAX_USD = 20;
+    // Mirrors UNDERPAYMENT_TOLERANCE in api/constants.py.
+    const UNDERPAYMENT_TOLERANCE = 0.01;
     let quote = null;
+    // Our QR code is standing in for a widget that could not load.
+    let fallback = false;
     let timer = null;
 
     function setStatus(state, text) {
@@ -247,18 +251,55 @@
       $('pay').hidden = false;
     }
 
+    function useFallback() {
+      fallback = true;
+      showQuote();
+      render(quote);
+    }
+
+    function renderAmount(q) {
+      $('amount').textContent = `${q.amount_btc} BTC`;
+      $('address').textContent = q.address;
+      $('wallet').href = q.bip21;
+
+      const code = qrcode(0, 'M');
+      code.addData(q.bip21);
+      code.make();
+      $('qr').innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }
+
+    // Without the widget, the price lock and any shortfall are ours to show.
+    // Polling goes on after expiry: a payment may already be on its way, and
+    // asking for the same amount again reprices this same address.
+    function renderFallback(q) {
+      if (q.received_satoshis > 0) {
+        $('pay').hidden = true;
+        $('fine').hidden = true;
+        const short = q.amount_satoshis - q.received_satoshis;
+        setStatus('waiting', short > q.amount_satoshis * UNDERPAYMENT_TOLERANCE
+          ? `Received ${q.received_satoshis} sats, which looks about ${short} sats short. To see and pay what is left, allow blockonomics.co in your ad blocker and reload this page.`
+          : 'Payment seen. Credits are added once the full amount confirms, usually within 30 minutes.');
+        return;
+      }
+      const left = timeLeft(q.expires_at);
+      $('pay').hidden = !left;
+      $('fine').hidden = !left;
+      if (left) setStatus('waiting', `Waiting for payment · price valid for ${left}`);
+      else setStatus('expired', `This price has expired, so do not send the old amount. ${COPY.renew} If you already paid, keep this page open.`);
+    }
+
     // Payment intents are paid in Blockonomics' own widget, which reprices and
     // handles underpayment. If it cannot load, our QR code still works.
     function mountWidget(q) {
       const script = document.createElement('script');
       script.src = CHECKOUT_JS;
-      script.onerror = showQuote;
+      script.onerror = useFallback;
       script.onload = () => {
         try {
           $('widget').hidden = false;
           Blockonomics.checkout({ msg_area: 'widget', intent_id: q.intent_id, onPaymentDetected: load });
         } catch {
-          showQuote();
+          useFallback();
         }
       };
       document.head.append(script);
@@ -266,19 +307,13 @@
 
     function render(q) {
       const firstRender = !quote;
+      const repriced = firstRender || quote.amount_satoshis !== q.amount_satoshis;
       quote = q;
 
+      if (repriced) renderAmount(q);
       if (firstRender) {
         $('title').textContent = `Buy ${q.quota} credits`;
         $('lede').textContent = `$${q.usd} in Bitcoin · 1 credit = 1 inbox for 30 days`;
-        $('amount').textContent = `${q.amount_btc} BTC`;
-        $('address').textContent = q.address;
-        $('wallet').href = q.bip21;
-
-        const code = qrcode(0, 'M');
-        code.addData(q.bip21);
-        code.make();
-        $('qr').innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
         if (q.intent_id && q.usd > INSTANT_MAX_USD) {
           $('fine-when').textContent = 'Credits are added after two confirmations, usually within 30 minutes.';
         }
@@ -299,6 +334,7 @@
         setStatus('credited', `${q.settled ? 'Payment confirmed.' : 'Payment seen on the network.'} ${COPY.ready}`);
         return stop();
       }
+      if (fallback) return renderFallback(q);
       if (q.intent_id) {
         // The widget shows the countdown and any shortfall itself.
         if (q.received_satoshis > 0) {
