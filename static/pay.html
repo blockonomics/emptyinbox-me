@@ -101,6 +101,9 @@
       border-radius: 0.6rem;
     }
     .wallet:hover { background: var(--color-primary-dark); }
+    /* A phone cannot scan its own screen. Elsewhere the QR code is enough. */
+    #widget-wallet { display: none; margin-top: 1rem; }
+    @media (pointer: coarse) { #widget-wallet:not([hidden]) { display: block; } }
 
     dl { margin-top: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
     dt { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -169,6 +172,7 @@
     <p class="lede" id="lede"></p>
 
     <div id="widget" hidden></div>
+    <a class="wallet" id="widget-wallet" hidden>Open in wallet</a>
 
     <div id="pay" hidden>
       <div class="qr" id="qr" role="img" aria-label="QR code for this Bitcoin payment"></div>
@@ -288,6 +292,15 @@
       else setStatus('expired', `This price has expired, so do not send the old amount. ${COPY.renew} If you already paid, keep this page open.`);
     }
 
+    // The widget's QR code is a wallet link, but nothing on a phone says so.
+    // Its link is copied, not built from our quote: the widget reprices itself.
+    function syncWidgetWallet(q) {
+      const link = $('widget').querySelector('a[href^="bitcoin:"]');
+      const usable = link && !fallback && !q.quota_credited && !q.revoked;
+      $('widget-wallet').hidden = !usable;
+      if (usable) $('widget-wallet').href = link.href;
+    }
+
     // Payment intents are paid in Blockonomics' own widget, which reprices and
     // handles underpayment. If it cannot load, our QR code still works.
     function mountWidget(q) {
@@ -311,6 +324,7 @@
       quote = q;
 
       if (repriced) renderAmount(q);
+      syncWidgetWallet(q);
       if (firstRender) {
         $('title').textContent = `Buy ${q.quota} credits`;
         $('lede').textContent = `$${q.usd} in Bitcoin · 1 credit = 1 inbox for 30 days`;
