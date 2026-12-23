@@ -117,7 +117,7 @@
     <header>
       <span class="blog-case-tag">Use Case</span>
       <h1>Giving a LangChain Agent an Email Inbox</h1>
-      <p class="post-meta">Updated September 9, 2026 · 6 min read</p>
+      <p class="post-meta">Updated December 23, 2026 · 6 min read</p>
     </header>
 
     <div class="blog-tldr">
@@ -143,7 +143,7 @@
 
       <h2>Three tools</h2>
 
-      <pre><code>import os, re, time, requests
+      <pre><code>import os, time, requests
 from langchain_core.tools import tool
 
 API = "https://emptyinbox.me/api"
@@ -160,18 +160,19 @@ def create_inbox() -&gt; str:
 
 @tool
 def wait_for_message(address: str, timeout_seconds: int = 60) -&gt; str:
-    """Block until an email arrives at the address, then return its text body.
+    """Block until an email arrives at the address, then return its text and main link.
 
     Poll inside the tool rather than asking the model to retry: one call, one
     decision, no tokens spent on waiting.
     """
+    params = {"inbox": address, "limit": 1}
     deadline = time.monotonic() + timeout_seconds
     while time.monotonic() &lt; deadline:
-        r = requests.get(f"{API}/messages", headers=HEADERS, timeout=10)
+        r = requests.get(f"{API}/messages", headers=HEADERS, params=params, timeout=10)
         r.raise_for_status()
         for m in r.json():
-            if m["inbox"] == address:
-                return f"From: {m['sender']}\nSubject: {m['subject']}\n\n{m['text_body']}"
+            link = f"Link: {m['action_url']}\n" if m["action_url"] else ""
+            return f"From: {m['sender']}\nSubject: {m['subject']}\n{link}\n{m['text']}"
         time.sleep(3)
     return f"No email arrived at {address} within {timeout_seconds} seconds."
 
@@ -182,6 +183,8 @@ def list_inboxes() -&gt; list:
     r = requests.get(f"{API}/inboxes", headers=HEADERS, timeout=10)
     r.raise_for_status()
     return r.json()</code></pre>
+
+      <p>The <code>inbox</code> parameter filters on the server, so other mail on the account never hides the message you want. <code>text</code> is readable even when the email is HTML only, and <code>action_url</code> carries the confirmation link.</p>
 
       <p>Bind them the usual way and the agent handles the rest.</p>
 
