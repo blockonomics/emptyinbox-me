@@ -33,3 +33,27 @@ function showCopyFeedback(button) {
     button.style.color = originalColor;
   }, 1000);
 }
+
+/**
+ * Copy text that is still being fetched. Call it inside the click handler:
+ * Safari only allows a clipboard write that starts there, so the pending text
+ * is handed over as a promise. Resolves to whether the copy worked.
+ */
+export async function copyWhenReady(textPromise) {
+  try {
+    if (window.ClipboardItem && navigator.clipboard?.write) {
+      const blob = textPromise.then((text) => new Blob([text], { type: "text/plain" }));
+      blob.catch(() => {}); // the caller reports a failed fetch itself
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      return true;
+    }
+  } catch {
+    // Fall through: some browsers reject a promise here but allow writeText.
+  }
+  try {
+    await navigator.clipboard.writeText(await textPromise);
+    return true;
+  } catch {
+    return false;
+  }
+}

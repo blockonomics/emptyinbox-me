@@ -53,9 +53,9 @@ export async function createNavbar() {
     // Logged in → show all except Login
     linksToRender = NAV_LINKS.filter((link) => link.label !== "Login");
   } else {
-    // Not logged in → show all except Inboxes, Settings, Messages
+    // Not logged in → show all except Inbox and Settings
     linksToRender = NAV_LINKS.filter(
-      (link) => !["Inboxes", "Settings", "Messages"].includes(link.label)
+      (link) => !["Inbox", "Settings"].includes(link.label)
     );
   }
 

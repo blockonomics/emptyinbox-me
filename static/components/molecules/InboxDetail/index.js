@@ -1,5 +1,6 @@
 import { createElement } from "../../../utils/domHelpers.js";
 import { keepInbox } from "../../../services/apiService.js";
+import { copyToClipboard } from "../../../utils/clipboard.js";
 import { showToast } from "../../atoms/Toast/index.js";
 import { KEEP_INBOX_CREDITS } from "../../../utils/constants.js";
 import { confirmDialog } from "../../atoms/ConfirmDialog/index.js";
@@ -7,59 +8,55 @@ import { formatCredits, getCreditBalance, setCreditBalance } from "../../../util
 
 const DAY_MS = 86400000;
 
-function lifetimeLabel(inbox) {
-  if (inbox.permanent) return { text: "Permanent", tone: "permanent" };
-  if (inbox.expired) return { text: "Expired · no longer receiving mail", tone: "expired" };
-  const days = Math.ceil((new Date(inbox.expires_at) - Date.now()) / DAY_MS);
-  const text = days <= 1 ? "Expires within a day" : `Expires in ${days} days`;
-  return { text, tone: days <= 7 ? "soon" : "temporary" };
-}
-
-export function createInboxPreview(inbox) {
-  const container = createElement("div", "inbox-card");
-
-  const createdDate = new Date(inbox.created_at).toLocaleString("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  container.innerHTML = `
-    <div class="inbox-header">
-      <div class="inbox-email">
-        <span class="email-address" title="${inbox.inbox}">${inbox.inbox}</span>
-        <button class="copy-email" onclick="copyInboxEmail('${inbox.inbox}', this)" title="Copy email">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-            <path d="M4 16c-1.1 0-2-.9-2 2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-          </svg>
-        </button>
-      </div>
-      <div class="inbox-created">Created: ${createdDate}</div>
-    </div>
-  `;
-
+/** `text` for the open inbox, `short` for a row in the list. */
+export function lifetimeLabel(inbox) {
   // Inboxes from before expiry existed come back without the field; treat
   // them as what they are, permanent.
-  if (inbox.permanent === undefined) return container;
+  if (inbox.permanent === undefined || inbox.permanent) {
+    return { text: "Permanent", short: "Permanent", tone: "permanent" };
+  }
+  if (inbox.expired) {
+    return { text: "Expired · no longer receiving mail", short: "Expired", tone: "expired" };
+  }
+  const days = Math.ceil((new Date(inbox.expires_at) - Date.now()) / DAY_MS);
+  const text = days <= 1 ? "Expires within a day" : `Expires in ${days} days`;
+  return { text, short: text, tone: days <= 7 ? "soon" : "temporary" };
+}
+
+/**
+ * Header for the open inbox: address, copy, lifetime and the keep action.
+ * onChange runs after the inbox is made permanent.
+ */
+export function createInboxDetail(inbox, { onChange }) {
+  const container = createElement("div", "inbox-detail");
+
+  const top = createElement("div", "inbox-detail-top");
+  const address = createElement("h2", "inbox-detail-address");
+  address.textContent = inbox.inbox;
+  const copy = createElement("button", "btn btn-secondary btn-sm");
+  copy.type = "button";
+  copy.textContent = "Copy address";
+  copy.addEventListener("click", () => copyToClipboard(inbox.inbox, copy));
+  top.append(address, copy);
 
   const life = lifetimeLabel(inbox);
   const footer = createElement("div", "inbox-lifetime");
-  footer.innerHTML = `<span class="lifetime-badge lifetime-${life.tone}">${life.text}</span>`;
-  if (!inbox.permanent) {
+  const badge = createElement("span", `lifetime-badge lifetime-${life.tone}`);
+  badge.textContent = life.text;
+  footer.appendChild(badge);
+
+  if (life.tone !== "permanent") {
     const keep = createElement("button", "keep-inbox-btn");
     keep.type = "button";
     keep.textContent = inbox.expired
       ? `Restore permanently · ${KEEP_INBOX_CREDITS} credits`
       : `Keep permanently · ${KEEP_INBOX_CREDITS} credits`;
     keep.title = "Keep this address receiving mail forever, e.g. for password resets";
-    keep.addEventListener("click", () => onKeep(inbox, keep, footer));
+    keep.addEventListener("click", () => onKeep(inbox, keep, onChange));
     footer.appendChild(keep);
   }
-  container.appendChild(footer);
 
+  container.append(top, footer);
   return container;
 }
 
@@ -77,7 +74,7 @@ async function offerPurchase(have) {
   if (buy) document.getElementById("buy-quota-btn")?.click();
 }
 
-async function onKeep(inbox, button, footer) {
+async function onKeep(inbox, button, onChange) {
   const balance = getCreditBalance();
   if (balance !== null && balance < KEEP_INBOX_CREDITS) return offerPurchase(balance);
 
@@ -97,9 +94,10 @@ async function onKeep(inbox, button, footer) {
   try {
     const { status, ok, body } = await keepInbox(inbox.inbox);
     if (ok) {
-      footer.innerHTML = `<span class="lifetime-badge lifetime-permanent">Permanent</span>`;
+      Object.assign(inbox, { permanent: true, expired: false, expires_at: null });
       if (typeof body.inbox_quota === "number") setCreditBalance(body.inbox_quota);
       showToast("Inbox is now permanent");
+      onChange();
       return;
     }
     if (status === 402) {
@@ -114,26 +112,3 @@ async function onKeep(inbox, button, footer) {
   }
   button.disabled = false;
 }
-
-// Global copy function for inbox email
-window.copyInboxEmail = async function (email, button) {
-  try {
-    await navigator.clipboard.writeText(email);
-
-    const originalContent = button.innerHTML;
-    button.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <polyline points="20,6 9,17 4,12"></polyline>
-      </svg>
-      <span class="copy-text">Copied!</span>
-    `;
-    button.classList.add("copied");
-
-    setTimeout(() => {
-      button.innerHTML = originalContent;
-      button.classList.remove("copied");
-    }, 1500);
-  } catch (err) {
-    console.error("Failed to copy inbox email:", err);
-  }
-};

@@ -8,7 +8,6 @@ export const ROUTES = {
   LOGIN_TO_BUY: "/login.html?next=buy",
   SETTINGS: "/settings.html",
   PRICING: "/pricing.html",
-  MESSAGES: "/messages.html",
   API_DOCS: "/docs.html",
   BLOG: "/blog/",
   USE_CASES: "/use-cases/",
@@ -24,8 +23,7 @@ export const TEXT = {
 
 export const NAV_LINKS = [
   { label: "Login", href: ROUTES.LOGIN },
-  { label: "Messages", href: ROUTES.MESSAGES },
-  { label: "Inboxes", href: ROUTES.INBOXES },
+  { label: "Inbox", href: ROUTES.INBOXES },
   { label: "Settings", href: ROUTES.SETTINGS },
   { label: "Pricing", href: ROUTES.PRICING },
   { label: "Docs", href: ROUTES.API_DOCS },
