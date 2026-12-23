@@ -100,7 +100,7 @@ Tools: `create_inbox`, `list_inboxes`, `list_messages`, `get_message`,
 ## Comparisons
 
 Facts below were checked against each vendor's own pricing or documentation
-pages on 2026-09-09. EmptyInbox is receive-only: it cannot send email, has no
+pages on 2026-09-09, and Boomlify, MailSlurp and MCP support on 2026-12-23. EmptyInbox is receive-only: it cannot send email, has no
 private domains and no SMS.
 
 - vs MailSlurp: https://emptyinbox.me/compare/mailslurp-alternative.html
@@ -111,8 +111,8 @@ private domains and no SMS.
   Mailinator's free inboxes are public and readable by anyone; private inboxes
   start at $79/mo billed yearly. EmptyInbox inboxes are private to the API key
   that created them on every tier.
-- Five options compared: https://emptyinbox.me/compare/disposable-email-api-comparison.html
-  EmptyInbox, mail.tm, Mailinator, MailSlurp and Mailosaur on price, privacy,
+- Six options compared: https://emptyinbox.me/compare/disposable-email-api-comparison.html
+  EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur on price, privacy,
   sending and agent support.
 
 ## Typical Agent Workflow

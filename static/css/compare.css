@@ -106,6 +106,12 @@
   line-height: 1.55;
 }
 
+/* Six products: tighter cells keep the table inside the desktop column. */
+.cmp-table-wide th,
+.cmp-table-wide td {
+  padding-inline: 0.65rem;
+}
+
 .cmp-table thead th {
   font-weight: 600;
   font-size: 0.8rem;

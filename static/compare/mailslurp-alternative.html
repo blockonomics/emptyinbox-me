@@ -125,7 +125,7 @@
     <header>
       <span class="blog-case-tag">Comparison</span>
       <h1>EmptyInbox as a MailSlurp Alternative</h1>
-      <p class="post-meta">Updated September 9, 2026 · 6 min read</p>
+      <p class="post-meta">Updated December 23, 2026 · 6 min read</p>
     </header>
 
     <div class="blog-tldr">
@@ -174,7 +174,7 @@
             <tr>
               <th scope="row">Free tier</th>
               <td class="cmp-own">5 inbox credits</td>
-              <td>50 permanent inboxes, 500 inbound emails/mo</td>
+              <td>100 new inboxes and 250 inbound emails/mo, temporary only</td>
             </tr>
             <tr>
               <th scope="row">Payment</th>
@@ -189,12 +189,12 @@
             <tr>
               <th scope="row">Send email</th>
               <td class="cmp-own">No</td>
-              <td>Yes, external sending on paid plans</td>
+              <td>Yes, external sending from $69/mo (Pro)</td>
             </tr>
             <tr>
               <th scope="row">MCP server</th>
               <td class="cmp-own">Yes, <code>npx emptyinbox-mcp</code></td>
-              <td>No first-party MCP server</td>
+              <td>Yes, hosted, with browser sign-in</td>
             </tr>
             <tr>
               <th scope="row">Blocking wait for mail</th>
@@ -204,7 +204,7 @@
             <tr>
               <th scope="row">Private domains</th>
               <td class="cmp-own">No</td>
-              <td>Yes</td>
+              <td>Yes, on paid plans</td>
             </tr>
             <tr>
               <th scope="row">SMS testing</th>
@@ -224,11 +224,11 @@
           </tbody>
         </table>
       </div>
-      <p class="cmp-asof">MailSlurp plan details checked September 9, 2026 against their public pricing page. Verify before budgeting.</p>
+      <p class="cmp-asof">MailSlurp plan details checked December 23, 2026 against their public pricing page. Verify before budgeting.</p>
 
       <h2>Where the cost difference actually shows up</h2>
-      <p>Subscription pricing is a poor fit for bursty work. An agent that runs a hundred signups in one week and then nothing for a month still pays twelve times a year on a monthly plan. Prepaid credits match that shape better: $5 covers a hundred inboxes, and the balance sits there until something uses it.</p>
-      <p>It cuts the other way at volume. A team creating thousands of inboxes a month, every month, on a plan with unlimited permanent inboxes will do better on a subscription. Run the numbers at your real inbox count rather than trusting either vendor's framing.</p>
+      <p>Subscription pricing is a poor fit for bursty work. An agent that runs a hundred signups in one week and then nothing for a month still pays twelve times a year on a monthly plan. Prepaid credits match that shape better: $5 covers a hundred inboxes, and the balance sits there until something uses it. Check MailSlurp's free tier first, though: if 100 new inboxes a month covers you, it costs nothing.</p>
+      <p>It cuts the other way at volume. MailSlurp's $19.99 Starter plan includes 500 new inboxes a month, so past about 400 a month, every month, the subscription is cheaper. Run the numbers at your real inbox count rather than trusting either vendor's framing.</p>
 
       <h2>Migrating a test suite</h2>
       <p>The shape of the code barely changes. Create an inbox, use the address, wait for mail, read the body.</p>
