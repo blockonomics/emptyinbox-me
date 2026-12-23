@@ -117,7 +117,7 @@
     <header>
       <span class="blog-case-tag">Use Case</span>
       <h1>Email Verification in an n8n Workflow</h1>
-      <p class="post-meta">Updated September 9, 2026 · 5 min read</p>
+      <p class="post-meta">Updated December 23, 2026 · 5 min read</p>
     </header>
 
     <div class="blog-tldr">
@@ -142,10 +142,10 @@
       <ol>
         <li><strong>Create inbox</strong> — HTTP Request, POST, returns the address as plain text</li>
         <li><strong>Do the thing</strong> — whatever your workflow already did, using that address</li>
-        <li><strong>List messages</strong> — HTTP Request, GET, returns everything on the account</li>
-        <li><strong>If</strong> — did a message for this address arrive yet?</li>
+        <li><strong>List messages</strong> — HTTP Request, GET, filtered to that address</li>
+        <li><strong>If</strong> — did a message arrive yet?</li>
         <li><strong>Wait</strong> — 5 seconds on the false branch, then back to step 3</li>
-        <li><strong>Extract</strong> — pull the code or link out of the message body</li>
+        <li><strong>Extract</strong> — read the code or link off the message</li>
       </ol>
 
       <h2>Credentials</h2>
@@ -164,21 +164,25 @@
       <p>Reference the result downstream as <code>{{ $json.data.trim() }}</code>, or whatever field name you gave the string output.</p>
 
       <h2>Nodes 3 to 5: the polling loop</h2>
-      <p>The list endpoint returns every message on the account, so filter to the address this run created.</p>
+      <p>In the List messages node, use method GET and URL <code>https://emptyinbox.me/api/messages</code>, then add two query parameters so only the newest message for this run's address comes back.</p>
+
+      <pre><code>inbox = {{ $('Create inbox').first().json.data.trim() }}
+limit = 1</code></pre>
+
+      <p>Turn on <strong>Always Output Data</strong> in that node's settings. While the inbox is empty the response has no items, and without this setting n8n stops there instead of looping. The If node then checks whether a message came through:</p>
 
       <pre><code>// If node, condition (JavaScript expression)
-{{ $json.some(m =&gt; m.inbox === $('Create inbox').item.json.data.trim()) }}</code></pre>
+{{ Boolean($json.id) }}</code></pre>
 
       <p>True branch continues to extraction. False branch goes to a Wait node set to 5 seconds, whose output connects back to the List messages node. That backward connection is the loop.</p>
       <p>Give the loop a ceiling. n8n will happily cycle forever if the mail never arrives, so either cap the workflow with an execution timeout or keep a counter in static data and fail the run past a threshold.</p>
 
       <h2>Node 6: extract the code</h2>
-      <p>A Set node with an expression is usually enough. For a six digit code:</p>
+      <p>The API has already found the code, so a Set node with one expression is enough:</p>
 
-      <pre><code>{{ $json.find(m =&gt; m.inbox === $('Create inbox').item.json.data.trim())
-     .text_body.match(/\b\d{6}\b/)[0] }}</code></pre>
+      <pre><code>{{ $json.code }}</code></pre>
 
-      <p>For a confirmation link, match on a URL pattern instead and feed the result into an HTTP Request node that visits it. Messages also carry <code>html_body</code>, <code>subject</code>, <code>sender</code> and <code>timestamp</code> if you need to assert on more than the body text.</p>
+      <p>For a confirmation link, use <code>{{ $json.action_url }}</code> instead and feed it into an HTTP Request node that visits it. Messages also carry <code>text</code>, <code>html_body</code>, <code>subject</code>, <code>sender</code> and <code>timestamp</code> if you need to assert on more than the body text.</p>
 
       <h2>Cost of a scheduled workflow</h2>
       <p>One inbox credit is consumed per inbox created, not per message received. A workflow that runs hourly and creates one inbox per run spends about 720 credits a month, which is $36. If the runs do not each need a fresh identity, create one inbox and reuse the address across runs, which costs a single credit.</p>
