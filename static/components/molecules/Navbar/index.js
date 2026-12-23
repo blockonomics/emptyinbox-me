@@ -147,7 +147,12 @@ async function checkAuthStatus() {
     }
   } catch (error) {
     console.error("Auth check failed:", error);
-    clearAllAuthData();
-    return { isAuthenticated: false };
+    // Only a 401 means the session is gone. A dropped connection or a server
+    // error says nothing about it, so keep the user signed in.
+    if (error.status === 401) {
+      clearAllAuthData();
+      return { isAuthenticated: false };
+    }
+    return { isAuthenticated: true };
   }
 }

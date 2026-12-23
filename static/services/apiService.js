@@ -29,12 +29,19 @@ export async function fetchUserData() {
 }
 
 // 📬 Fetch messages
-export async function fetchMessages() {
+// `since` (unix seconds) returns only messages newer than that.
+export async function fetchMessages({ since } = {}) {
   // The endpoint pages by default; the list view shows the whole history.
-  const response = await fetch(`${API_BASE_URL}/api/messages?limit=200`, {
+  const params = new URLSearchParams({ limit: "200" });
+  if (since) params.set("since", String(since));
+  const response = await fetch(`${API_BASE_URL}/api/messages?${params}`, {
     credentials: "include",
   });
-  if (!response.ok) throw new Error("Failed to fetch messages");
+  if (!response.ok) {
+    const err = new Error("Failed to fetch messages");
+    err.status = response.status;
+    throw err;
+  }
   return response.json();
 }
 
