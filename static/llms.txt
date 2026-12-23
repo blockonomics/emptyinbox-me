@@ -80,7 +80,7 @@ Tools: `create_inbox`, `list_inboxes`, `list_messages`, `get_message`,
 - `POST /api/inbox` — create a new inbox, returns the address as plain text (`?format=json` for `{inbox, expires_at, ...}`)
 - `POST /api/inbox/{address}/keep` — make an inbox permanent for 30 credits
 - `GET /api/inboxes` — list all inboxes `[{inbox, created_at, expires_at, permanent, expired}]`
-- `GET /api/messages` — list all messages `[{id, inbox, subject, text_body, html_body, sender, timestamp}]`
+- `GET /api/messages` — list messages, newest first `[{id, inbox, subject, sender, timestamp, code, action_url, links, text, text_body, html_body}]`. Optional query: `inbox` (one address), `since` (Unix timestamp), `limit` (default 50, max 200), `include_body` (default true)
 - `GET /api/message/{id}` — get full message content
 - `GET /api/payments/bundles` — credit prices, no auth required
 - `POST /api/payments/quote` — get a Bitcoin address, amount, and `pay_url` to buy credits `{usd}`
@@ -120,8 +120,8 @@ private domains and no SMS.
 0. `POST /api/auth/register` → get an API key, once, and store it
 1. `POST /api/inbox` → get a disposable address
 2. Use that address in an external signup or verification flow
-3. `GET /api/messages` → poll until the verification email appears
-4. Read the code or link from `text_body` or `html_body`
+3. `GET /api/messages?inbox=<address>` → poll until the verification email appears
+4. Read `code` or `action_url` off the message; fall back to `text` if both are null
 
 The MCP `wait_for_message` tool handles the polling loop automatically.
 
