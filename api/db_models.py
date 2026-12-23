@@ -192,11 +192,13 @@ class UsdtOrder(db.Model):
 
 
 class BtcPaymentIntent(db.Model):
-    """A BTC quota purchase. Keyed by the per-order address, which is the only
-    join key the Blockonomics callback carries."""
+    """A BTC quota purchase. Keyed by the per-order address, the only join key
+    the address callback carries. Purchases made through the Payment Intents
+    API also have an intent_id, which is what the intent callback carries."""
     __tablename__ = 'btc_payment_intents'
 
     address = db.Column(db.String(64), primary_key=True)
+    intent_id = db.Column(db.String(64), unique=True)   # null for address-based quotes
     user_id = db.Column(db.String(255), nullable=False, index=True)
     bundle = db.Column(db.String(32), nullable=False)
     quota = db.Column(db.Integer, nullable=False)

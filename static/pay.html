@@ -72,6 +72,24 @@
     }
     .qr svg { width: 100%; height: 100%; display: block; }
 
+    /* Blockonomics checkout widget, in this page's colours. The widget injects
+       its own defaults, so these need the id to outrank them. */
+    #widget { padding-top: 1.25rem; }
+    #widget blockonomics-checkout {
+      --bk-font: inherit;
+      --bk-bg: var(--color-surface);
+      --bk-fg: var(--color-text-primary);
+      --bk-muted: var(--color-text-muted);
+      --bk-accent: var(--color-primary);
+      --bk-accent-fg: var(--color-text-inverse);
+      --bk-border: var(--color-border);
+      --bk-width: 100%;
+    }
+    /* Scanners need dark on light in both themes. */
+    #widget .blockonomics_qr_col { background: oklch(1 0 0); padding: 0.4rem; border-radius: 0.4rem; }
+    /* This page is nothing but the payment, so there is nothing to close to. */
+    #widget .blockonomics_close { display: none; }
+
     .wallet {
       display: block;
       text-align: center;
@@ -150,6 +168,8 @@
     <h1 id="title">Loading payment…</h1>
     <p class="lede" id="lede"></p>
 
+    <div id="widget" hidden></div>
+
     <div id="pay" hidden>
       <div class="qr" id="qr" role="img" aria-label="QR code for this Bitcoin payment"></div>
       <a class="wallet" id="wallet" href="#">Open in wallet</a>
@@ -169,8 +189,8 @@
     <p class="status" id="status" data-state="waiting" role="status" aria-live="polite" hidden></p>
 
     <p class="fine" id="fine" hidden>
-      Send the exact amount. Credits are added as soon as the payment is seen
-      on the network, usually within seconds, before it confirms.
+      Send the exact amount. <span id="fine-when">Credits are added as soon as the payment is seen
+      on the network, usually within seconds, before it confirms.</span>
       <span id="fine-who">Keep this page open or close it: your agent can check the payment itself.</span>
     </p>
 
@@ -195,7 +215,14 @@
       renew: 'Ask your agent for a new one.',
     };
     const POLL_MS = 5000;
+    const CHECKOUT_JS = 'https://www.blockonomics.co/js/checkout.js';
+    // Mirrors MAX_UNCONFIRMED_CREDIT_USD in api/constants.py.
+    const INSTANT_MAX_USD = 20;
+    // Mirrors UNDERPAYMENT_TOLERANCE in api/constants.py.
+    const UNDERPAYMENT_TOLERANCE = 0.01;
     let quote = null;
+    // Our QR code is standing in for a widget that could not load.
+    let fallback = false;
     let timer = null;
 
     function setStatus(state, text) {
@@ -219,22 +246,79 @@
       return `${m}:${String(s).padStart(2, '0')}`;
     }
 
+    function showQuote() {
+      $('widget').hidden = true;
+      $('pay').hidden = false;
+    }
+
+    function useFallback() {
+      fallback = true;
+      showQuote();
+      render(quote);
+    }
+
+    function renderAmount(q) {
+      $('amount').textContent = `${q.amount_btc} BTC`;
+      $('address').textContent = q.address;
+      $('wallet').href = q.bip21;
+
+      const code = qrcode(0, 'M');
+      code.addData(q.bip21);
+      code.make();
+      $('qr').innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }
+
+    // Without the widget, the price lock and any shortfall are ours to show.
+    // Polling goes on after expiry: a payment may already be on its way, and
+    // asking for the same amount again reprices this same address.
+    function renderFallback(q) {
+      if (q.received_satoshis > 0) {
+        $('pay').hidden = true;
+        $('fine').hidden = true;
+        const short = q.amount_satoshis - q.received_satoshis;
+        setStatus('waiting', short > q.amount_satoshis * UNDERPAYMENT_TOLERANCE
+          ? `Received ${q.received_satoshis} sats, which looks about ${short} sats short. To see and pay what is left, allow blockonomics.co in your ad blocker and reload this page.`
+          : 'Payment seen. Credits are added once the full amount confirms, usually within 30 minutes.');
+        return;
+      }
+      const left = timeLeft(q.expires_at);
+      $('pay').hidden = !left;
+      $('fine').hidden = !left;
+      if (left) setStatus('waiting', `Waiting for payment · price valid for ${left}`);
+      else setStatus('expired', `This price has expired, so do not send the old amount. ${COPY.renew} If you already paid, keep this page open.`);
+    }
+
+    // Payment intents are paid in Blockonomics' own widget, which reprices and
+    // handles underpayment. If it cannot load, our QR code still works.
+    function mountWidget(q) {
+      const script = document.createElement('script');
+      script.src = CHECKOUT_JS;
+      script.onerror = useFallback;
+      script.onload = () => {
+        try {
+          $('widget').hidden = false;
+          Blockonomics.checkout({ msg_area: 'widget', intent_id: q.intent_id, onPaymentDetected: load });
+        } catch {
+          useFallback();
+        }
+      };
+      document.head.append(script);
+    }
+
     function render(q) {
       const firstRender = !quote;
+      const repriced = firstRender || quote.amount_satoshis !== q.amount_satoshis;
       quote = q;
 
+      if (repriced) renderAmount(q);
       if (firstRender) {
         $('title').textContent = `Buy ${q.quota} credits`;
         $('lede').textContent = `$${q.usd} in Bitcoin · 1 credit = 1 inbox for 30 days`;
-        $('amount').textContent = `${q.amount_btc} BTC`;
-        $('address').textContent = q.address;
-        $('wallet').href = q.bip21;
-
-        const code = qrcode(0, 'M');
-        code.addData(q.bip21);
-        code.make();
-        $('qr').innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-        $('pay').hidden = false;
+        if (q.intent_id && q.usd > INSTANT_MAX_USD) {
+          $('fine-when').textContent = 'Credits are added after two confirmations, usually within 30 minutes.';
+        }
+        if (!q.intent_id) showQuote();
+        else if (!q.quota_credited && !q.revoked) mountWidget(q);
         $('fine').hidden = false;
       }
 
@@ -244,10 +328,19 @@
       }
       if (q.quota_credited) {
         $('pay').hidden = true;
+        $('widget').hidden = true;
         $('fine').hidden = true;
         $('title').textContent = `${q.quota} credits added`;
         setStatus('credited', `${q.settled ? 'Payment confirmed.' : 'Payment seen on the network.'} ${COPY.ready}`);
         return stop();
+      }
+      if (fallback) return renderFallback(q);
+      if (q.intent_id) {
+        // The widget shows the countdown and any shortfall itself.
+        if (q.received_satoshis > 0) {
+          setStatus('waiting', 'Payment seen. Credits are added once the full amount confirms, usually within 30 minutes.');
+        }
+        return;
       }
       if (q.received_satoshis > 0) {
         const short = q.amount_satoshis - q.received_satoshis;

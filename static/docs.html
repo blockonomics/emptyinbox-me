@@ -680,7 +680,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
       <!-- Payments -->
       <section class="docs-section" id="payments">
         <h2>Payments</h2>
-        <p>Agents buy credits with Bitcoin without leaving the API. Credits are added as soon as the payment is seen on the network &mdash; there is no wait for confirmations, unless the transaction signals Replace-By-Fee.</p>
+        <p>Agents buy credits with Bitcoin without leaving the API. Payments up to $20 are credited as soon as they are seen on the network. Larger ones are credited after two confirmations, usually within 30 minutes.</p>
 
         <div class="endpoint" id="payments-bundles">
           <div class="endpoint-header">
@@ -736,7 +736,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/quote</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>usd</code>, a whole-dollar amount from 1 to 100. A <code>bundle</code> id also works; <code>usd</code> takes precedence. Idempotent per purchase: calling it again while a quote for the same amount is open returns the same address rather than issuing a new one. Quotes expire after 15 minutes.</p>
+            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>usd</code>, a whole-dollar amount from 1 to 100. A <code>bundle</code> id also works; <code>usd</code> takes precedence. Idempotent per purchase: calling it again while a quote for the same amount is open returns the same address rather than issuing a new one. The price is locked until <code>expires_at</code>, 5 to 15 minutes; after that, request the quote again before paying.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -782,7 +782,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/status/{address}</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description"><code>quota_credited</code> is what matters for creating inboxes &mdash; it can be true while <code>settled</code> is still false, because credit is granted at zero confirmations. <code>revoked</code> means a provisional credit was reversed after the transaction failed to confirm within 6 hours.</p>
+            <p class="endpoint-description"><code>quota_credited</code> is what matters for creating inboxes &mdash; it can be true while <code>settled</code> is still false, because payments up to $20 are credited at zero confirmations. <code>revoked</code> means a provisional credit was reversed after the transaction failed to confirm within 6 hours.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>

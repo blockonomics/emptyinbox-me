@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from datetime import datetime, timedelta
+from decimal import Decimal
 import hmac
 import math
 import secrets
@@ -13,6 +14,7 @@ from constants import (
     QUOTE_TTL_MINUTES, UNDERPAYMENT_TOLERANCE, MAX_PROVISIONAL_INTENTS,
     MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS, SITE_URL,
     USDT_ORDER_TTL_MINUTES, USDT_MATCH_DAYS, USDT_OFFSET_MAX,
+    MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS,
 )
 from db_models import (
     User, UserSession, PaymentStatus, BtcPaymentIntent, PaymentCallback, UsdtOrder,
@@ -103,6 +105,100 @@ def new_btc_address():
                       headers=blockonomics_headers(), timeout=15)
     check(r, f'new_address(match_callback={match_callback!r})')
     return r.json()['address']
+
+
+# --- Payment Intents API ---
+#
+# Set INTENT_MATCH_CALLBACK to sell through it; unset, quotes are made from raw
+# addresses as before. The value picks the Blockonomics store, which must be
+# its own store with only a BTC wallet: all USDT quotes on a store share one
+# address and belong to whoever submits the txhash first, so a stranger could
+# claim a buyer's payment. USDT keeps its own unique-amount flow below.
+
+def intent_match_callback():
+    return os.getenv('INTENT_MATCH_CALLBACK', '')
+
+
+def api_data(r, what):
+    return check(r, what).json()['data']
+
+
+def create_payment_intent(usd, reference):
+    return api_data(requests.post(
+        f'{BLOCKONOMICS_API}/v2/payment_intents', headers=blockonomics_headers(), timeout=15,
+        json={'amount': f'{usd:.2f}', 'currency': 'USD',
+              'match_callback': intent_match_callback(), 'extra_data': reference},
+    ), 'payment_intents')
+
+
+def fetch_payment_intent(intent_id):
+    return api_data(requests.get(
+        f'{BLOCKONOMICS_API}/v2/payment_intents/{intent_id}',
+        headers=blockonomics_headers(), timeout=15), 'payment_intent')
+
+
+def quote_payment_intent(intent_id):
+    """BTC address and amount for what is due. Repeating it on an unpaid intent
+    returns the same address at a new price."""
+    return api_data(requests.post(
+        f'{BLOCKONOMICS_API}/v2/pay/{intent_id}', json={'crypto': 'BTC'}, timeout=15), 'pay')
+
+
+def apply_quote(row, quote):
+    row.expected_satoshis = int(quote['crypto_amount'])
+    row.expires_at = datetime.utcfromtimestamp(quote['expires_timestamp'])
+
+
+def dust_error(usd, satoshis):
+    return error_response(
+        f'${usd} is only {satoshis} sats at the current price. No wallet will '
+        f'send an output below {MIN_PAYMENT_SATS} sats, so this payment could '
+        'not be broadcast. Buy a larger amount.', 400)
+
+
+def create_intent_quote(user_id, bundle_id, usd, quota):
+    now = datetime.utcnow()
+    existing = db.session.query(BtcPaymentIntent).filter(
+        BtcPaymentIntent.user_id == user_id,
+        BtcPaymentIntent.intent_id.isnot(None),
+        BtcPaymentIntent.usd_amount == usd,
+        BtcPaymentIntent.quota == quota,
+        BtcPaymentIntent.credited.is_(False),
+        BtcPaymentIntent.received_satoshis == 0,
+        BtcPaymentIntent.created_at > now - timedelta(hours=INTENT_REUSE_HOURS),
+    ).order_by(BtcPaymentIntent.created_at.desc()).first()
+    if existing:
+        if existing.expires_at <= now:
+            try:
+                apply_quote(existing, quote_payment_intent(existing.intent_id))
+                db.session.commit()
+            except Exception as e:
+                # Refused because a payment is already on its way, or the
+                # provider is down. Either way a second intent is the wrong
+                # answer: the buyer could pay twice.
+                db.session.rollback()
+                app.logger.error(f'Requote failed intent={existing.intent_id}: {e}')
+                return error_response(
+                    'Could not refresh the open payment for this amount. If you '
+                    'already paid, poll its status; otherwise retry shortly.', 409)
+        return jsonify(quote_payload(existing)), 200
+
+    try:
+        intent = create_payment_intent(usd, user_id)
+        quote = quote_payment_intent(intent['id'])
+    except Exception as e:
+        app.logger.error(f'Intent quote failed: {e}')
+        return error_response('Could not reach the payment provider', 502)
+    if int(quote['crypto_amount']) < MIN_PAYMENT_SATS:
+        return dust_error(usd, quote['crypto_amount'])
+
+    row = BtcPaymentIntent(address=quote['address'], intent_id=intent['id'], user_id=user_id,
+                           bundle=bundle_id, quota=quota, usd_amount=usd)
+    apply_quote(row, quote)
+    db.session.add(row)
+    db.session.commit()
+    app.logger.info(f'BTC intent {row.intent_id} user={user_id} usd={usd} sats={row.expected_satoshis}')
+    return jsonify(quote_payload(row)), 201
 
 
 @payments_bp.route('/config', methods=['GET'])
@@ -211,6 +307,9 @@ def create_quote():
             f'account, and ${MAX_PROVISIONAL_USD} is the ceiling. Retry once it '
             'settles, or buy a smaller amount.', 409)
 
+    if intent_match_callback():
+        return create_intent_quote(current_user_id, bundle_id, usd, quota)
+
     # Reuse an open quote for the same purchase instead of burning an address.
     # Custom amounts share one bundle id, so the amount has to match too.
     existing = db.session.query(BtcPaymentIntent).filter(
@@ -233,10 +332,7 @@ def create_quote():
     # advance the xPub index - unused addresses eat into the gap limit.
     expected = int(round(usd / price * BTC_DECIMALS))
     if expected < MIN_PAYMENT_SATS:
-        return error_response(
-            f'${usd} is only {expected} sats at the current price. No wallet will '
-            f'send an output below {MIN_PAYMENT_SATS} sats, so this payment could '
-            'not be broadcast. Buy a larger amount.', 400)
+        return dust_error(usd, expected)
 
     try:
         address = new_btc_address()
@@ -260,6 +356,12 @@ def create_quote():
     return jsonify(quote_payload(intent)), 201
 
 
+def credit_timing(intent):
+    if intent.intent_id and intent.usd_amount > MAX_UNCONFIRMED_CREDIT_USD:
+        return 'quota is credited after two confirmations, usually within 30 minutes.'
+    return 'quota is credited as soon as the payment is seen.'
+
+
 def quote_payload(intent: BtcPaymentIntent):
     btc = intent.expected_satoshis / BTC_DECIMALS
     return {
@@ -270,7 +372,7 @@ def quote_payload(intent: BtcPaymentIntent):
             f'spend, send exactly {btc:.8f} BTC to {intent.address} (or pay the '
             'bip21 URI). Otherwise give your user pay_url: a page with a QR code '
             'for any wallet. Then poll status_url with the same Authorization '
-            'header; quota is credited as soon as the payment is seen.'
+            f'header; {credit_timing(intent)}'
         ),
         'address': intent.address,
         'bundle': intent.bundle,
@@ -328,6 +430,9 @@ def public_quote(address):
     btc = intent.expected_satoshis / BTC_DECIMALS
     return jsonify({
         'address': intent.address,
+        # The payer's credential for the Blockonomics checkout widget, which
+        # reprices by itself, so a quote behind it never shows as expired.
+        'intent_id': intent.intent_id,
         'quota': intent.quota,
         'usd': intent.usd_amount,
         'amount_satoshis': intent.expected_satoshis,
@@ -337,7 +442,8 @@ def public_quote(address):
         'quota_credited': intent.credited and not intent.revoked,
         'settled': intent.settled,
         'revoked': intent.revoked,
-        'expired': not intent.credited and intent.expires_at <= datetime.utcnow(),
+        'expired': (not intent.intent_id and not intent.credited
+                    and intent.expires_at <= datetime.utcnow()),
         'expires_at': intent.expires_at.isoformat() + 'Z',
     }), 200
 
@@ -551,6 +657,65 @@ def handle_btc_callback(txid, addr, status, value, rbf_present):
             app.logger.info(f'Re-credited revoked intent addr={addr} after confirmation')
 
 
+def unconfirmed_credit_usd(user_id):
+    return db.session.query(func.coalesce(func.sum(BtcPaymentIntent.usd_amount), 0)).filter(
+        BtcPaymentIntent.user_id == user_id, BtcPaymentIntent.credited.is_(True),
+        BtcPaymentIntent.settled.is_(False), BtcPaymentIntent.revoked.is_(False)).scalar()
+
+
+def apply_intent_state(row, intent):
+    """Bring a purchase in line with its payment intent as Blockonomics reports
+    it. Safe to repeat. The caller commits."""
+    payments = [p for p in intent.get('payments') or [] if int(p['paid_crypto_amount'] or 0) > 0]
+    if any(p['crypto'] != 'BTC' for p in payments):
+        # Only possible if the store was given another wallet. See the note on
+        # INTENT_MATCH_CALLBACK: such a payment may not be this buyer's.
+        app.logger.error(f'Non-BTC payment on intent {row.intent_id} - check by hand')
+        return
+    if intent['currency'] != 'USD' or Decimal(intent['amount']) != row.usd_amount:
+        app.logger.error(f'Intent {row.intent_id} does not match its purchase - check by hand')
+        return
+
+    if payments:
+        row.received_satoshis = sum(int(p['paid_crypto_amount']) for p in payments)
+        row.txid = payments[-1]['txid']
+
+    # due_amount already counts unconfirmed payments, so what is missing is
+    # known before they settle. Forgive a sliver, as address quotes do.
+    covered = Decimal(intent['due_amount']) <= row.usd_amount * Decimal(str(UNDERPAYMENT_TOLERANCE))
+    # `underpaid` means everything that was sent has confirmed.
+    final = intent['status'] == 'paid' or (intent['status'] == 'underpaid' and covered)
+    if final:
+        row.settled = True
+        row.status = '2'
+
+    if final and row.revoked:
+        # Clawed back as unconfirmed, then it confirmed after all.
+        reclaimed = (db.session.query(BtcPaymentIntent)
+                     .filter_by(address=row.address, revoked=True)
+                     .update({'revoked': False}, synchronize_session='fetch'))
+        if reclaimed != 1:
+            return                      # a concurrent callback got there first
+        if not credit(row.user_id, row.quota):
+            raise RuntimeError(f'Credit failed for intent {row.intent_id}')
+        app.logger.info(f'Re-credited intent {row.intent_id} after confirmation')
+        return
+    if row.credited:
+        return
+    if not final:
+        if intent['status'] != 'processing' or not covered:
+            return
+        if unconfirmed_credit_usd(row.user_id) + row.usd_amount > MAX_UNCONFIRMED_CREDIT_USD:
+            app.logger.info(f'Intent {row.intent_id} seen, waiting for confirmation')
+            return
+    if not claim_credit(row):
+        return                          # a concurrent callback got there first
+    if not credit(row.user_id, row.quota):
+        raise RuntimeError(f'Credit failed for intent {row.intent_id}')
+    app.logger.info(f'Credited {row.quota} inboxes to {row.user_id} '
+                    f'intent={row.intent_id} status={intent["status"]}')
+
+
 def handle_usdt_callback(txid, addr, status, value):
     if addr.lower() != USDT_ADDRESS.lower():
         app.logger.error(f'USDT callback address mismatch: {addr}')
@@ -585,13 +750,44 @@ def handle_usdt_callback(txid, addr, status, value):
                     f'order={order.id} txid={txid}')
 
 
+def callback_secret_ok():
+    expected = os.getenv('BLOCKONOMICS_CALLBACK_SECRET', '')
+    provided = request.args.get('secret', '')
+    return bool(expected) and hmac.compare_digest(provided.encode(), expected.encode())
+
+
+@payments_bp.route('/intent-callback', methods=['GET'])
+def intent_callback():
+    """A payment intent changed status. The query string only says which one:
+    callbacks are unsigned, so the state itself is read back from the API."""
+    if not callback_secret_ok():
+        return error_response('Forbidden', 403)
+    intent_id = request.args.get('id', '')
+
+    known = db.session.query(BtcPaymentIntent.address).filter_by(intent_id=intent_id).first()
+    if not intent_id or not known:
+        # Nothing to retry for, so 200. Logged because money may be behind it.
+        app.logger.error(f'Callback for unknown intent {intent_id[:64]!r}')
+        return jsonify({'message': 'Unknown intent'}), 200
+
+    try:
+        intent = fetch_payment_intent(intent_id)
+        row = (db.session.query(BtcPaymentIntent)
+               .filter_by(intent_id=intent_id).with_for_update().populate_existing().one())
+        apply_intent_state(row, intent)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        app.logger.error(f'Intent callback failed id={intent_id}: {e}')
+        return error_response('Internal server error', 500)   # Blockonomics retries
+    return jsonify({'message': 'Callback processed'}), 200
+
+
 @payments_bp.route('/callback', methods=['GET'])
 def blockonomics_callback():
     """Blockonomics payment callback: GET, query params, shared secret in the
     URL. There is no signature header."""
-    expected_secret = os.getenv('BLOCKONOMICS_CALLBACK_SECRET', '')
-    provided = request.args.get('secret', '')
-    if not expected_secret or not hmac.compare_digest(provided, expected_secret):
+    if not callback_secret_ok():
         return error_response('Forbidden', 403)
 
     txid = request.args.get('txid')

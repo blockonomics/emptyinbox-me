@@ -25,7 +25,7 @@ claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
 }
 ```
 
-Free inboxes to start. More are bought with Bitcoin from inside the agent session: `buy_quota` returns a payment page with a QR code for the user, and credits land within seconds of the payment being broadcast.
+Free inboxes to start. More are bought with Bitcoin from inside the agent session: `buy_quota` returns a payment page with a QR code for the user, and payments up to $20 are credited within seconds of being broadcast.
 
 ## REST API
 
@@ -133,6 +133,10 @@ FLASK_ENV=production
 BLOCKONOMICS_API_KEY=your_blockonomics_api_key
 USDT_RECEIVING_ADDRESS=your_usdt_address
 MATCH_CALLBACK=https://yourdomain.com/api/payments/callback
+BLOCKONOMICS_CALLBACK_SECRET=long_random_string
+# Optional. Sells BTC through Payment Intents and checkout.js. Needs a second
+# Blockonomics store with ONLY a BTC wallet and this callback URL (plus ?secret=).
+INTENT_MATCH_CALLBACK=https://yourdomain.com/api/payments/intent-callback
 ```
 
 **2. Database**

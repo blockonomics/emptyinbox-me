@@ -150,6 +150,23 @@ PROVISIONAL_TTL_HOURS = 6
 MAX_PROVISIONAL_USD = max(MAX_CUSTOM_USD, *(b['usd'] for b in QUOTA_BUNDLES.values()))
 MAX_PROVISIONAL_INTENTS = 5
 
+# --- Payment intents ---
+#
+# The intent callback says a payment was seen but not whether it signals RBF,
+# so unconfirmed credit is bounded by amount instead: a user can hold this much
+# of it at a time. Anything above waits for the intent to be paid, which takes
+# two confirmations.
+MAX_UNCONFIRMED_CREDIT_USD = 20
+
+# How long an unpaid intent is handed back, repriced, to a buyer asking for the
+# same purchase. Reuse keeps one address per purchase instead of burning one
+# per five-minute price lock.
+INTENT_REUSE_HOURS = 24
+
+# How far back reconcile.py asks Blockonomics about unsettled intents, in case
+# a callback never reached us.
+INTENT_SYNC_DAYS = 3
+
 
 # --- Registration ---
 #

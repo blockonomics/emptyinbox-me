@@ -769,10 +769,10 @@ paths:
 
         This endpoint is POST only; GET returns 405.
 
-        Credits are added as soon as the transaction is seen on the network,
-        without waiting for confirmations, unless the transaction signals
-        Replace-By-Fee. That credit is provisional: if the transaction has not
-        confirmed within 6 hours it is reversed.
+        Payments up to $20 are credited as soon as the transaction is seen on
+        the network. That credit is provisional: if the transaction has not
+        confirmed within 6 hours it is reversed. Larger payments are credited
+        after two confirmations, usually within 30 minutes.
 
         Idempotent per account. Calling it again while a quote is open returns
         the same address rather than issuing a new one.
@@ -842,6 +842,10 @@ paths:
                 type: object
                 properties:
                   address: {type: string}
+                  intent_id:
+                    type: string
+                    nullable: true
+                    description: Blockonomics payment intent, for its checkout widget
                   quota: {type: integer}
                   usd: {type: integer}
                   amount_satoshis: {type: integer}
@@ -862,8 +866,8 @@ paths:
       summary: Check whether a Bitcoin payment has landed
       description: |
         `quota_credited` is what matters for creating inboxes; it can be true
-        while `settled` is still false, because credit is granted at zero
-        confirmations. `revoked` means a provisional credit was reversed after
+        while `settled` is still false, because payments up to $20 are
+        credited at zero confirmations. `revoked` means a provisional credit was reversed after
         the transaction failed to confirm.
       parameters:
         - name: address

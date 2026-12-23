@@ -229,6 +229,21 @@ def migrate_usdt_orders():
     print("Migration completed: usdt_orders.")
 
 
+def migrate_btc_intent_id():
+    """Payment intent id on BTC purchases. NULL on address-based quotes."""
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("PRAGMA table_info(btc_payment_intents);")
+    columns = {row[1] for row in cur.fetchall()}
+    if "intent_id" not in columns:
+        cur.execute("ALTER TABLE btc_payment_intents ADD COLUMN intent_id VARCHAR(64);")
+    cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_btc_intents_intent_id "
+                "ON btc_payment_intents(intent_id);")
+    conn.commit()
+    conn.close()
+    print("Migration completed: btc_payment_intents.intent_id.")
+
+
 def main():
     """Every migration is idempotent, so a deploy runs the whole set."""
     migrate_passkey_challenges()
@@ -238,6 +253,7 @@ def main():
     migrate_inbox_expiry()
     migrate_usdt_value()
     migrate_usdt_orders()
+    migrate_btc_intent_id()
 
 
 if __name__ == "__main__":
