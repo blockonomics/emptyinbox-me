@@ -19,6 +19,9 @@ function balanceLine() {
   return `${n !== null ? `${formatCredits(n)} left · ` : ""}1 credit = 1 inbox for 30 days`;
 }
 
+// Whole-dollar amounts on offer. What each one buys comes from the server.
+const AMOUNTS = [5, 20, 40];
+
 const HINT_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
 
 const METHOD_HINTS = {
@@ -53,7 +56,7 @@ function setupPaymentModal() {
 
           <div class="qm-body">
             <div class="qm-field">
-              <span class="qm-label">Bundle</span>
+              <span class="qm-label">Amount</span>
               <div class="qm-bundles" id="bundles"></div>
             </div>
 
@@ -93,13 +96,13 @@ function setupPaymentModal() {
 
             <div class="qm-receipt">
               <div class="qm-receipt-row">
-                <span id="confirm-slots">50 credits</span>
-                <span id="confirm-bundle" class="qm-receipt-muted">starter bundle</span>
+                <span id="confirm-slots"></span>
+                <span class="qm-receipt-muted">1 credit = 1 inbox</span>
               </div>
               <div class="qm-receipt-divider"></div>
               <div class="qm-receipt-row qm-receipt-total">
                 <span>Total due</span>
-                <span id="confirm-cost">5.00 USDT</span>
+                <span id="confirm-cost"></span>
               </div>
             </div>
 
@@ -158,16 +161,14 @@ function setupPaymentModal() {
     const stepConfirm = modal.querySelector("#step-confirm");
     const stepPay = modal.querySelector("#step-pay");
     const confirmSlots = modal.querySelector("#confirm-slots");
-    const confirmBundle = modal.querySelector("#confirm-bundle");
     const confirmCost = modal.querySelector("#confirm-cost");
     const paymentWidget = modal.querySelector("#web3-payment-widget");
 
-    // One price list for both coins, loaded from the server so the modal
+    // One rate for both coins, loaded from the server so the modal
     // never drifts from what a payment is actually credited at. Bitcoin is
     // the default: it works from any wallet, where USDT needs a browser one.
-    let bundles = [];
-    let defaultBundle = null;
-    let bundle = null;
+    let options = [];
+    let selected = null;
     let method = "btc";
     let usdtOrder = null;
 
@@ -192,16 +193,16 @@ function setupPaymentModal() {
 
     function render() {
       bundlesEl.querySelectorAll(".qm-bundle").forEach(el =>
-        el.classList.toggle("active", el.dataset.id === bundle?.id)
+        el.classList.toggle("active", Number(el.dataset.usd) === selected?.usd)
       );
       methodBtns.forEach(b => {
         const on = b.dataset.method === method;
         b.classList.toggle("active", on);
         b.setAttribute("aria-checked", String(on));
       });
-      total.textContent = !bundle ? "—" : method === "btc" ? `$${bundle.usd}` : `${bundle.usd.toFixed(2)} USDT`;
+      total.textContent = !selected ? "—" : method === "btc" ? `$${selected.usd}` : `${selected.usd.toFixed(2)} USDT`;
       methodHint.innerHTML = METHOD_HINTS[method];
-      proceedBtn.disabled = !bundle;
+      proceedBtn.disabled = !selected;
     }
 
     methodBtns.forEach(b => b.addEventListener("click", () => {
@@ -210,26 +211,26 @@ function setupPaymentModal() {
       render();
     }));
 
-    async function loadBundles() {
+    async function loadPrices() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/payments/bundles`);
         if (!res.ok) throw new Error(res.status);
-        const data = await res.json();
-        bundles = data.bundles;
-        bundlesEl.innerHTML = bundles.map(b => `
-          <button class="qm-bundle" data-id="${b.id}">
-            <span class="qm-bundle-qty">${b.quota} credits</span>
-            <span class="qm-bundle-price">$${b.usd}</span>
+        const { credits_per_usd: rate } = await res.json();
+        if (!rate) throw new Error("no rate");
+        options = AMOUNTS.map(usd => ({ usd, credits: usd * rate }));
+        bundlesEl.innerHTML = options.map(o => `
+          <button class="qm-bundle" data-usd="${o.usd}">
+            <span class="qm-bundle-qty">$${o.usd}</span>
+            <span class="qm-bundle-price">${o.credits} inboxes</span>
           </button>`).join("");
         bundlesEl.querySelectorAll(".qm-bundle").forEach((el, i) =>
           el.addEventListener("click", () => {
-            bundle = bundles[i];
+            selected = options[i];
             selectError.classList.add("hidden");
             render();
           })
         );
-        defaultBundle = bundles.find(b => b.id === data.default) || bundles[0];
-        bundle = defaultBundle;
+        selected = options[0];
         render();
       } catch {
         showError("Could not load prices. Close this and try again in a moment.");
@@ -244,7 +245,7 @@ function setupPaymentModal() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ bundle: bundle.id }),
+          body: JSON.stringify({ usd: selected.usd }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.pay_url) throw new Error(data.error || data.message || "");
@@ -265,7 +266,7 @@ function setupPaymentModal() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ bundle: bundle.id }),
+        body: JSON.stringify({ usd: selected.usd }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.amount) throw new Error(data.error || data.message || "");
@@ -274,7 +275,7 @@ function setupPaymentModal() {
 
     // Step 1 → Bitcoin pay page, or Step 2 for USDT
     proceedBtn.addEventListener("click", async () => {
-      if (!bundle) return;
+      if (!selected) return;
       if (method === "btc") return payWithBitcoin();
 
       proceedBtn.disabled = true;
@@ -291,7 +292,6 @@ function setupPaymentModal() {
       proceedBtn.textContent = "Continue";
 
       confirmSlots.textContent = `${usdtOrder.quota} credits`;
-      confirmBundle.textContent = `${bundle.id} bundle`;
       confirmCost.textContent = `${usdtOrder.amount} USDT`;
       stepSelect.classList.add("hidden");
       stepConfirm.classList.remove("hidden");
@@ -325,13 +325,13 @@ function setupPaymentModal() {
       selectError.classList.add("hidden");
       paymentWidget.setAttribute("redirect_url", "/inboxes.html?payment=success");
       proceedBtn.textContent = "Continue";
-      bundle = defaultBundle;
+      selected = options[0] || null;
       method = "btc";
       usdtOrder = null;
       render();
     }
 
     // Init
-    loadBundles();
+    loadPrices();
   }
 }

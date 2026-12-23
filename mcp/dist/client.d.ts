@@ -139,6 +139,7 @@ export declare class EmptyInboxClient {
     getMessageText(msgid: string): Promise<string>;
     getBundles(): Promise<{
         currency: string;
+        credits_per_usd?: number;
         default: string;
         bundles: Bundle[];
     }>;

@@ -7,7 +7,6 @@ import { renderInboxesPage } from "../components/pages/Inboxes/index.js";
 import { renderSettingsPage } from "../components/pages/Settings/index.js";
 import { renderMessagesPage } from "../components/pages/Messages/index.js";
 import { renderApiDocsPage } from "./components/pages/ApiDocs/index.js";
-import { renderPricingPage } from "./components/pages/Pricing/index.js";
 import { ROUTES } from "./utils/constants.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -41,9 +40,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     case ROUTES.MESSAGES:
       renderMessagesPage();
       break;
-    case ROUTES.PRICING:
-      renderPricingPage();
-      break;
     case ROUTES.API_DOCS:
       renderApiDocsPage();
       break;
@@ -53,6 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     case ROUTES.SETTINGS:
       renderSettingsPage();
       break;
+    case ROUTES.PRICING:
     case ROUTES.PRIVACY:
     case ROUTES.TERMS:
     case ROUTES.BLOG:

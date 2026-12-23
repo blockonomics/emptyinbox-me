@@ -16,7 +16,7 @@ import logging
 from words import adjectives, nouns
 from auth_utils import auth_required, get_api_key_from_token
 from constants import (purchase_block, FREE_INBOX_DAYS, KEEP_INBOX_CREDITS, SITE_URL,
-                       QUOTA_PER_USDT, QUOTA_BLOCK_WINDOW)
+                       CREDITS_PER_USD, QUOTA_BLOCK_WINDOW)
 from sqlalchemy import or_
 import message_parse
 
@@ -370,10 +370,10 @@ def keep_mailbox(token, address):
             'credits_available': have,
         }
         body.update(purchase_block())
-        # The bundle list leads with $1 = 10, which does not cover a keep. Name
+        # The price list leads with $1, which does not cover a keep. Name
         # the smallest purchase that does, so the agent does not buy short.
         short_by = KEEP_INBOX_CREDITS - have
-        usd = -(-short_by // QUOTA_PER_USDT)
+        usd = -(-short_by // CREDITS_PER_USD)
         body['suggested_purchase'] = {
             'usd': usd,
             'credits': quota_for_usd(usd),

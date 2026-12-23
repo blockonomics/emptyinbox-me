@@ -232,7 +232,7 @@ export class EmptyInboxClient {
     return res.text();
   }
 
-  async getBundles(): Promise<{ currency: string; default: string; bundles: Bundle[] }> {
+  async getBundles(): Promise<{ currency: string; credits_per_usd?: number; default: string; bundles: Bundle[] }> {
     const res = await fetch(`${BASE_URL}/payments/bundles`, { headers: this.headers });
     if (!res.ok) throw new Error(`getBundles failed: ${res.status} ${await res.text()}`);
     return res.json();

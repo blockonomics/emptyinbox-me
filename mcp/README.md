@@ -56,7 +56,7 @@ Get an API key at https://emptyinbox.me/settings.html
 | `get_message` | Get one message parsed (code, links, plain text), or `format="text"` for a flat rendering |
 | `wait_for_message` | **Block until an email arrives** — perfect for signup/OTP flows; returns the extracted code with it |
 | `get_quota` | Credits remaining on the account |
-| `list_bundles` | List quota bundles and prices |
+| `list_bundles` | Show the price of credits |
 | `buy_quota` | Quote a Bitcoin payment; returns a `pay_url` for the user plus address, amount and BIP21 URI |
 | `check_payment` | Check whether a payment landed and quota was credited |
 | `keep_inbox` | Make an inbox permanent (30 credits) so it keeps receiving mail, e.g. password resets |
@@ -76,17 +76,15 @@ Get an API key at https://emptyinbox.me/settings.html
 Every account starts with free inboxes. When they run out, `create_inbox` returns
 the prices and the agent can close the purchase without leaving the session:
 
-1. the agent shows its user the bundles and the user picks one
+1. the agent tells its user the price ($1 = 20 inboxes) and the user picks an amount
 2. `buy_quota` returns a `pay_url` — a page with a QR code, the exact amount and
    live status — plus the raw address, amount and BIP21 URI
 3. the user pays from any Bitcoin wallet (or an agent with its own wallet pays the BIP21 URI)
 4. `check_payment` with `wait_seconds` confirms the credit, usually within seconds of broadcast
 
-`buy_quota` takes either a `bundle` id from `list_bundles` or a custom whole-dollar
-`usd` amount from $1 to $100, for an agent spending down whatever a wallet holds.
-A custom amount is priced at the best bundle rate it qualifies for. The network
-fee the payer adds on top is the same whatever the size of the payment, so it
-eats a far larger share of a dollar-sized top-up.
+`buy_quota` takes a whole-dollar `usd` amount from $1 to $100. The rate is the same
+for every amount. The network fee the payer adds on top is also the same whatever
+the size of the payment, so it eats a far larger share of a dollar-sized top-up.
 
 Quota is granted as soon as the payment is seen on the network, so there is no
 waiting for confirmations. Humans can also buy at https://emptyinbox.me/inboxes.html

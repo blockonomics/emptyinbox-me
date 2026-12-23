@@ -4,6 +4,8 @@ export const ROUTES = {
   ABOUT: "/about.html",
   LOGIN: "/login.html",
   INBOXES: "/inboxes.html",
+  BUY: "/inboxes.html?buy=1",
+  LOGIN_TO_BUY: "/login.html?next=buy",
   SETTINGS: "/settings.html",
   PRICING: "/pricing.html",
   MESSAGES: "/messages.html",
@@ -71,6 +73,7 @@ export const LOCAL_STORAGE_KEYS = {
   IS_LOGGED_IN: "isLoggedIn",
 };
 
+// Legacy rate for old USDT rows with no dollar value. Not the current price.
 export const QUOTA_PER_USDT = 10;
 
 // Mirrors KEEP_INBOX_CREDITS in api/constants.py.

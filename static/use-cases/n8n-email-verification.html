@@ -181,7 +181,7 @@
       <p>For a confirmation link, match on a URL pattern instead and feed the result into an HTTP Request node that visits it. Messages also carry <code>html_body</code>, <code>subject</code>, <code>sender</code> and <code>timestamp</code> if you need to assert on more than the body text.</p>
 
       <h2>Cost of a scheduled workflow</h2>
-      <p>One inbox credit is consumed per inbox created, not per message received. A workflow that runs hourly and creates one inbox per run spends about 720 credits a month, which is roughly $38 at bulk rates. If the runs do not each need a fresh identity, create one inbox and reuse the address across runs, which costs a single credit.</p>
+      <p>One inbox credit is consumed per inbox created, not per message received. A workflow that runs hourly and creates one inbox per run spends about 720 credits a month, which is $36. If the runs do not each need a fresh identity, create one inbox and reuse the address across runs, which costs a single credit.</p>
       <p>Messages are deleted after 7 days, so a long-lived reused inbox does not accumulate storage.</p>
 
       <h2>Frequently asked questions</h2>

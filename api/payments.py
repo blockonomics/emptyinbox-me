@@ -9,7 +9,7 @@ from sqlalchemy import func
 from config import db, app
 
 from constants import (
-    USDT_DECIMALS, QUOTA_PER_USDT, BTC_DECIMALS, QUOTA_BUNDLES, DEFAULT_BUNDLE,
+    USDT_DECIMALS, CREDITS_PER_USD, BTC_DECIMALS, QUOTA_BUNDLES, DEFAULT_BUNDLE,
     QUOTE_TTL_MINUTES, UNDERPAYMENT_TOLERANCE, MAX_PROVISIONAL_INTENTS,
     MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS, SITE_URL,
     USDT_ORDER_TTL_MINUTES, USDT_MATCH_DAYS, USDT_OFFSET_MAX,
@@ -109,21 +109,13 @@ def new_btc_address():
 def get_payment_config():
     return jsonify({
         'receive_address': USDT_ADDRESS,
-        'quota_per_usdt': QUOTA_PER_USDT,
+        'quota_per_usdt': CREDITS_PER_USD,
     })
 
 
 def quota_for_usd(usd):
-    """Quota for an arbitrary dollar amount, at the best bundle rate the
-    amount qualifies for. Never beats the bundle above it, so buying $39 of
-    custom quota stays worse value than the $40 bundle. BTC quotes pass whole
-    dollars; a USDT payment passes whatever arrived on chain."""
-    # An amount below every bundle has no rate to inherit. That cannot happen
-    # while the cheapest bundle sits at MIN_CUSTOM_USD, but the two are set
-    # independently, so fall back rather than raising out of an empty max().
-    rates = [b['quota'] / b['usd'] for b in QUOTA_BUNDLES.values() if b['usd'] <= usd]
-    cheapest = min(b['quota'] / b['usd'] for b in QUOTA_BUNDLES.values())
-    return int(usd * (max(rates) if rates else cheapest))
+    """Credits for a whole-dollar amount. One flat rate, whatever the size."""
+    return usd * CREDITS_PER_USD
 
 
 @payments_bp.route('/bundles', methods=['GET'])
@@ -131,6 +123,7 @@ def get_bundles():
     """Public price list. Agents read this before quoting."""
     return jsonify({
         'currency': 'USD',
+        'credits_per_usd': CREDITS_PER_USD,
         'default': DEFAULT_BUNDLE,
         'bundles': [
             {'id': name, 'quota': b['quota'], 'usd': b['usd']}
@@ -139,10 +132,8 @@ def get_bundles():
         'custom': {
             'min_usd': MIN_CUSTOM_USD,
             'max_usd': MAX_CUSTOM_USD,
-            'note': 'Pass usd instead of bundle to buy a whole-dollar amount, '
-                    'at the best bundle rate that amount qualifies for. The '
-                    'network fee you pay on top is the same whatever the size '
-                    'of the payment, so it eats a far larger share of a small one.',
+            'note': 'Pass usd instead of bundle to buy any whole-dollar amount. '
+                    'The rate is the same for every amount.',
         },
     })
 
@@ -155,7 +146,7 @@ def quote_wrong_method():
         'error': 'Method not allowed',
         'message': ('Quotes are created with POST, not GET. Send '
                     '"Authorization: Bearer <api_key>" and a JSON body '
-                    '{"bundle": "micro"} or {"usd": <whole dollars>}. Prices: '
+                    '{"usd": <whole dollars>}. Prices: '
                     f'GET {SITE_URL}/api/payments/bundles.'),
     }), 405
 

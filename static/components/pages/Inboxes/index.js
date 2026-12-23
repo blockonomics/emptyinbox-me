@@ -7,9 +7,10 @@ import { renderInboxesHeader } from "../../molecules/InboxesHeader/index.js";
 import { fetchUserData } from "../../../services/apiService.js";
 
 export async function renderInboxesPage() {
+  const urlParams = new URLSearchParams(window.location.search);
   const isLoggedIn = localStorage.getItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN);
   if (!isLoggedIn) {
-    window.location.href = ROUTES.LOGIN;
+    window.location.href = urlParams.has("buy") ? ROUTES.LOGIN_TO_BUY : ROUTES.LOGIN;
     return;
   }
 
@@ -32,7 +33,6 @@ export async function renderInboxesPage() {
   document.body.appendChild(main); // Append early to avoid layout shift
 
   // Payment success: show pending banner and register with backend
-  const urlParams = new URLSearchParams(window.location.search);
   const paymentStatus = urlParams.get("payment");
 
   try {
@@ -63,12 +63,19 @@ export async function renderInboxesPage() {
     // Render actual content
     section.appendChild(renderInboxesHeader(remaining));
     section.appendChild(createInboxCards());
+
+    // Pricing and settings link here to buy. The button wires itself up on the
+    // next tick, so the click has to queue behind that.
+    if (urlParams.has("buy")) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      setTimeout(() => document.getElementById("buy-quota-btn")?.click(), 0);
+    }
   } catch (error) {
     console.error("User fetch failed:", error);
     section.innerHTML = "";
     if (error.status === 401) {
       localStorage.removeItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN);
-      window.location.href = ROUTES.LOGIN;
+      window.location.href = urlParams.has("buy") ? ROUTES.LOGIN_TO_BUY : ROUTES.LOGIN;
     } else {
       const errorMessage = document.createElement("p");
       errorMessage.textContent = "Couldn’t load your inboxes. Please refresh.";

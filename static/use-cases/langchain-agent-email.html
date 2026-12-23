@@ -206,7 +206,7 @@ result = agent.invoke({"messages": [
 
       <h2>Timeouts and cost</h2>
       <p>Sixty seconds is a reasonable default for the wait. Most verification mail arrives in a few seconds, and anything past a minute usually means the signup failed rather than that the mail is slow. Returning a clear message on timeout, as the tool above does, lets the agent report the failure instead of hanging.</p>
-      <p>Each <code>create_inbox</code> call consumes one credit. An agent that creates an inbox per task run through a few hundred tasks a month sits comfortably inside a $5 bundle.</p>
+      <p>Each <code>create_inbox</code> call consumes one credit. An agent that creates an inbox per task run through a hundred tasks a month costs $5.</p>
 
       <h2>Frequently asked questions</h2>
       <div class="faq-list">
