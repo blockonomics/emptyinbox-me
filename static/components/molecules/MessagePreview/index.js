@@ -265,7 +265,7 @@ function buildPreviewSection(message, plainText) {
   return `<p class="msg-preview-text">${escText(content)}</p>`;
 }
 
-function formatWhen(date) {
+export function formatWhen(date) {
   const seconds = (Date.now() - date.getTime()) / 1000;
   if (!Number.isFinite(seconds) || seconds < 0) return dateLabel(date);
   if (seconds < 60) return "just now";

@@ -22,10 +22,16 @@
   max-width: var(--container-page);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, …): a bare 1fr grows to fit the unwrapped curl command and
+     pushes the hero past the edge of a phone screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-10);
   align-items: center;
 }
+
+/* Auto margins make this shrink to fit its content rather than its column,
+   so it needs the cap as well for the command to scroll inside its box. */
+.hero-split .hero-content { min-width: 0; max-width: 100%; }
 
 @media (min-width: 900px) {
   .hero-split-inner { grid-template-columns: 1fr 1fr; gap: var(--space-12); }
@@ -216,7 +222,6 @@
   padding: var(--space-4);
   /* A long command must scroll inside its own box rather than widening the
      page, which on a phone would push the whole hero sideways. */
-  overflow-x: auto;
 }
 
 .snippet-code {
@@ -226,8 +231,10 @@
   line-height: 1.7;
   color: var(--color-code-text);
   white-space: pre;
-  /* Room for the copy button, which is positioned over the top right. */
-  padding-right: var(--space-6);
+  /* The code scrolls, not the panel, so the copy button stays put. The margin
+     keeps the two side by side. */
+  overflow-x: auto;
+  margin-right: var(--space-6);
 }
 
 .snippet-prompt {
