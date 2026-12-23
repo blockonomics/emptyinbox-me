@@ -58,7 +58,7 @@ components:
         quota:
           type: integer
           description: Inboxes granted once payment is seen
-          example: 50
+          example: 100
         usd:
           type: integer
           example: 5
@@ -235,7 +235,7 @@ components:
           description: Present only when inbox_quota is 0 and the figure is above zero.
         pricing:
           type: string
-          description: Present only when inbox_quota is 0. Every bundle with its price, inline.
+          description: Present only when inbox_quota is 0. The price, inline.
         pricing_url:
           type: string
           example: https://emptyinbox.me/pricing.html
@@ -427,7 +427,7 @@ paths:
                     type: string
                   pricing:
                     type: string
-                    example: micro $1 = 10 inboxes, starter $5 = 50 inboxes, standard $15 = 200 inboxes, bulk $40 = 750 inboxes
+                    example: "$0.05 per inbox at any amount: $1 = 20 inboxes, $5 = 100 inboxes, $20 = 400 inboxes, $40 = 800 inboxes"
                   pricing_url:
                     type: string
                     example: https://emptyinbox.me/pricing.html
@@ -705,8 +705,8 @@ paths:
       operationId: listBundles
       summary: List credit bundles for sale
       description: |
-        Public price list. Bundles are priced in USD and quoted in BTC at
-        purchase time. No authentication required.
+        Public price list. $1 buys 20 credits at any amount. Priced in USD and
+        quoted in BTC at purchase time. No authentication required.
       security: []
       responses:
         "200":
@@ -719,6 +719,10 @@ paths:
                   currency:
                     type: string
                     example: USD
+                  credits_per_usd:
+                    type: integer
+                    description: The flat rate. The same for every amount.
+                    example: 20
                   default:
                     type: string
                     example: starter
@@ -732,7 +736,7 @@ paths:
                           example: starter
                         quota:
                           type: integer
-                          example: 50
+                          example: 100
                         usd:
                           type: integer
                           example: 5
@@ -788,10 +792,8 @@ paths:
                   description: |
                     Custom whole-dollar amount to spend, between min_usd and
                     max_usd from /payments/bundles. Takes precedence over
-                    `bundle`. The per-inbox rate is the best bundle rate the
-                    amount qualifies for, so a custom amount never beats the
-                    bundle above it.
-                  example: 1
+                    `bundle`. The rate is the same for every amount.
+                  example: 5
       responses:
         "201":
           description: Quote created

@@ -688,7 +688,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/bundles</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Public price list. No authentication required.</p>
+            <p class="endpoint-description">Public price list. $1 buys 20 credits, at any amount. No authentication required.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -711,17 +711,18 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                 </div>
                 <pre><code>{
   "currency": "USD",
+  "credits_per_usd": 20,
   "default": "starter",
   "bundles": [
-    { "id": "micro",    "quota": 10,  "usd": 1 },
-    { "id": "starter",  "quota": 50,  "usd": 5 },
-    { "id": "standard", "quota": 200, "usd": 15 },
-    { "id": "bulk",     "quota": 750, "usd": 40 }
+    { "id": "micro",    "quota": 20,  "usd": 1 },
+    { "id": "starter",  "quota": 100, "usd": 5 },
+    { "id": "standard", "quota": 300, "usd": 15 },
+    { "id": "bulk",     "quota": 800, "usd": 40 }
   ],
   "custom": {
     "min_usd": 1,
     "max_usd": 100,
-    "note": "Pass usd instead of bundle to buy a whole-dollar amount."
+    "note": "Pass usd instead of bundle to buy any whole-dollar amount. The rate is the same for every amount."
   }
 }</code></pre>
               </div>
@@ -735,7 +736,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/quote</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>bundle</code> for a named bundle, or <code>usd</code> for a whole-dollar amount between <code>min_usd</code> and <code>max_usd</code>; <code>usd</code> takes precedence over <code>bundle</code>. Idempotent per purchase: calling it again while a quote for the same bundle and amount is open returns the same address rather than issuing a new one. Quotes expire after 15 minutes.</p>
+            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>usd</code>, a whole-dollar amount from 1 to 100. A <code>bundle</code> id also works; <code>usd</code> takes precedence. Idempotent per purchase: calling it again while a quote for the same amount is open returns the same address rather than issuing a new one. Quotes expire after 15 minutes.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -744,7 +745,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <span class="code-lang">curl</span>
                   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                 </div>
-                <pre><code>curl -X POST "https://emptyinbox.me/api/payments/quote"   -H "Authorization: Bearer YOUR_API_KEY"   -H "Content-Type: application/json"   -d '{"bundle": "starter"}'</code></pre>
+                <pre><code>curl -X POST "https://emptyinbox.me/api/payments/quote"   -H "Authorization: Bearer YOUR_API_KEY"   -H "Content-Type: application/json"   -d '{"usd": 5}'</code></pre>
               </div>
             </div>
 
@@ -759,8 +760,8 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                 <pre><code>{
   "how_to_pay": "If you control a Bitcoin wallet and your user has approved the spend, send exactly 0.00005300 BTC to bc1qexampleaddress (or pay the bip21 URI). Otherwise give your user pay_url: a page with a QR code for any wallet. Then poll status_url with the same Authorization header; quota is credited as soon as the payment is seen.",
   "address": "bc1qexampleaddress",
-  "bundle": "starter",
-  "quota": 50,
+  "bundle": "custom",
+  "quota": 100,
   "usd": 5,
   "amount_satoshis": 5300,
   "amount_btc": "0.00005300",
@@ -807,7 +808,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
   "status": 0,
   "expected_satoshis": 5300,
   "received_satoshis": 5300,
-  "quota": 50,
+  "quota": 100,
   "quota_credited": true,
   "settled": false,
   "revoked": false,

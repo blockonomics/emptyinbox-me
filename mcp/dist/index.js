@@ -69,8 +69,8 @@ Reuse inboxes when you can; each new one costs one credit. Accounts start with a
 Inboxes expire 30 days after creation and then stop receiving mail. That is fine for one-off codes. But if you used the address to create an account the user will keep, the address is where that account's password resets go: tell the user it will expire and offer keep_inbox, which makes it permanent for 30 credits. Ask before spending; if credits are short, the purchase flow below applies.
 
 When credits run out (create_inbox returns insufficient_quota, or get_quota shows 0):
-1. Tell the user, and show the prices from list_bundles. Let the user choose; do not buy on your own initiative.
-2. Call buy_quota with their choice.
+1. Tell the user, and show the price from list_bundles ($1 = credits_per_usd inboxes, same rate at any amount). Let the user choose an amount; do not buy on your own initiative.
+2. Call buy_quota with usd set to their choice.
 3. Give the user the pay_url from the result. It opens a page with a QR code and the exact amount for any Bitcoin wallet. If you control a Bitcoin wallet yourself and the user has approved the spend, you can pay the bip21 URI directly instead.
 4. Once the user says they have paid, call check_payment with wait_seconds around 120. Credits land within seconds of the payment being broadcast; no confirmations are needed.
 5. Continue the original task.
@@ -92,7 +92,7 @@ server.registerTool("register_account", {
                         api_key: result.api_key,
                         inbox_quota: result.inbox_quota,
                         ...(result.inbox_quota === 0 ? {
-                            note: result.message ?? "Account created without free credits. The key works; call list_bundles and offer the user a bundle to buy with buy_quota.",
+                            note: result.message ?? "Account created without free credits. The key works; call list_bundles for the price and offer the user to buy credits with buy_quota.",
                             bundles_url: result.bundles_url,
                         } : {}),
                         message: `Account created. API key saved to ${CONFIG_PATH}`,
@@ -116,7 +116,7 @@ server.registerTool("get_quota", {
     // follow up on; buy_quota keeps the purchase inside the conversation.
     if (inbox_quota <= 2) {
         result.warning = inbox_quota === 0 ? "No credits left." : "Credits are low.";
-        result.next_step = "Show the user the prices from list_bundles, then call buy_quota with their choice and give them the pay_url.";
+        result.next_step = "Show the user the price from list_bundles, then call buy_quota with the amount they choose and give them the pay_url.";
     }
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
 });
@@ -139,9 +139,9 @@ server.registerTool("create_inbox", {
             const prices = await client.getBundles().catch(() => null);
             return { content: [{ type: "text", text: JSON.stringify({
                             error: "insufficient_quota",
-                            message: "No inbox credits left. Offer the user one of the bundles below, call buy_quota with their choice, and give them the pay_url it returns.",
+                            message: "No inbox credits left. Tell the user the price below, call buy_quota with the usd amount they choose, and give them the pay_url it returns.",
                             bundles: prices?.bundles,
-                            custom_amount: prices ? "Or pass usd (whole dollars) to buy_quota for a custom amount." : undefined,
+                            credits_per_usd: prices?.credits_per_usd,
                         }, null, 2) }], isError: true };
         }
         throw err;
@@ -168,7 +168,7 @@ server.registerTool("keep_inbox", {
                             credits_available: d.credits_available,
                             next_step: d.suggested_purchase
                                 ? `Offer the user to buy credits: buy_quota with usd ${d.suggested_purchase.usd} covers it. Give them the pay_url, then call keep_inbox again once check_payment shows the credits.`
-                                : "Offer the user a bundle from list_bundles via buy_quota, then call keep_inbox again.",
+                                : "Offer the user to buy credits with buy_quota, then call keep_inbox again.",
                         }, null, 2) }], isError: true };
         }
         throw err;
@@ -269,10 +269,10 @@ server.registerTool("wait_for_message", {
                 }, null, 2) }] };
 });
 server.registerTool("buy_quota", {
-    description: "Buy inbox credits with Bitcoin. Only call this after the user has chosen a bundle or amount. Returns a pay_url to give the user: a page with a QR code, the exact amount and a live payment status, which works with any Bitcoin wallet. Also returns the raw address, amount and BIP21 URI for paying directly. Credits are added as soon as the payment is seen on the network. Call check_payment once the user has paid.",
+    description: "Buy inbox credits with Bitcoin. Only call this after the user has chosen an amount. Returns a pay_url to give the user: a page with a QR code, the exact amount and a live payment status, which works with any Bitcoin wallet. Also returns the raw address, amount and BIP21 URI for paying directly. Credits are added as soon as the payment is seen on the network. Call check_payment once the user has paid.",
     inputSchema: {
-        bundle: z.string().optional().describe("Bundle id from list_bundles (default: starter)"),
-        usd: z.number().int().optional().describe("Spend a custom whole-dollar amount instead of a bundle, from 1 to 100. Priced at the best bundle rate the amount qualifies for. The network fee the payer adds on top is the same whatever the size of the payment, so it eats a far larger share of a small one."),
+        bundle: z.string().optional().describe("Bundle id from list_bundles. Prefer usd; the rate is the same (default: starter, $5)"),
+        usd: z.number().int().optional().describe("Whole-dollar amount to spend, from 1 to 100. The rate is the same for every amount. The network fee the payer adds on top is the same whatever the size of the payment, so it eats a far larger share of a small one."),
     },
 }, async ({ bundle, usd }) => {
     await ensureKey();
@@ -287,7 +287,7 @@ server.registerTool("buy_quota", {
                 }, null, 2) }] };
 });
 server.registerTool("list_bundles", {
-    description: "List the inbox credit bundles for sale and their USD prices, paid in Bitcoin. Show these to the user before calling buy_quota.",
+    description: "Show the price of inbox credits in USD, paid in Bitcoin: credits_per_usd is the flat rate for any whole-dollar amount, and bundles are examples. Tell the user before calling buy_quota.",
 }, async () => {
     const bundles = await client.getBundles();
     return { content: [{ type: "text", text: JSON.stringify(bundles, null, 2) }] };

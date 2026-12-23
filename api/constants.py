@@ -1,33 +1,30 @@
 # More explicit version
 USDT_DECIMALS = 1_000_000  # 6 decimal places
-# The micro bundle's rate, and the flat rate every USDT purchase used before
-# USDT moved onto the bundle rates. Old payment rows are priced back from it.
+# Legacy rate, for pricing old payment rows that recorded credits but not
+# dollars. Not the price of anything sold today - that is CREDITS_PER_USD.
 QUOTA_PER_USDT = 10
 
 BTC_DECIMALS = 100_000_000  # satoshis per BTC
 
+# The price: one flat rate for every amount and both coins. $0.05 an inbox.
+# Static pages carry it as text, so grep static/ for it when it moves.
+CREDITS_PER_USD = 20
+
 USER_STARTING_QUOTA = 5
 AGENT_STARTING_QUOTA = 5
 
-# Quota bundles, the one price list for both BTC and USDT. Bigger bundles buy
-# a better per-inbox rate, because the network fee is a fixed cost the buyer
-# pays on top and it eats a far larger share of a small purchase. A USDT
-# payment is credited at the best rate its amount reaches (quota_for_usd), so
-# paying a bundle's price in either coin buys the same quota.
+# Named amounts, kept so API and MCP callers that pass a bundle id keep working.
+# They carry no discount: every one is priced at the flat rate.
 QUOTA_BUNDLES = {
-    'micro':    {'quota': QUOTA_PER_USDT, 'usd': 1},
-    'starter':  {'quota': 50,  'usd': 5},
-    'standard': {'quota': 200, 'usd': 15},
-    'bulk':     {'quota': 750, 'usd': 40},
+    name: {'quota': usd * CREDITS_PER_USD, 'usd': usd}
+    for name, usd in (('micro', 1), ('starter', 5), ('standard', 15), ('bulk', 40))
 }
 DEFAULT_BUNDLE = 'starter'
 
-# A caller can also name its own whole-dollar amount instead of a bundle, for
-# agents topping up whatever is left in a wallet. The rate is the best bundle
-# rate the amount qualifies for, so a custom amount is never a better deal than
-# the bundle above it. The lower bound is a product decision about how small a
-# purchase is worth supporting, not a technical limit - MIN_PAYMENT_SATS below
-# is the technical one, and it bites at a different place.
+# A caller can also name any whole-dollar amount instead of a bundle, at the
+# same rate. The lower bound is a product decision about how small a purchase
+# is worth supporting, not a technical limit - MIN_PAYMENT_SATS below is the
+# technical one, and it bites at a different place.
 MIN_CUSTOM_USD = 1
 MAX_CUSTOM_USD = 100
 
@@ -56,10 +53,10 @@ SITE_URL = 'https://emptyinbox.me'
 
 def purchase_block(unused_credits_nearby: int = 0) -> dict:
     """Machine-readable and human-readable at once. Returned inline rather than
-    built at import so the bundle table stays the single source of prices."""
-    prices = ', '.join(
-        f"{name} ${b['usd']} = {b['quota']} inboxes"
-        for name, b in sorted(QUOTA_BUNDLES.items(), key=lambda kv: kv[1]['usd'])
+    built at import so the flat rate stays the single source of prices."""
+    prices = (
+        f'${1 / CREDITS_PER_USD:.2f} per inbox at any amount: '
+        + ', '.join(f'${usd} = {usd * CREDITS_PER_USD} inboxes' for usd in (1, 5, 20, 40))
     )
     block = {
         # The unit before the price list, so "50 inboxes" is not misread as
@@ -74,7 +71,7 @@ def purchase_block(unused_credits_nearby: int = 0) -> dict:
         'buy_with_api': (
             f'POST {SITE_URL}/api/payments/quote with header '
             '"Authorization: Bearer <api_key>" and '
-            '{"bundle": "micro"} (or any bundle above) to get a BTC address; '
+            f'{{"usd": 5}} (any whole amount from ${MIN_CUSTOM_USD} to ${MAX_CUSTOM_USD}) to get a BTC address; '
             f'open {SITE_URL}/pay.html?address=<address> to pay from a browser.'
         ),
         'bundles_url': f'{SITE_URL}/api/payments/bundles',

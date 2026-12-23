@@ -217,7 +217,7 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
 
       <h2>Running tests in parallel</h2>
       <p>Because the fixture creates an inbox per test, parallel workers never share an address and there is nothing to reset between runs. Messages delete themselves after 7 days, so no teardown step is needed either.</p>
-      <p>One thing to watch: each inbox creation consumes one credit. A suite with 40 signup tests running daily uses about 1,200 credits a month, which is roughly $4 at bulk rates. If that matters, scope the fixture to <code>test.describe</code> rather than to each test, so a group of related assertions shares one address.</p>
+      <p>One thing to watch: each inbox creation consumes one credit. A suite with 40 signup tests running daily uses about 1,200 credits a month, which is $60. A single signup test running daily costs $1.50 a month. To spend less, scope the fixture to <code>test.describe</code> rather than to each test, so a group of related assertions shares one address.</p>
 
       <h2>Keeping the key out of the repository</h2>
       <p>Register once, then store the key as a CI secret and read it from the environment, as the fixture above does.</p>

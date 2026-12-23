@@ -36,7 +36,7 @@ function buildQuotaCard() {
       <div class="quota-fill" id="quota-fill" style="width: 0%"></div>
     </div>
     <div id="quota-low-cta" class="quota-low-cta hidden">
-      Running low — <a href="${ROUTES.INBOXES}" class="quota-buy-link">buy more credits</a>
+      Running low — <a href="${ROUTES.BUY}" class="quota-buy-link">buy more credits</a>
     </div>
   `;
   return card;
