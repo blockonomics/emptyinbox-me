@@ -1,35 +1,20 @@
+import { createElement } from "../../../utils/domHelpers.js";
 import { renderBuyQuotaButton } from "../../atoms/BuyMoreQuotaButton/index.js";
-import { createInboxButtonWithLogic } from "../InboxButtonWithLogic/index.js";
-import { formatCredits } from "../../../utils/credits.js";
 
-export function renderInboxesHeader(remaining) {
-  const quotaHeader = document.createElement("div");
-  quotaHeader.classList.add("inboxes-header");
+/** The balance stays blank until setCreditBalance() is given one. */
+export function renderInboxesHeader() {
+  const header = createElement("div", "inboxes-header");
 
-  const title = document.createElement("h2");
-  title.textContent = "All Inboxes";
+  const title = createElement("h1", "inboxes-title");
+  title.textContent = "Inbox";
 
-  const quotaText = document.createElement("span");
-  quotaText.classList.add("quota-text");
-  quotaText.id = "credit-balance";
-  quotaText.title = "1 credit creates 1 inbox for 30 days";
-  quotaText.dataset.credits = String(remaining);
-  quotaText.textContent = `${formatCredits(remaining)} left`;
+  const balance = createElement("span", "quota-text");
+  balance.id = "credit-balance";
+  balance.title = "1 credit creates 1 inbox for 30 days";
 
-  // Add title and createInboxButtonWithLogic to left group
-  const leftGroup = document.createElement("div");
-  leftGroup.classList.add("quota-left");
-  leftGroup.appendChild(title);
-  leftGroup.appendChild(createInboxButtonWithLogic());
+  const right = createElement("div", "quota-right");
+  right.append(balance, renderBuyQuotaButton());
 
-  // Add Quota Text and buy quotabutton to right group
-  const rightGroup = document.createElement("div");
-  rightGroup.classList.add("quota-right");
-  rightGroup.appendChild(quotaText);
-  rightGroup.appendChild(renderBuyQuotaButton());
-
-  quotaHeader.appendChild(leftGroup);
-  quotaHeader.appendChild(rightGroup);
-
-  return quotaHeader;
+  header.append(title, right);
+  return header;
 }

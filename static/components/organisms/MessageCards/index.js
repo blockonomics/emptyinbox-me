@@ -1,103 +1,61 @@
 import { createElement } from "../../../utils/domHelpers.js";
 import { createMessagePreview, formatWhen } from "../../molecules/MessagePreview/index.js";
-import { fetchMessages } from "../../../services/apiService.js";
-import { ROUTES } from "../../../utils/constants.js";
-import { clearAllAuthData } from "../../../utils/storage.js";
 
-const POLL_MS = 4000;
-const POLL_MAX_MS = 60000;
-// Timestamps are whole seconds and mail can be stored slightly out of order,
-// so each poll re-reads the last minute and drops what is already on screen.
-const OVERLAP_SECONDS = 60;
+/**
+ * The list of message cards. Every loaded message has a card in the page and
+ * changing inbox only hides or shows them, so an opened message stays open
+ * and its email frame is not reloaded.
+ */
+export function createMessageList() {
+  const el = createElement("div", "messages-container");
+  const state = createElement("div", "", buildSkeletonHTML());
+  const cards = createElement("div");
+  el.append(state, cards);
 
-export function createMessageCards() {
-  const container = createElement("div", "messages-container");
-  container.id = "messages-container";
-  container.innerHTML = buildSkeletonHTML();
+  // Newest first, matching the order in the page.
+  const entries = [];
 
-  const announcer = createElement("div", "sr-only");
-  announcer.setAttribute("role", "status");
-
-  const wrapper = createElement("div");
-  wrapper.append(announcer, container);
-  startPolling(container, announcer);
-  return wrapper;
-}
-
-/** Load the list, then keep it live for as long as the tab is visible. */
-function startPolling(container, announcer) {
-  const seen = new Set();
-  let newest = 0;
-  let loaded = false;
-  let failures = 0;
-  let timer = null;
-  let inFlight = false;
-
-  function remember(messages) {
-    messages.forEach((m) => {
-      seen.add(m.id);
-      newest = Math.max(newest, m.timestamp || 0);
-    });
-  }
-
-  async function poll() {
-    if (inFlight) return;
-    inFlight = true;
-    try {
-      const since = newest ? newest - OVERLAP_SECONDS : undefined;
-      const messages = (await fetchMessages({ since })) || [];
-      failures = 0;
-      if (!loaded) {
-        loaded = true;
-        displayAllMessages(container, messages);
-      } else {
-        const fresh = messages.filter((m) => !seen.has(m.id));
-        if (fresh.length) {
-          prependMessages(container, fresh);
-          announcer.textContent =
-            fresh.length === 1
-              ? `New message: ${fresh[0].subject || "No subject"}`
-              : `${fresh.length} new messages`;
+  function add(messages) {
+    [...messages]
+      .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+      .forEach((message) => {
+        const card = createElement("div", "message-card");
+        card.appendChild(createMessagePreview(message));
+        const at = entries.findIndex((e) => (e.message.timestamp || 0) <= (message.timestamp || 0));
+        if (at === -1) {
+          entries.push({ message, card });
+          cards.appendChild(card);
+        } else {
+          cards.insertBefore(card, entries[at].card);
+          entries.splice(at, 0, { message, card });
         }
-      }
-      remember(messages);
-    } catch (error) {
-      if (error.status === 401) {
-        clearAllAuthData();
-        window.location.href = ROUTES.LOGIN;
-        return;
-      }
-      failures += 1;
-      // Once the list is up, a failed poll leaves it alone and retries.
-      if (!loaded) container.innerHTML = buildErrorHTML();
-    } finally {
-      inFlight = false;
-    }
-    refreshTimes(container);
-    schedule();
+      });
   }
 
-  function schedule() {
-    clearTimeout(timer);
-    if (document.hidden) return;
-    timer = setTimeout(poll, Math.min(POLL_MS * 2 ** failures, POLL_MAX_MS));
+  /** Show one inbox, or every inbox for null. `empty` describes an empty list. */
+  function show(inbox, empty) {
+    let visible = 0;
+    entries.forEach(({ message, card }) => {
+      card.hidden = inbox !== null && message.inbox !== inbox;
+      if (!card.hidden) card.style.setProperty("--card-i", Math.min(visible++, 8));
+    });
+    // The address is already in the heading above.
+    el.classList.toggle("is-single-inbox", inbox !== null);
+    state.replaceChildren(...(visible ? [] : [buildEmpty(empty)]));
   }
 
-  // Coming back from the site that sent the code is the moment it matters
-  // most, so check at once rather than waiting out the interval.
-  document.addEventListener("visibilitychange", () => {
-    clearTimeout(timer);
-    if (!document.hidden) poll();
-  });
-
-  poll();
-}
-
-/** The page now stays open, so "just now" has to keep moving. */
-function refreshTimes(container) {
-  container.querySelectorAll("time.msg-date").forEach((el) => {
-    el.textContent = formatWhen(new Date(el.dateTime));
-  });
+  return {
+    el,
+    add,
+    show,
+    showError: () => (state.innerHTML = buildErrorHTML()),
+    /** The page stays open, so "just now" has to keep moving. */
+    refreshTimes() {
+      cards.querySelectorAll("time.msg-date").forEach((time) => {
+        time.textContent = formatWhen(new Date(time.dateTime));
+      });
+    },
+  };
 }
 
 const SKELETON_CARD = `
@@ -125,39 +83,24 @@ function buildErrorHTML() {
     </div>`;
 }
 
-function buildEmptyHTML() {
-  return `
-    <div class="msg-state-container">
+function buildEmpty({ title, text, action }) {
+  const box = createElement("div", "msg-state-container", `
       <svg class="msg-empty-svg" width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
         <rect class="msg-empty-envelope" x="8" y="22" width="72" height="46" rx="6" stroke-width="1.5"/>
         <path class="msg-empty-flap" d="M8 32L44 54L80 32" stroke-width="1.5" stroke-linejoin="round"/>
         <path class="msg-empty-tick" d="M32 8L56 8" stroke-width="1.5" stroke-linecap="round"/>
         <path class="msg-empty-tick" d="M40 2L48 2" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
-      <p class="msg-state-title">No messages yet</p>
-      <p class="msg-state-sub">New mail shows up here on its own. No need to refresh.</p>
-      <a href="${ROUTES.INBOXES}" class="msg-state-cta">View Inboxes</a>
-    </div>`;
-}
-
-function displayAllMessages(container, messages) {
-  container.innerHTML = "";
-  if (messages.length === 0) {
-    container.innerHTML = buildEmptyHTML();
-    return;
+      <p class="msg-state-title"></p>
+      <p class="msg-state-sub"></p>`);
+  box.querySelector(".msg-state-title").textContent = title;
+  box.querySelector(".msg-state-sub").textContent = text;
+  if (action) {
+    const button = createElement("button", "btn btn-primary");
+    button.type = "button";
+    button.textContent = action.label;
+    button.addEventListener("click", action.onClick);
+    box.appendChild(button);
   }
-  container.append(...messages.map(createCard));
-}
-
-/** Add to the top without rebuilding, so an opened message stays open. */
-function prependMessages(container, messages) {
-  container.querySelector(".msg-state-container")?.remove();
-  container.prepend(...messages.map(createCard));
-}
-
-function createCard(message, index) {
-  const card = createElement("div", "message-card");
-  card.style.setProperty("--card-i", index);
-  card.appendChild(createMessagePreview(message));
-  return card;
+  return box;
 }

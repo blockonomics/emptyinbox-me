@@ -19,7 +19,7 @@ export function createFooter() {
   brandSection.className = "footer-brand";
 
   const logoLink = document.createElement("a");
-  logoLink.href = isLoggedIn ? ROUTES.MESSAGES : "/";
+  logoLink.href = isLoggedIn ? ROUTES.INBOXES : "/";
   logoLink.className = "footer-logo-link";
 
   const logo = createBrandLogo("footer-logo");

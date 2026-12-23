@@ -5,7 +5,6 @@ import { renderAboutPage } from "../components/pages/About/index.js";
 import { renderLoginPage } from "../components/pages/Login/index.js";
 import { renderInboxesPage } from "../components/pages/Inboxes/index.js";
 import { renderSettingsPage } from "../components/pages/Settings/index.js";
-import { renderMessagesPage } from "../components/pages/Messages/index.js";
 import { renderApiDocsPage } from "./components/pages/ApiDocs/index.js";
 import { ROUTES } from "./utils/constants.js";
 
@@ -36,9 +35,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       break;
     case ROUTES.LOGIN:
       renderLoginPage();
-      break;
-    case ROUTES.MESSAGES:
-      renderMessagesPage();
       break;
     case ROUTES.API_DOCS:
       renderApiDocsPage();

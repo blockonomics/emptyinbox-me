@@ -29,10 +29,13 @@ export async function fetchUserData() {
 }
 
 // 📬 Fetch messages
-// `since` (unix seconds) returns only messages newer than that.
-export async function fetchMessages({ since } = {}) {
-  // The endpoint pages by default; the list view shows the whole history.
-  const params = new URLSearchParams({ limit: "200" });
+// `since` (unix seconds) returns only messages newer than that, `inbox` only
+// those sent to one address. The endpoint returns at most MESSAGE_LIMIT.
+export const MESSAGE_LIMIT = 200;
+
+export async function fetchMessages({ since, inbox } = {}) {
+  const params = new URLSearchParams({ limit: String(MESSAGE_LIMIT) });
+  if (inbox) params.set("inbox", inbox);
   if (since) params.set("since", String(since));
   const response = await fetch(`${API_BASE_URL}/api/messages?${params}`, {
     credentials: "include",
@@ -50,18 +53,23 @@ export async function fetchInboxes() {
   const response = await fetch(`${API_BASE_URL}/api/inboxes`, {
     credentials: "include",
   });
-  if (!response.ok) throw new Error("Failed to fetch inboxes");
+  if (!response.ok) {
+    const err = new Error("Failed to fetch inboxes");
+    err.status = response.status;
+    throw err;
+  }
   return response.json();
 }
 
-// 📤 Create inbox
+// 📤 Create inbox. On success `inbox` has the same shape as a fetchInboxes row.
 export async function createInbox() {
-  const response = await fetch(`${API_BASE_URL}/api/inbox`, {
+  const response = await fetch(`${API_BASE_URL}/api/inbox?format=json`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
   });
-  return { response, success: response.ok };
+  const inbox = response.ok ? await response.json() : null;
+  return { response, success: response.ok, inbox };
 }
 
 // 📌 Keep an inbox permanently (costs credits)

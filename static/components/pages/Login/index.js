@@ -12,7 +12,7 @@ const KEY_ICON = `<svg width="15" height="15" fill="none" stroke="currentColor" 
 // Fixed destinations only: a free-form return URL would be an open redirect.
 function afterLogin() {
   const next = new URLSearchParams(window.location.search).get("next");
-  return next === "buy" ? ROUTES.BUY : ROUTES.MESSAGES;
+  return next === "buy" ? ROUTES.BUY : ROUTES.INBOXES;
 }
 
 export function renderLoginPage() {
