@@ -96,6 +96,16 @@
   text-overflow: ellipsis;
 }
 
+/* ===== Recipient ===== */
+.msg-to {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ===== Subject ===== */
 .msg-subject {
   font-size: var(--text-base, 0.95rem);

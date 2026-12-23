@@ -39,6 +39,7 @@ export function createMessagePreview(message) {
 
   const date = new Date((message.timestamp || 0) * 1000);
   const subject = message.subject || "No subject";
+  const recipient = message.inbox || "Unknown";
 
   // The API extracts the code and the link to click. Older responses don't
   // carry those fields, so fall back to picking them apart here.
@@ -64,6 +65,7 @@ export function createMessagePreview(message) {
       </div>
     </div>
 
+    <p class="msg-to" title="${escAttr(recipient)}"><span class="msg-meta-label">To:</span> ${escText(recipient)}</p>
     <p class="msg-subject">${escText(subject)}</p>
 
     <div class="msg-body">
@@ -74,7 +76,6 @@ export function createMessagePreview(message) {
     <div class="msg-expanded" id="expanded-${msgId}">
       <div class="msg-expanded-inner">
         <div class="msg-meta">
-          <span class="msg-meta-item"><span class="msg-meta-label">To:</span> ${escText(message.inbox || "Unknown")}</span>
           <span class="msg-meta-item"><span class="msg-meta-label">Received:</span> ${escText(date.toLocaleString())}</span>
           ${message.html_body && plainText ? `<button class="msg-view-toggle" data-view-toggle type="button">View as plain text</button>` : ""}
         </div>
