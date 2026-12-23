@@ -56,7 +56,7 @@
         "name": "How do I test a link in the email rather than a code?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Pull the URL out of text_body with a regular expression and hand it to cy.visit. If your template only puts the link in the HTML part, read html_body instead."
+          "text": "Read action_url off the message and hand it to cy.visit. Every link in the message is also listed in links."
         }
       },
       {
@@ -64,7 +64,7 @@
         "name": "Will parallel Cypress runs interfere with each other?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No, as long as each test creates its own inbox. Addresses are randomly generated and messages are filtered by the inbox field, so runs stay isolated."
+          "text": "No, as long as each test creates its own inbox. Addresses are randomly generated and each request asks only for mail sent to its own address, so runs stay isolated."
         }
       }
     ]
@@ -117,7 +117,7 @@
     <header>
       <span class="blog-case-tag">Use Case</span>
       <h1>Email Verification Testing in Cypress</h1>
-      <p class="post-meta">Updated September 9, 2026 · 5 min read</p>
+      <p class="post-meta">Updated December 23, 2026 · 5 min read</p>
     </header>
 
     <div class="blog-tldr">
@@ -157,8 +157,12 @@ Cypress.Commands.add('createInbox', () =&gt; {
 // and a slow one still gets the full budget.
 Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
   const poll = (left) =&gt;
-    cy.request({ url: `${API}/messages`, headers: auth() }).then((res) =&gt; {
-      const hit = res.body.find((m) =&gt; m.inbox === address);
+    cy.request({
+      url: `${API}/messages`,
+      qs: { inbox: address, limit: 1 },
+      headers: auth(),
+    }).then((res) =&gt; {
+      const hit = res.body[0];
       if (hit) return hit;
       if (left === 0) throw new Error(`no email for ${address} in time`);
       return cy.wait(2000).then(() =&gt; poll(left - 1));
@@ -180,8 +184,8 @@ Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
       cy.waitForEmail(address).then((message) =&gt; {
         expect(message.subject).to.contain('Verify');
 
-        const code = message.text_body.match(/\b\d{6}\b/)[0];
-        cy.get('[name=code]').type(code);
+        expect(message.code, 'code in the email').to.be.a('string');
+        cy.get('[name=code]').type(message.code);
         cy.contains('button', 'Confirm').click();
       });
 
@@ -190,7 +194,7 @@ Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
   });
 });</code></pre>
 
-      <p>If the mail carries a link instead of a code, extract the URL from <code>text_body</code> and pass it to <code>cy.visit</code>. Use <code>html_body</code> when the link only exists in the HTML part of the message.</p>
+      <p>If the mail carries a link instead of a code, pass <code>message.action_url</code> to <code>cy.visit</code>. Every link in the message is also listed in <code>message.links</code>.</p>
 
       <h2>Why not cy.wait with a fixed delay</h2>
       <p>A fixed wait is a guess about the slowest delivery you will ever see. Set it low and the suite is flaky; set it high and every run pays the worst case even when the mail arrived in two seconds. The recursive retry above returns as soon as the message exists and only spends the full budget when something is genuinely wrong.</p>
@@ -218,11 +222,11 @@ Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
         </div>
         <div class="faq-item">
           <h3>How do I test a link in the email rather than a code?</h3>
-          <p>Pull the URL out of <code>text_body</code> with a regular expression and hand it to <code>cy.visit</code>. If your template only puts the link in the HTML part, read <code>html_body</code> instead.</p>
+          <p>Read <code>action_url</code> off the message and hand it to <code>cy.visit</code>. Every link in the message is also listed in <code>links</code>.</p>
         </div>
         <div class="faq-item">
           <h3>Will parallel Cypress runs interfere with each other?</h3>
-          <p>No, as long as each test creates its own inbox. Addresses are randomly generated and messages are filtered by the <code>inbox</code> field, so runs stay isolated.</p>
+          <p>No, as long as each test creates its own inbox. Addresses are randomly generated and each request asks only for mail sent to its own address, so runs stay isolated.</p>
         </div>
       </div>
 
