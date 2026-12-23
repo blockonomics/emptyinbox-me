@@ -14,7 +14,8 @@ db_path = os.path.join(instance_dir, 'emptyinbox.db')
 # Ensure instance directory exists with proper permissions
 os.makedirs(instance_dir, mode=0o755, exist_ok=True)
 
-SQLALCHEMY_DATABASE_URI = f'sqlite:///{db_path}'
+# The override exists for the tests, which must never open the real file.
+SQLALCHEMY_DATABASE_URI = os.getenv('EMPTYINBOX_DB_URI') or f'sqlite:///{db_path}'
 app.config['SQLALCHEMY_DATABASE_URI'] = SQLALCHEMY_DATABASE_URI
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 

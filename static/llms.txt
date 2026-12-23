@@ -137,7 +137,8 @@ curl -X POST https://emptyinbox.me/api/payments/quote   -H "Authorization: Beare
 ```
 
    It returns `address`, `amount_btc`, a BIP21 URI, `pay_url`, `status_url`,
-   `expires_at` (15 minutes) and `how_to_pay`.
+   `expires_at` (the price lock, 5 to 15 minutes) and `how_to_pay`. Asking again
+   for the same amount returns the same address at a fresh price.
 3. Pay, one of two ways:
    - **Agent with its own wallet** (and the user's approval for the spend): send
      exactly `amount_btc` to `address` in one output, or pay the `bip21` URI,
@@ -146,8 +147,8 @@ curl -X POST https://emptyinbox.me/api/payments/quote   -H "Authorization: Beare
      and live status, for any Bitcoin wallet.
 4. `GET status_url` with the same Authorization header → poll until `quota_credited` is true
 
-Credits are added as soon as the payment is seen on the network, without waiting
-for confirmations. The MCP tools `buy_quota` and `check_payment` wrap this flow.
+Payments up to $20 are credited as soon as they are seen on the network.
+Larger ones are credited after two confirmations, usually within 30 minutes. The MCP tools `buy_quota` and `check_payment` wrap this flow.
 
 ## Inbox lifetime
 

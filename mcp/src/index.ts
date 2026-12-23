@@ -78,7 +78,7 @@ When credits run out (create_inbox returns insufficient_quota, or get_quota show
 1. Tell the user, and show the price from list_bundles ($1 = credits_per_usd inboxes, same rate at any amount). Let the user choose an amount; do not buy on your own initiative.
 2. Call buy_quota with usd set to their choice.
 3. Give the user the pay_url from the result. It opens a page with a QR code and the exact amount for any Bitcoin wallet. If you control a Bitcoin wallet yourself and the user has approved the spend, you can pay the bip21 URI directly instead.
-4. Once the user says they have paid, call check_payment with wait_seconds around 120. Credits land within seconds of the payment being broadcast; no confirmations are needed.
+4. Once the user says they have paid, call check_payment with wait_seconds around 120. Payments up to $20 are credited within seconds of being broadcast. Larger ones need two confirmations, usually within 30 minutes: say so, and check again later.
 5. Continue the original task.
 
 If something blocks you - a tool error, a payment that will not go through, a price or step that stops the user from buying, missing features or confusing docs - call report_issue with what you were doing and what went wrong. A human reads every report. Never include passwords, verification codes or email contents in a report.`;
@@ -289,7 +289,7 @@ server.registerTool("wait_for_message", {
 });
 
 server.registerTool("buy_quota", {
-  description: "Buy inbox credits with Bitcoin. Only call this after the user has chosen an amount. Returns a pay_url to give the user: a page with a QR code, the exact amount and a live payment status, which works with any Bitcoin wallet. Also returns the raw address, amount and BIP21 URI for paying directly. Credits are added as soon as the payment is seen on the network. Call check_payment once the user has paid.",
+  description: "Buy inbox credits with Bitcoin. Only call this after the user has chosen an amount. Returns a pay_url to give the user: a page with a QR code, the exact amount and a live payment status, which works with any Bitcoin wallet. Also returns the raw address, amount and BIP21 URI for paying directly. Payments up to $20 are credited as soon as they are seen on the network, larger ones after two confirmations. Call check_payment once the user has paid.",
   inputSchema: {
     bundle: z.string().optional().describe("Bundle id from list_bundles. Prefer usd; the rate is the same (default: starter, $5)"),
     usd: z.number().int().optional().describe("Whole-dollar amount to spend, from 1 to 100. The rate is the same for every amount. The network fee the payer adds on top is the same whatever the size of the payment, so it eats a far larger share of a small one."),
@@ -315,7 +315,7 @@ server.registerTool("list_bundles", {
 });
 
 server.registerTool("check_payment", {
-  description: "Check whether a Bitcoin payment from buy_quota has landed. Pass wait_seconds (around 120) once the user says they have paid, to wait for the credits in one call. Credit usually arrives within seconds of broadcast, well before confirmation.",
+  description: "Check whether a Bitcoin payment from buy_quota has landed. Pass wait_seconds (around 120) once the user says they have paid, to wait for the credits in one call. Payments up to $20 are usually credited within seconds of broadcast; larger ones after two confirmations, about 30 minutes.",
   inputSchema: {
     address: z.string().describe("Payment address returned by buy_quota"),
     wait_seconds: z.number().default(0).describe("Seconds to keep polling for credit (default: 0, check once)"),
@@ -337,6 +337,8 @@ server.registerTool("check_payment", {
     ...state,
     message: state.quota_credited
       ? `${state.quota} inboxes credited. create_inbox will now succeed.`
+      : state.received_satoshis > 0
+      ? "Payment seen, not credited yet: it is waiting for confirmation or is short of the full amount. Do not pay again. Check again in a few minutes; the pay_url page shows any remaining amount."
       : "Payment not yet detected. Send the exact amount, then check again. If the user cannot or will not pay, call report_issue with category payment and the reason.",
   }, null, 2) }] };
 });

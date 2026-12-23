@@ -80,11 +80,11 @@ the prices and the agent can close the purchase without leaving the session:
 2. `buy_quota` returns a `pay_url` — a page with a QR code, the exact amount and
    live status — plus the raw address, amount and BIP21 URI
 3. the user pays from any Bitcoin wallet (or an agent with its own wallet pays the BIP21 URI)
-4. `check_payment` with `wait_seconds` confirms the credit, usually within seconds of broadcast
+4. `check_payment` with `wait_seconds` confirms the credit, usually within seconds of broadcast for payments up to $20
 
 `buy_quota` takes a whole-dollar `usd` amount from $1 to $100. The rate is the same
 for every amount. The network fee the payer adds on top is also the same whatever
 the size of the payment, so it eats a far larger share of a dollar-sized top-up.
 
-Quota is granted as soon as the payment is seen on the network, so there is no
-waiting for confirmations. Humans can also buy at https://emptyinbox.me/inboxes.html
+Payments up to $20 are credited as soon as they are seen on the network. Larger
+ones are credited after two confirmations, usually within 30 minutes. Humans can also buy at https://emptyinbox.me/inboxes.html

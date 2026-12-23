@@ -25,7 +25,7 @@ const AMOUNTS = [5, 20, 40];
 const HINT_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
 
 const METHOD_HINTS = {
-  btc: "Any Bitcoin wallet &nbsp;&middot;&nbsp; credited within seconds of sending",
+  btc: "Any Bitcoin wallet &nbsp;&middot;&nbsp; credited in seconds up to $20, in about 30 minutes above",
   usdt: "USDT on Ethereum &nbsp;&middot;&nbsp; needs a browser wallet such as MetaMask",
 };
 
