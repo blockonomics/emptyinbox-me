@@ -415,6 +415,7 @@ def topup_info(ref):
     user = user_for_ref(ref)
     if not user:
         return error_response('Unknown pay link', 404)
+    app.logger.info(f'Pay link opened user={user.user_id}')
     return jsonify({
         'account': user.username,
         'inbox_quota': user.inbox_quota,
@@ -433,5 +434,6 @@ def topup(ref):
         return error_response('Unknown pay link', 404)
     data = json_body()
     if data.get('order'):
-        return public_answer(collect_order(user.user_id, str(data['order']), data.get('txhash')))
+        return public_answer(collect_order(user.user_id, str(data['order']), data.get('txhash'),
+                                           wait=0 if data.get('wait') is False else None))
     return public_answer(start_order(user.user_id, data))

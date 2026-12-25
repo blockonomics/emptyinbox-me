@@ -171,6 +171,9 @@
           </div>
           <div class="nav-group">
             <span class="nav-group-label">Payments</span>
+            <a href="#buy" class="nav-link">
+              <span class="nav-method nav-post">POST</span>/buy
+            </a>
             <a href="#payments-bundles" class="nav-link">
               <span class="nav-method nav-get">GET</span>/payments/bundles
             </a>
@@ -509,7 +512,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/messages</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns messages across all inboxes, newest first, each already parsed into <code>code</code>, <code>action_url</code>, <code>links</code> and plain <code>text</code>. Messages are automatically deleted after 7 days. Poll this endpoint after triggering a signup or verification flow, and pass <code>inbox</code> so other mail on the account cannot push yours past the limit.</p>
+            <p class="endpoint-description">Returns messages across all inboxes, newest first, each already parsed into <code>code</code>, <code>action_url</code>, <code>links</code> and plain <code>text</code>. Messages are automatically deleted after 7 days. Call it with <code>inbox</code> and <code>wait=30</code> after triggering a signup: it answers when the mail lands. An address that is not on your account is a <code>404</code>, and waiting on an expired one a <code>410</code>.</p>
 
             <h4>Query Parameters</h4>
             <table class="parameter-table">
@@ -520,6 +523,12 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <td>string</td>
                   <td><span class="param-optional">Optional</span></td>
                   <td>Only messages delivered to this address</td>
+                </tr>
+                <tr>
+                  <td><code>after</code></td>
+                  <td>string</td>
+                  <td><span class="param-optional">Optional</span></td>
+                  <td>Only messages that came after this message <code>id</code>. Use it to wait for the next mail to an inbox you have read</td>
                 </tr>
                 <tr>
                   <td><code>since</code></td>
@@ -537,7 +546,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <td><code>wait</code></td>
                   <td>integer</td>
                   <td><span class="param-optional">Optional</span></td>
-                  <td>Seconds to hold the request until a message matches, up to 30. Empty list if none does; it can also come back early when many requests are waiting, so pause a second before repeating it.</td>
+                  <td>Seconds to hold the request until a message matches, up to 30. Empty list if none does; it can also come back early when many requests are waiting, with a <code>Retry-After</code> header.</td>
                 </tr>
                 <tr>
                   <td><code>limit</code></td>
@@ -561,7 +570,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <span class="code-lang">curl</span>
                   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                 </div>
-                <pre><code>curl "https://emptyinbox.me/api/messages?inbox=clever.sunny.butterfly@emptyinbox.me&amp;since=1711234000" \
+                <pre><code>curl "https://emptyinbox.me/api/messages?inbox=clever.sunny.butterfly@emptyinbox.me&amp;wait=30" \
   -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
               </div>
             </div>
@@ -685,6 +694,80 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
       <section class="docs-section" id="payments">
         <h2>Payments</h2>
         <p>$5 buys 100 inboxes. Agents pay with Bitcoin without leaving the API. Payments up to $20 are credited as soon as they are seen on the network. Larger ones are credited after two confirmations, usually within 30 minutes.</p>
+
+        <div class="endpoint" id="buy">
+          <div class="endpoint-header">
+            <span class="endpoint-method method-post">POST</span>
+            <code class="endpoint-path">/buy</code>
+          </div>
+          <div class="endpoint-body">
+            <p class="endpoint-description">A purchase in one exchange, with or without an account. Send <code>usd</code> and get a <code>402</code> with an API key, an <code>order</code>, and where to pay. Pay, then send the request under <code>then</code>: it waits up to 30 seconds and answers <code>200</code> with a receipt, or <code>402</code> again.</p>
+
+            <h4>Body Parameters</h4>
+            <table class="parameter-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><code>usd</code></td><td>integer</td><td><span class="param-optional">Optional</span></td><td>Whole dollars, 1 to 100. Default 5. 20 inboxes per dollar</td></tr>
+                <tr><td><code>currency</code></td><td>string</td><td><span class="param-optional">Optional</span></td><td><code>BTC</code> (default) or <code>USDT</code> on Ethereum</td></tr>
+                <tr><td><code>order</code></td><td>string</td><td><span class="param-optional">Optional</span></td><td>The order from the first answer, to collect it. Needs the API key that came with it</td></tr>
+                <tr><td><code>txhash</code></td><td>string</td><td><span class="param-optional">Optional</span></td><td>With <code>order</code>, for USDT: the transaction that paid it</td></tr>
+                <tr><td><code>new</code></td><td>boolean</td><td><span class="param-optional">Optional</span></td><td><code>true</code> places another order while an earlier payment is still on its way. Without it you get the earlier order back</td></tr>
+              </tbody>
+            </table>
+
+            <div class="response-example">
+              <h4>Payment status in a 402</h4>
+              <table class="parameter-table">
+                <thead><tr><th>Status</th><th>What to do</th></tr></thead>
+                <tbody>
+                  <tr><td><code>not_seen</code></td><td>Pay the amount in this answer, unless you already did. A Bitcoin price is refreshed when it expires, so always read the latest amount</td></tr>
+                  <tr><td><code>submitted</code></td><td>USDT: watching your transaction. Do not pay again, repeat the request</td></tr>
+                  <tr><td><code>seen</code></td><td>Bitcoin: on its way, or short of the full amount. Do not pay again, repeat the request</td></tr>
+                  <tr><td><code>expired</code></td><td>Do not pay this order. The message says how to go on</td></tr>
+                </tbody>
+              </table>
+              <p><span class="status-code status-409">409 Conflict</span> &mdash; <code>payment_reversed</code>: the payment never confirmed and its inboxes were taken back</p>
+              <p><span class="status-code status-429">429 Too Many Requests</span> &mdash; too many unpaid orders on this account or network</p>
+            </div>
+
+            <h4 id="x402">With an x402 client</h4>
+            <p>The same 402 carries its terms in the <code>PAYMENT-REQUIRED</code> header that <a href="https://www.x402.org/" target="_blank" rel="noopener noreferrer">x402</a> clients read. x402 has no standard Bitcoin method yet, so stock wallets that pay in USDC will not work here. If your agent has a Bitcoin wallet, this adapter connects it:</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">js</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code id="x402-adapter">import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
+
+// Yours to supply:
+//   wallet.send(address, satoshis) returns the transaction id
+//   save({ apiKey, order }) stores the key before any money moves
+const bitcoin = {
+  scheme: "exact",
+  async createPaymentPayload(x402Version, offer) {
+    await save(offer.extra);
+    const transactionId = await wallet.send(offer.payTo, Number(offer.amount));
+    return { x402Version, payload: { transactionId } };
+  },
+};
+
+const BITCOIN = "bip122:000000000019d6689c085ae165831e93";
+const client = new x402Client().register(BITCOIN, bitcoin);
+client.setSpendControls({
+  allowedAssets: [{ network: BITCOIN, asset: "BTC", maxAmountPerPayment: "20000" }], // satoshis
+});
+const payingFetch = wrapFetchWithPayment(fetch, client);
+
+const response = await payingFetch("https://emptyinbox.me/api/buy", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ usd: 5 }),
+});
+const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ... }</code></pre>
+            </div>
+            <p>If this fails after the wallet has sent, do not run it again. Send the saved key and order to <code>/api/buy</code> as above.</p>
+          </div>
+        </div>
 
         <div class="endpoint" id="payments-bundles">
           <div class="endpoint-header">
@@ -928,7 +1011,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <tr>
               <td><span class="status-code status-402">402</span></td>
               <td>Payment Required</td>
-              <td>No inboxes left, or an unpaid order &mdash; see <a href="/agents.html#buy">POST /buy</a></td>
+              <td>No inboxes left, or an unpaid order &mdash; see <a href="#buy">POST /buy</a></td>
             </tr>
             <tr>
               <td><span class="status-code status-409">409</span></td>
@@ -943,7 +1026,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <tr>
               <td><span class="status-code status-429">429</span></td>
               <td>Too Many Requests</td>
-              <td>Extreme registration volume from one network (200 accounts in 24 hours)</td>
+              <td>Extreme registration volume from one network (200 accounts in 24 hours), or too many unpaid orders</td>
             </tr>
           </tbody>
         </table>
@@ -955,7 +1038,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="info-block">
           <ul class="limits-list">
             <li>Accounts start with up to <strong>5 free inboxes</strong>; <code>inbox_quota</code> in responses is how many you can still create</li>
-            <li><strong>$5</strong> buys 100 more — agents pay in Bitcoin or USDT via <a href="/agents.html#buy"><code>POST /api/buy</code></a>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
+            <li><strong>$5</strong> buys 100 more — agents pay in Bitcoin or USDT via <a href="#buy"><code>POST /api/buy</code></a>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
             <li>Messages are automatically deleted after <strong>7 days</strong></li>
             <li>Inboxes expire <strong>30 days</strong> after creation and stop receiving mail</li>
             <li>Feedback: up to <strong>10 reports per hour</strong> per address</li>

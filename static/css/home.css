@@ -581,3 +581,8 @@ a.trust-item:hover { color: var(--color-primary); }
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
+
+/* The prompt is prose, so a narrow screen may wrap it. Commands scroll. */
+@media (max-width: 600px) {
+  #snippet-agent .snippet-code { white-space: pre-line; }
+}

@@ -11,7 +11,7 @@ Disposable email inbox API for AI agents and developers. Create temporary email 
 Zero config. No API key: the server registers an account on its first tool call.
 
 ```
-claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
+claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest
 ```
 
 ```json
@@ -25,7 +25,7 @@ claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
 }
 ```
 
-Free inboxes to start. More are bought with Bitcoin from inside the agent session: `buy_quota` returns a payment page with a QR code for the user, and payments up to $20 are credited within seconds of being broadcast.
+Free inboxes to start. When they run out, the agent gets a `pay_link` for its user: a page to choose an amount and pay in Bitcoin or USDT. It belongs to the account and does not expire. Bitcoin payments up to $20 are credited within seconds of being broadcast.
 
 Without Node, connect to the hosted server instead: `https://emptyinbox.me/api/mcp` (streamable HTTP, `Authorization: Bearer <api_key>`).
 
@@ -41,9 +41,9 @@ OpenAPI spec: `https://emptyinbox.me/openapi.yaml`
 # Create an inbox
 curl -X POST -H "Authorization: Bearer YOUR_KEY" https://emptyinbox.me/api/inbox
 
-# List messages — filter to one inbox, only what arrived since the last poll
+# List messages — filter to one inbox, only what came after the last message you read
 curl -H "Authorization: Bearer YOUR_KEY" \
-  "https://emptyinbox.me/api/messages?inbox=ADDRESS&since=1711234000&include_body=false"
+  "https://emptyinbox.me/api/messages?inbox=ADDRESS&after=MSG_ID&include_body=false"
 
 # Read a message
 curl -H "Authorization: Bearer YOUR_KEY" https://emptyinbox.me/api/message/MSG_ID

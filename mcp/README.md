@@ -11,7 +11,7 @@ Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io) 
 **Claude Code:**
 
 ```
-claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
+claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest
 ```
 
 **Any other MCP client — add to its config:**
@@ -32,7 +32,7 @@ No setup: the first tool call that needs an account registers one automatically 
 **Without Node** — the hosted server, streamable HTTP:
 
 ```
-claude mcp add --transport http emptyinbox https://emptyinbox.me/api/mcp --header "Authorization: Bearer YOUR_API_KEY"
+claude mcp add --scope user --transport http emptyinbox https://emptyinbox.me/api/mcp --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 **Bring your own account** (optional — to reuse an existing key):
@@ -79,7 +79,10 @@ Get an API key at https://emptyinbox.me/settings.html
 ## Payment
 
 Every account starts with free inboxes. $5 buys 100 more.
-When the free ones run out, `create_inbox` returns the price and the agent can close the purchase without leaving the session:
+When the free ones run out, `create_inbox` returns the price and a `pay_link` for the user: a page where they
+choose an amount and pay in Bitcoin or USDT. It belongs to the account and does not expire. Once they have paid, `create_inbox` works again.
+
+To wait for the payment in the session, or to pay from the agent's own wallet:
 
 1. the agent tells its user the price and the user agrees
 2. `buy_quota` returns a `pay_url` — a page with a QR code, the exact amount and

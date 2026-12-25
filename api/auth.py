@@ -750,6 +750,7 @@ def auth_me(token):
             'username': user.username,  # Include username in response
             'api_key': user.api_key,
             'inbox_quota': user.inbox_quota,
+            'pay_link': pay_link(user),
             # Null for an API key caller: there is no session behind it.
             'login_time': session.login_time if session else None,
             'session_expires_at': session.expires_at.isoformat() if session else None,

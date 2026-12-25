@@ -152,5 +152,6 @@ export declare class EmptyInboxClient {
     getQuota(): Promise<{
         inbox_quota: number;
         username: string;
+        pay_link?: string;
     }>;
 }

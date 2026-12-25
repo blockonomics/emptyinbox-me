@@ -30,7 +30,7 @@
       "name": "Does the agent need its own wallet?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. It can hand you a payment link instead. The link opens a page with a QR code that any Bitcoin wallet can pay, and the agent sees the payment arrive."
+        "text": "No. It can hand you a payment link instead. You pay from any Bitcoin wallet, or in USDT on Ethereum, and the inboxes are added to the account the agent uses."
       }
     },
     {
@@ -46,7 +46,7 @@
       "name": "What happens if the connection drops after paying?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Sending the same request again returns the receipt."
+        "text": "Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Asking for the order again returns the receipt."
       }
     },
     {
@@ -121,11 +121,14 @@ wait for the email, and finish signup with the code or link in it.
 
 If the email never arrives, find out why. Then turn this into an automated test.</code></pre></div>
 
+      <h2>Why a real address</h2>
+      <p>A local mail catcher such as Mailpit is free and fine while the app runs on your machine. It cannot tell you whether the deployed app sends anything. A real address tests what your users get: your provider&rsquo;s keys, the sending domain, the live template and the link in it. It also works from CI, a preview deploy or a hosted agent, where nobody can open a mailbox.</p>
+
       <h2>Or connect it as an MCP server</h2>
-      <p>Then the agent has the tools in every project. In Claude Code:</p>
-      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
+      <p>The agent then has the tools in every project. In Claude Code:</p>
+      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
       <p>Without Node, use the hosted server. Send the key as a header so it stays out of the conversation:</p>
-      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --transport http emptyinbox https://emptyinbox.me/api/mcp \
+      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --scope user --transport http emptyinbox https://emptyinbox.me/api/mcp \
   --header "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
       <p>Other clients take the same command or URL in their MCP settings.</p>
 
@@ -142,8 +145,8 @@ curl "https://emptyinbox.me/api/messages?inbox=quiet.green.fox@emptyinbox.me&amp
 # [{ "subject": "Verify your email", "code": "847291", "action_url": null, ... }]</code></pre>
 
       <h2 id="buy">When the free inboxes run out</h2>
-      <p>$5 buys 100 more, and any whole-dollar amount from $1 to $100 works at the same rate. There are two ways to pay.</p>
-      <p><strong>You pay.</strong> The agent tells you the price. If you agree, it gives you a link with a QR code for any Bitcoin wallet, and carries on once the payment arrives.</p>
+      <p>$5 buys 100 more, and any whole-dollar amount from $1 to $100 works at the same rate. Your wallet adds a network fee, which can outweigh a very small Bitcoin payment.</p>
+      <p><strong>You pay.</strong> The agent tells you the price. If you agree, it gives you a link where you choose an amount and pay in Bitcoin or USDT. The link belongs to the account and does not expire, so you can also pay later or pass it to whoever holds the budget.</p>
       <p><strong>The agent pays.</strong> If you gave it a wallet, the whole purchase is one endpoint. It needs no account:</p>
       <pre><code>curl -X POST https://emptyinbox.me/api/buy -d '{"usd": 5}' -H "Content-Type: application/json"
 
@@ -157,36 +160,7 @@ curl "https://emptyinbox.me/api/messages?inbox=quiet.green.fox@emptyinbox.me&amp
 }</code></pre>
       <p>Pay the amount, then send the request under <code>then</code>. It waits for the payment and answers <code>200</code> with the new balance. Add <code>"currency": "USDT"</code> to pay in USDT on Ethereum instead.</p>
 
-      <h3>With an x402 client</h3>
-      <p>The same 402 carries its terms in the <code>PAYMENT-REQUIRED</code> header that <a href="https://www.x402.org/" target="_blank" rel="noopener noreferrer">x402</a> clients read. x402 has no standard Bitcoin method yet, so stock wallets that pay in USDC will not work here. If your agent has a Bitcoin wallet, this adapter connects it:</p>
-      <pre><code id="x402-adapter">import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
-
-// Yours to supply:
-//   wallet.send(address, satoshis) returns the transaction id
-//   save({ apiKey, order }) stores the key before any money moves
-const bitcoin = {
-  scheme: "exact",
-  async createPaymentPayload(x402Version, offer) {
-    await save(offer.extra);
-    const transactionId = await wallet.send(offer.payTo, Number(offer.amount));
-    return { x402Version, payload: { transactionId } };
-  },
-};
-
-const BITCOIN = "bip122:000000000019d6689c085ae165831e93";
-const client = new x402Client().register(BITCOIN, bitcoin);
-client.setSpendControls({
-  allowedAssets: [{ network: BITCOIN, asset: "BTC", maxAmountPerPayment: "20000" }], // satoshis
-});
-const payingFetch = wrapFetchWithPayment(fetch, client);
-
-const response = await payingFetch("https://emptyinbox.me/api/buy", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ usd: 5 }),
-});
-const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ... }</code></pre>
-      <p>If this fails after the wallet has sent, do not run it again. Send the saved key and order to <code>/api/buy</code> as above.</p>
+      <p>The same 402 carries its terms in an <a href="/docs.html#x402">x402 header</a>, for agents with a Bitcoin wallet.</p>
 
       <h2>What it is not for</h2>
       <p>Use it for apps you build or are allowed to test. Addresses stop receiving mail after 30 days, so do not open an account with one that you mean to keep: its password resets would go nowhere.</p>
@@ -196,7 +170,7 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
       <div class="faq-list">
         <div class="faq-item">
           <h3>Does the agent need its own wallet?</h3>
-          <p>No. It can hand you a payment link instead. The link opens a page with a QR code that any Bitcoin wallet can pay, and the agent sees the payment arrive.</p>
+          <p>No. It can hand you a payment link instead. You pay from any Bitcoin wallet, or in USDT on Ethereum, and the inboxes are added to the account the agent uses.</p>
         </div>
         <div class="faq-item">
           <h3>Can the agent spend money without asking me?</h3>
@@ -204,7 +178,7 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
         </div>
         <div class="faq-item">
           <h3>What happens if the connection drops after paying?</h3>
-          <p>Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Sending the same request again returns the receipt.</p>
+          <p>Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Asking for the order again returns the receipt.</p>
         </div>
         <div class="faq-item">
           <h3>Can I pay by card?</h3>

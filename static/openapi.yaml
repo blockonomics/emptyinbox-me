@@ -416,6 +416,11 @@ paths:
                     example: insufficient_quota
                   message:
                     type: string
+                  pay_link:
+                    type: string
+                    description: |
+                      A page to give your user, where they choose an amount and
+                      pay for this account. Does not expire or reveal the key.
                   reuse_note:
                     type: string
                   pricing:
@@ -545,7 +550,7 @@ paths:
 
         Call it with `inbox` and `wait=30` after triggering a signup or
         verification flow: it answers as soon as the mail is there, or with an
-        empty list after 30 seconds. Pass `since` to skip mail you have seen, and `include_body=false` to leave the raw bodies out.
+        empty list after 30 seconds. Pass `after` to skip mail you have read, and `include_body=false` to leave the raw bodies out.
         Messages are automatically deleted after 7 days.
       parameters:
         - name: inbox
@@ -554,6 +559,13 @@ paths:
           schema:
             type: string
           example: clever.sunny.butterfly@emptyinbox.me
+        - name: after
+          in: query
+          description: |
+            Only messages that came after the one with this `id`. Use it to
+            wait for the next mail to an inbox you have already read.
+          schema:
+            type: string
         - name: since
           in: query
           description: Only messages received after this Unix timestamp
@@ -571,7 +583,7 @@ paths:
           description: |
             Hold the request for up to this many seconds until a message
             matches. May answer early with an empty list when many requests
-            are waiting.
+            are waiting; Retry-After then says how long to pause.
           schema:
             type: integer
             default: 0
@@ -598,8 +610,14 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Message"
+        "400":
+          description: "`after` is not a message on this account"
         "401":
           description: Missing or invalid API key
+        "404":
+          description: "`inbox` is not an inbox on this account"
+        "410":
+          description: "`wait` on an inbox that has expired"
 
   /message/{msgid}:
     get:
@@ -687,6 +705,11 @@ paths:
                 txhash:
                   type: string
                   description: With `order`, for USDT; the transaction that paid it.
+                new:
+                  type: boolean
+                  description: |
+                    Place another order although an earlier payment is still
+                    on its way. Without it the earlier order comes back.
       responses:
         "200":
           description: Paid
@@ -726,7 +749,13 @@ paths:
                   message: { type: string }
                   api_key: { type: string }
                   order: { type: string }
-                  payment_status: { type: string, enum: [not_seen, seen] }
+                  payment_status:
+                    type: string
+                    enum: [not_seen, submitted, seen, expired]
+                    description: |
+                      submitted: watching a USDT transaction. seen: Bitcoin is on
+                      its way or short. Pay neither again. expired: do not pay
+                      this order.
                   usd: { type: integer, example: 5 }
                   inboxes: { type: integer, example: 100 }
                   pay:
@@ -749,8 +778,13 @@ paths:
                       answers: { type: string }
         "404":
           description: No such order on this API key
+        "409":
+          description: |
+            `payment_reversed`: the payment never confirmed and its inboxes
+            were taken back. Also when earlier payments still wait for
+            confirmation.
         "429":
-          description: Too many orders without an account from this network
+          description: Too many unpaid orders on this account or from this network
         "502":
           description: The payment provider did not answer. Nothing was ordered.
 

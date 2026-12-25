@@ -136,12 +136,13 @@
             </div>
 
             <div class="snippet-panel" role="tabpanel" id="snippet-agent" aria-labelledby="tab-agent"
-                 data-copy="Read https://emptyinbox.me/llms.txt, then test this app's signup with a real email.">
+                 data-copy="Read https://emptyinbox.me/llms.txt, then test this app's signup with a real email. Register for an API key once and keep it in a git-ignored .env.">
               <button class="copy-btn" title="Copy" aria-label="Copy prompt">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </button>
               <pre class="snippet-code"><span class="snippet-prompt">&gt;</span> Read https://emptyinbox.me/llms.txt, then test
-  this app's signup with a real email.
+  this app's signup with a real email. Register for an
+  API key once and keep it in a git-ignored .env.
 <span class="snippet-out">Paste into Claude Code, Cursor or Codex. Nothing to install.</span></pre>
             </div>
 
@@ -156,11 +157,11 @@
             </div>
 
             <div class="snippet-panel" role="tabpanel" id="snippet-mcp" aria-labelledby="tab-mcp" hidden
-                 data-copy="claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest">
+                 data-copy="claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest">
               <button class="copy-btn" title="Copy" aria-label="Copy command">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </button>
-              <pre class="snippet-code"><span class="snippet-prompt">$</span> claude mcp add emptyinbox -- \
+              <pre class="snippet-code"><span class="snippet-prompt">$</span> claude mcp add --scope user emptyinbox -- \
     npx -y emptyinbox-mcp@latest
 <span class="snippet-out">Registers on first use. No API key to paste.</span></pre>
             </div>

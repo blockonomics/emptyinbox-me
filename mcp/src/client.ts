@@ -256,7 +256,7 @@ export class EmptyInboxClient {
     return res.json();
   }
 
-  async getQuota(): Promise<{ inbox_quota: number; username: string }> {
+  async getQuota(): Promise<{ inbox_quota: number; username: string; pay_link?: string }> {
     const res = await fetch(`${BASE_URL}/auth/me`, { headers: this.headers });
     if (!res.ok) throw new Error(`getQuota failed: ${res.status} ${await res.text()}`);
     return res.json();
