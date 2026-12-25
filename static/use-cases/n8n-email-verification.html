@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>Email Verification in an n8n Workflow | EmptyInbox</title>
-  <meta name="description" content="Three HTTP Request nodes and a Wait node give an n8n workflow its own disposable inbox, so automations can read verification codes without a shared mailbox." />
+  <title>Read verification emails in n8n | EmptyInbox</title>
+  <meta name="description" content="Create an email address, wait for the message and read the code in n8n. Built-in nodes only, no Code node." />
   <link rel="canonical" href="https://emptyinbox.me/use-cases/n8n-email-verification.html" />
-  <meta property="og:title" content="Email Verification in an n8n Workflow | EmptyInbox" />
-  <meta property="og:description" content="Three HTTP Request nodes and a Wait node give an n8n workflow its own disposable inbox, so automations can read verification codes without a shared mailbox." />
+  <meta property="og:title" content="Read verification emails in n8n | EmptyInbox" />
+  <meta property="og:description" content="Create an email address, wait for the message and read the code in n8n. Built-in nodes only, no Code node." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/n8n-email-verification.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/use-cases/n8n-email-verification.html" />
   <meta property="og:type" content="article" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Email Verification in an n8n Workflow | EmptyInbox" />
-  <meta name="twitter:description" content="Three HTTP Request nodes and a Wait node give an n8n workflow its own disposable inbox, so automations can read verification codes without a shared mailbox." />
+  <meta name="twitter:title" content="Read verification emails in n8n | EmptyInbox" />
+  <meta name="twitter:description" content="Create an email address, wait for the message and read the code in n8n. Built-in nodes only, no Code node." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/n8n-email-verification.png" />
   <script type="application/ld+json">
   {
@@ -25,48 +25,8 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emptyinbox.me/" },
-      { "@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://emptyinbox.me/use-cases/" },
+      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://emptyinbox.me/use-cases/" },
       { "@type": "ListItem", "position": 3, "name": "n8n Email Verification", "item": "https://emptyinbox.me/use-cases/n8n-email-verification.html" }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Is there an official n8n node for EmptyInbox?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No, and none is needed. Every endpoint is reachable from the built-in HTTP Request node with a Header Auth credential."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why does the create inbox node fail with a JSON parse error?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "That endpoint returns the address as plain text. Set the node's response format to String rather than JSON."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I stop an email polling loop in n8n from running forever?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Set an execution timeout on the workflow, or keep an attempt counter in workflow static data and route to an error branch once it passes your limit."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Do I need a new inbox for every workflow run?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Only if each run needs a distinct identity. Creating one inbox and reusing the address uses only one, and old messages still expire after 7 days."
-        }
-      }
     ]
   }
   </script>
@@ -96,10 +56,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -109,118 +69,55 @@
     <nav class="blog-breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <a href="/use-cases/">Use Cases</a>
+      <a href="/use-cases/">Guides</a>
       <span>&rsaquo;</span>
-      <span>n8n Email Verification</span>
+      <span>n8n</span>
     </nav>
 
     <header>
-      <span class="blog-case-tag">Use Case</span>
-      <h1>Email Verification in an n8n Workflow</h1>
-      <p class="post-meta">Updated December 23, 2026 · 5 min read</p>
+      <h1>Read verification emails in n8n</h1>
+      <p class="guide-lead">Create an address, wait for the email and read the code, using only built-in nodes.</p>
     </header>
 
-    <div class="blog-tldr">
-      <strong>TL;DR</strong>
+    <div class="blog-body">
+      <h2>1. Get a key</h2>
+      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
+
+# {"api_key": "ei...", "inbox_quota": 5, ...}</code></pre>
+      <p>Do this once. In n8n, create a <strong>Header Auth</strong> credential with the name <code>Authorization</code> and the value <code>Bearer ei...</code>, using your key. Use it in both HTTP Request nodes below.</p>
+
+      <h2>2. Create the address</h2>
+      <p>Add an HTTP Request node named <strong>Create inbox</strong>: method POST, URL <code>https://emptyinbox.me/api/inbox</code>. Set the response format to <strong>Text</strong>, because the reply is the address itself, not JSON.</p>
+      <p>Later nodes can read the address as <code>{{ $('Create inbox').first().json.data.trim() }}</code>. Use it in your signup step.</p>
+
+      <h2>3. Wait for the email</h2>
+      <p>Add an HTTP Request node: method GET, URL <code>https://emptyinbox.me/api/messages</code>, with these query parameters:</p>
+      <pre><code>inbox = {{ $('Create inbox').first().json.data.trim() }}
+limit = 1</code></pre>
+      <p>In its settings, turn on <strong>Always Output Data</strong>. Without it, n8n stops while the inbox is still empty.</p>
+      <p>Connect it to an If node with this condition:</p>
+      <pre><code>// If node, condition (JavaScript expression)
+{{ Boolean($json.id) }}</code></pre>
+      <p>Connect the false branch to a Wait node set to 5 seconds, and connect that back to the GET node. Set a workflow timeout so it cannot loop forever.</p>
+
+      <h2>4. Read the code</h2>
+      <p>On the true branch, the code is:</p>
+      <pre><code>{{ $json.code }}</code></pre>
+      <p>If the email has a link instead, use <code>{{ $json.action_url }}</code>.</p>
+
+      <h2>Good to know</h2>
       <ul>
-        <li>Three HTTP Request nodes cover it: create inbox, list messages, read the code</li>
-        <li>A Wait node plus an If node makes the polling loop, with no code node required</li>
-        <li>Store the API key as an n8n Header Auth credential rather than in the node</li>
-        <li>Each run uses one inbox, so a scheduled workflow needs a budget</li>
+        <li>Each new address uses one inbox. An hourly workflow uses about 720 a month, or $36.</li>
+        <li>To spend less, reuse one address. It works for 30 days.</li>
       </ul>
     </div>
 
-    <div class="blog-verdict">
-      <strong>Verdict</strong>
-      n8n has no disposable email node, and it does not need one. The REST API is three HTTP Request nodes, and the polling loop is a Wait node wired back into an If node.
-    </div>
-
-    <div class="blog-body">
-
-      <h2>The shape of the workflow</h2>
-      <p>Any automation that signs up for something on your behalf hits the same wall: a code arrives by email and the workflow has no inbox to read. The fix is to create the address inside the workflow, so the run owns it end to end.</p>
-      <ol>
-        <li><strong>Create inbox</strong> — HTTP Request, POST, returns the address as plain text</li>
-        <li><strong>Do the thing</strong> — whatever your workflow already did, using that address</li>
-        <li><strong>List messages</strong> — HTTP Request, GET, filtered to that address</li>
-        <li><strong>If</strong> — did a message arrive yet?</li>
-        <li><strong>Wait</strong> — 5 seconds on the false branch, then back to step 3</li>
-        <li><strong>Extract</strong> — read the code or link off the message</li>
-      </ol>
-
-      <h2>Credentials</h2>
-      <p>Register once, then create a Header Auth credential in n8n rather than pasting the key into each node. Name it something like <em>EmptyInbox API</em> and reuse it across every HTTP Request node in the workflow.</p>
-
-      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username": "n8n-automation"}'
-
-# {"api_key": "ei...", "inbox_quota": 5}</code></pre>
-
-      <p>In the credential, set the header name to <code>Authorization</code> and the value to <code>Bearer ei...</code> with your key.</p>
-
-      <h2>Node 1: create the inbox</h2>
-      <p>Method POST, URL <code>https://emptyinbox.me/api/inbox</code>, your Header Auth credential, and response format set to <strong>String</strong>. That last setting matters: the endpoint returns the address as plain text, and leaving the format on JSON makes the node fail on a body that is not JSON.</p>
-      <p>Reference the result downstream as <code>{{ $json.data.trim() }}</code>, or whatever field name you gave the string output.</p>
-
-      <h2>Nodes 3 to 5: the polling loop</h2>
-      <p>In the List messages node, use method GET and URL <code>https://emptyinbox.me/api/messages</code>, then add two query parameters so only the newest message for this run's address comes back.</p>
-
-      <pre><code>inbox = {{ $('Create inbox').first().json.data.trim() }}
-limit = 1</code></pre>
-
-      <p>Turn on <strong>Always Output Data</strong> in that node's settings. While the inbox is empty the response has no items, and without this setting n8n stops there instead of looping. The If node then checks whether a message came through:</p>
-
-      <pre><code>// If node, condition (JavaScript expression)
-{{ Boolean($json.id) }}</code></pre>
-
-      <p>True branch continues to extraction. False branch goes to a Wait node set to 5 seconds, whose output connects back to the List messages node. That backward connection is the loop.</p>
-      <p>Give the loop a ceiling. n8n will happily cycle forever if the mail never arrives, so either cap the workflow with an execution timeout or keep a counter in static data and fail the run past a threshold.</p>
-
-      <h2>Node 6: extract the code</h2>
-      <p>The API has already found the code, so a Set node with one expression is enough:</p>
-
-      <pre><code>{{ $json.code }}</code></pre>
-
-      <p>For a confirmation link, use <code>{{ $json.action_url }}</code> instead and feed it into an HTTP Request node that visits it. Messages also carry <code>text</code>, <code>html_body</code>, <code>subject</code>, <code>sender</code> and <code>timestamp</code> if you need to assert on more than the body text.</p>
-
-      <h2>Cost of a scheduled workflow</h2>
-      <p>You pay per inbox created, not per message received. A workflow that runs hourly and creates one inbox per run spends about 720 inboxes a month, which is $36. If the runs do not each need a fresh identity, create one inbox and reuse the address across runs, which uses only one.</p>
-      <p>Messages are deleted after 7 days, so a long-lived reused inbox does not accumulate storage.</p>
-
-      <h2>Frequently asked questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Is there an official n8n node for EmptyInbox?</h3>
-          <p>No, and none is needed. Every endpoint is reachable from the built-in HTTP Request node with a Header Auth credential.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Why does the create inbox node fail with a JSON parse error?</h3>
-          <p>That endpoint returns the address as plain text. Set the node's response format to String rather than JSON.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How do I stop the polling loop from running forever?</h3>
-          <p>Set an execution timeout on the workflow, or keep an attempt counter in workflow static data and route to an error branch once it passes your limit.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Do I need a new inbox for every workflow run?</h3>
-          <p>Only if each run needs a distinct identity. Creating one inbox and reusing the address uses only one, and old messages still expire after 7 days.</p>
-        </div>
-      </div>
-
-    </div>
-
     <div class="blog-internal-link">
-      Driving this from an AI agent instead of a workflow? <a href="/use-cases/langchain-agent-email.html">Give a LangChain agent an inbox &rarr;</a>
-    </div>
-
-    <div class="blog-internal-link">
-      Full endpoint reference with request and response examples: <a href="/docs.html">API Documentation &rarr;</a>
+      See also: <a href="/use-cases/langchain-agent-email.html">LangChain guide</a> &middot; <a href="/docs.html">API docs</a>
     </div>
 
     <div class="blog-cta">
-      <h3>Unblock your automation</h3>
-      <p>Free tier includes 5 inboxes. No credit card required.</p>
+      <h3>5 inboxes free, then $5 for 100</h3>
       <a href="/docs.html#register" class="btn">Get an API key</a>
     </div>
 
@@ -233,14 +130,14 @@ limit = 1</code></pre>
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

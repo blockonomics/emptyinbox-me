@@ -186,3 +186,12 @@
     padding: 2rem 1rem 4rem;
   }
 }
+
+/* One sentence under a guide's title saying what you end up with. */
+.guide-lead {
+  margin: var(--space-3) 0 0;
+  max-width: 56ch;
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}

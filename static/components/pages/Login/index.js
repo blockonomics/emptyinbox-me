@@ -28,8 +28,8 @@ export function renderLoginPage() {
         <span>EmptyInbox</span>
       </div>
 
-      <h1>Get your API key</h1>
-      <p>Choose a username to create a passkey-secured account. No password required.</p>
+      <h1>Create an account</h1>
+      <p>5 inboxes free. Pick a username; no email or password needed.</p>
 
       <div class="form-group">
         <label for="username-input">Username</label>

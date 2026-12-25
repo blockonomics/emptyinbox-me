@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>Giving a LangChain Agent an Email Inbox | EmptyInbox</title>
-  <meta name="description" content="Three LangChain tools give an agent a disposable inbox: create, blocking wait, read. Full Python code, plus why the polling loop belongs in the tool." />
+  <title>Give a LangChain agent an email inbox | EmptyInbox</title>
+  <meta name="description" content="Three Python tools that let a LangChain agent create an email address, wait for a message and read the code. Full code to copy." />
   <link rel="canonical" href="https://emptyinbox.me/use-cases/langchain-agent-email.html" />
-  <meta property="og:title" content="Giving a LangChain Agent an Email Inbox | EmptyInbox" />
-  <meta property="og:description" content="Three LangChain tools give an agent a disposable inbox: create, blocking wait, read. Full Python code, plus why the polling loop belongs in the tool." />
+  <meta property="og:title" content="Give a LangChain agent an email inbox | EmptyInbox" />
+  <meta property="og:description" content="Three Python tools that let a LangChain agent create an email address, wait for a message and read the code. Full code to copy." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/langchain-agent-email.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/use-cases/langchain-agent-email.html" />
   <meta property="og:type" content="article" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Giving a LangChain Agent an Email Inbox | EmptyInbox" />
-  <meta name="twitter:description" content="Three LangChain tools give an agent a disposable inbox: create, blocking wait, read. Full Python code, plus why the polling loop belongs in the tool." />
+  <meta name="twitter:title" content="Give a LangChain agent an email inbox | EmptyInbox" />
+  <meta name="twitter:description" content="Three Python tools that let a LangChain agent create an email address, wait for a message and read the code. Full code to copy." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/langchain-agent-email.png" />
   <script type="application/ld+json">
   {
@@ -25,48 +25,8 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emptyinbox.me/" },
-      { "@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://emptyinbox.me/use-cases/" },
+      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://emptyinbox.me/use-cases/" },
       { "@type": "ListItem", "position": 3, "name": "LangChain Agent Email", "item": "https://emptyinbox.me/use-cases/langchain-agent-email.html" }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Should a LangChain agent poll for email itself?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. Put the retry loop inside the tool so a single call blocks until the message arrives. Model-driven polling spends a turn per attempt and adds latency without adding reliability."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I load the API as an OpenAPI toolkit instead?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. The spec at /openapi.yaml covers every endpoint. The trade is a larger tool surface and no blocking wait, since that behaviour lives in your wrapper rather than in the REST API."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Should the tool extract the verification code?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Usually not. Return the full text body and let the model find the code. Formats vary between services, and a regular expression tuned to one of them fails quietly on the rest."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does this work with CrewAI or a custom agent loop?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. The tools are ordinary Python functions wrapping HTTP calls, so any framework that accepts callables works the same way."
-        }
-      }
     ]
   }
   </script>
@@ -96,10 +56,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -109,40 +69,24 @@
     <nav class="blog-breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <a href="/use-cases/">Use Cases</a>
+      <a href="/use-cases/">Guides</a>
       <span>&rsaquo;</span>
-      <span>LangChain Agent Email</span>
+      <span>LangChain</span>
     </nav>
 
     <header>
-      <span class="blog-case-tag">Use Case</span>
-      <h1>Giving a LangChain Agent an Email Inbox</h1>
-      <p class="post-meta">Updated December 23, 2026 · 6 min read</p>
+      <h1>Give a LangChain agent an email inbox</h1>
+      <p class="guide-lead">Three Python tools let your agent create an address, wait for an email and read it.</p>
     </header>
 
-    <div class="blog-tldr">
-      <strong>TL;DR</strong>
-      <ul>
-        <li>Three tools are enough: create an inbox, wait for a message, read it</li>
-        <li>Write the waiting loop inside the tool, not in the prompt, so the model cannot busy-poll</li>
-        <li>The OpenAPI spec at /openapi.yaml loads directly if you prefer a generated toolkit</li>
-        <li>Return the message body as text and let the model extract the code itself</li>
-      </ul>
-    </div>
-
-    <div class="blog-verdict">
-      <strong>Verdict</strong>
-      An agent that cannot receive email cannot finish a signup. Three <code>@tool</code> functions close that gap, and putting the retry loop inside the tool keeps the model from burning tokens on polling.
-    </div>
-
     <div class="blog-body">
+      <h2>1. Get a key</h2>
+      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
 
-      <h2>Why the loop belongs in the tool</h2>
-      <p>The obvious design gives the model a <code>list_messages</code> tool and lets it decide when to check again. It works, and it is wasteful. The model spends a full turn on every poll, reasoning about whether to wait, and a thirty second delivery can cost a dozen round trips.</p>
-      <p>Put the wait inside the tool instead. One call blocks until the message lands or the timeout expires. The model makes a single decision, and the polling happens in Python where it costs nothing.</p>
+# {"api_key": "ei...", "inbox_quota": 5, ...}</code></pre>
+      <p>Do this once. Save the key as an environment variable named <code>EMPTYINBOX_API_KEY</code>.</p>
 
-      <h2>Three tools</h2>
-
+      <h2>2. Add the tools</h2>
       <pre><code>import os, time, requests
 from langchain_core.tools import tool
 
@@ -184,10 +128,7 @@ def list_inboxes() -&gt; list:
     r.raise_for_status()
     return r.json()</code></pre>
 
-      <p>The <code>inbox</code> parameter filters on the server, so other mail on the account never hides the message you want. <code>text</code> is readable even when the email is HTML only, and <code>action_url</code> carries the confirmation link.</p>
-
-      <p>Bind them the usual way and the agent handles the rest.</p>
-
+      <h2>3. Give them to the agent</h2>
       <pre><code>from langchain.chat_models import init_chat_model
 from langgraph.prebuilt import create_react_agent
 
@@ -199,51 +140,22 @@ result = agent.invoke({"messages": [
              "and confirm the verification code.")
 ]})</code></pre>
 
-      <h2>Let the model do the extraction</h2>
-      <p>It is tempting to parse the code out with a regular expression and return only that. Resist it. Verification emails vary: six digits here, an eight character token there, sometimes only a link. A parser tuned to one service breaks silently on the next.</p>
-      <p>Returning the whole text body and letting the model find the code is more robust, and it is the thing language models are unambiguously good at. Keep the regular expression as a fallback in your own code if a downstream step needs the bare value.</p>
-
-      <h2>The OpenAPI route</h2>
-      <p>If you would rather not hand-write tools, the spec at <a href="/openapi.yaml">/openapi.yaml</a> describes every endpoint and loads into an OpenAPI toolkit directly. You get full coverage, including the payment endpoints, at the cost of a larger tool surface for the model to reason about.</p>
-      <p>For most agents the three hand-written tools are the better trade. Fewer tools, clearer names, and the blocking wait that the raw REST API does not provide.</p>
-
-      <h2>Timeouts and cost</h2>
-      <p>Sixty seconds is a reasonable default for the wait. Most verification mail arrives in a few seconds, and anything past a minute usually means the signup failed rather than that the mail is slow. Returning a clear message on timeout, as the tool above does, lets the agent report the failure instead of hanging.</p>
-      <p>Each <code>create_inbox</code> call uses one inbox. An agent that creates an inbox per task run through a hundred tasks a month costs $5.</p>
-
-      <h2>Frequently asked questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Should the agent poll for email itself?</h3>
-          <p>No. Put the retry loop inside the tool so a single call blocks until the message arrives. Model-driven polling spends a turn per attempt and adds latency without adding reliability.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Can I load the API as an OpenAPI toolkit instead?</h3>
-          <p>Yes. The spec at /openapi.yaml covers every endpoint. The trade is a larger tool surface and no blocking wait, since that behaviour lives in your wrapper rather than in the REST API.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Should the tool extract the verification code?</h3>
-          <p>Usually not. Return the full text body and let the model find the code. Formats vary between services, and a regular expression tuned to one of them fails quietly on the rest.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Does this work with CrewAI or a custom agent loop?</h3>
-          <p>Yes. The tools are ordinary Python functions wrapping HTTP calls, so any framework that accepts callables works the same way.</p>
-        </div>
-      </div>
-
+      <h2>Good to know</h2>
+      <ul>
+        <li><code>wait_for_message</code> does the waiting in Python, so the model spends no tokens on checking again.</li>
+        <li>It returns the whole email text and lets the model find the code, since every service formats codes differently.</li>
+        <li>These are plain Python functions. They also work in CrewAI or your own agent loop.</li>
+        <li>Prefer generated tools? Load the <a href="/openapi.yaml">OpenAPI file</a>.</li>
+        <li>Each <code>create_inbox</code> call uses one inbox.</li>
+      </ul>
     </div>
 
     <div class="blog-internal-link">
-      Using Claude with MCP rather than LangChain? <a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">One config line, no wrapper code &rarr;</a>
-    </div>
-
-    <div class="blog-internal-link">
-      Full endpoint reference with request and response examples: <a href="/docs.html">API Documentation &rarr;</a>
+      See also: <a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude guide</a> &middot; <a href="/docs.html">API docs</a>
     </div>
 
     <div class="blog-cta">
-      <h3>Give your agent an inbox</h3>
-      <p>Free tier includes 5 inboxes. No credit card required.</p>
+      <h3>5 inboxes free, then $5 for 100</h3>
       <a href="/docs.html#register" class="btn">Get an API key</a>
     </div>
 
@@ -256,14 +168,14 @@ result = agent.invoke({"messages": [
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>About — EmptyInbox Disposable Email API</title>
-  <meta name="description" content="EmptyInbox is a disposable email API built by developers for developers. Create temporary inboxes programmatically for AI agents, automation, and testing." />
+  <title>About EmptyInbox</title>
+  <meta name="description" content="EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub." />
   <link rel="canonical" href="https://emptyinbox.me/about.html" />
-  <meta property="og:title" content="About — EmptyInbox Disposable Email API" />
-  <meta property="og:description" content="EmptyInbox is a disposable email API built by developers for developers. Temporary inboxes via REST API or MCP." />
+  <meta property="og:title" content="About EmptyInbox" />
+  <meta property="og:description" content="EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub." />
   <meta property="og:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <meta property="og:url" content="https://emptyinbox.me/about.html" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="About — EmptyInbox Disposable Email API" />
-  <meta name="twitter:description" content="EmptyInbox is a disposable email API built by developers for developers." />
+  <meta name="twitter:title" content="About EmptyInbox" />
+  <meta name="twitter:description" content="EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": "About EmptyInbox",
-    "description": "EmptyInbox is a disposable email API built by developers for developers. Create temporary inboxes programmatically for AI agents, automation, and testing.",
+    "description": "EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub.",
     "url": "https://emptyinbox.me/about.html",
     "publisher": {
       "@type": "Organization",
@@ -60,10 +60,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -72,51 +72,15 @@
 
     <header class="about-header">
       <div class="about-header-inner">
-        <span class="about-page-label">About</span>
-        <h1 class="about-headline">Email infrastructure<br>built for <span class="hero-accent">AI agents</span></h1>
+        <h1 class="about-headline">About EmptyInbox</h1>
       </div>
     </header>
 
     <section class="about-section about-why">
-      <div class="about-section-inner">
-        <h2 class="about-section-title">Why EmptyInbox</h2>
-        <div class="about-why-text">
-          <p>AI agents need email. Every signup flow, OTP, password reset, and verification link requires a real inbox — but pointing an agent at your personal email is messy, fragile, and doesn't scale.</p>
-          <p>We're developers building automation tools at <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>. We needed a way to give each agent run its own throwaway inbox — accessible via API, no browser, no human in the loop. EmptyInbox is what we built.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="about-section about-how">
-      <div class="about-section-inner">
-        <h2 class="about-section-title">How it works</h2>
-        <ol class="about-steps">
-          <li class="about-step">
-            <span class="step-num">01</span>
-            <p>Sign up and grab your API key from Settings. Add it to your agent's environment — one line of config.</p>
-          </li>
-          <li class="about-step">
-            <span class="step-num">02</span>
-            <p>Call <code>POST /api/inbox</code> to create a fresh disposable address for each task or agent run.</p>
-          </li>
-          <li class="about-step">
-            <span class="step-num">03</span>
-            <p>Call <code>wait_for_message</code> (MCP) or poll <code>GET /api/messages</code> until the verification email arrives. Extract the code. Continue.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="about-section about-meta">
-      <div class="about-section-inner about-meta-grid">
-        <div class="about-meta-item">
-          <h2 class="about-section-title">Contact</h2>
-          <p>Log an issue or contribute on <a href="https://github.com/blockonomics/emptyinbox-me/" target="_blank" rel="noopener">GitHub</a>. Open source under the MIT license.</p>
-        </div>
-        <div class="about-meta-item">
-          <h2 class="about-section-title">Built by</h2>
-          <p>Supported and maintained by <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a> — crypto payment infrastructure for e‑commerce, trusted by thousands of merchants worldwide.</p>
-        </div>
+      <div class="about-section-inner about-why-text">
+        <p>EmptyInbox gives you disposable email inboxes with an API. Create an address, receive mail, read the code. It does not send email.</p>
+        <p>We make <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>, a Bitcoin payment service. We needed throwaway inboxes for our own AI agents, so we built this.</p>
+        <p>The <a href="https://github.com/blockonomics/emptyinbox-me" target="_blank" rel="noopener">source is on GitHub</a>. To report a problem, <a href="https://github.com/blockonomics/emptyinbox-me/issues" target="_blank" rel="noopener">open an issue</a> there.</p>
       </div>
     </section>
 
@@ -130,14 +94,14 @@
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

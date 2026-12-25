@@ -5,25 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>Disposable Email API Use Cases and Setup Guides | EmptyInbox</title>
-  <meta name="description" content="Working code for putting a disposable inbox into Playwright, Cypress, n8n and LangChain, so tests and agents can read verification emails without a shared mailbox." />
+  <title>Guides: Playwright, Cypress, n8n, LangChain and more | EmptyInbox</title>
+  <meta name="description" content="Working code for reading verification emails in Playwright, Cypress, n8n, LangChain, Claude and ChatGPT." />
   <link rel="canonical" href="https://emptyinbox.me/use-cases/" />
-  <meta property="og:title" content="Disposable Email API Use Cases and Setup Guides | EmptyInbox" />
-  <meta property="og:description" content="Working code for putting a disposable inbox into Playwright, Cypress, n8n and LangChain." />
+  <meta property="og:title" content="Guides: Playwright, Cypress, n8n, LangChain and more | EmptyInbox" />
+  <meta property="og:description" content="Working code for reading verification emails in Playwright, Cypress, n8n, LangChain, Claude and ChatGPT." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/use-cases.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/use-cases/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Disposable Email API Use Cases and Setup Guides | EmptyInbox" />
-  <meta name="twitter:description" content="Working code for putting a disposable inbox into Playwright, Cypress, n8n and LangChain." />
+  <meta name="twitter:title" content="Guides: Playwright, Cypress, n8n, LangChain and more | EmptyInbox" />
+  <meta name="twitter:description" content="Working code for reading verification emails in Playwright, Cypress, n8n, LangChain, Claude and ChatGPT." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/use-cases.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "EmptyInbox Use Cases",
+    "name": "EmptyInbox guides",
     "description": "Setup guides for using disposable email inboxes in test suites, workflow automation and AI agents.",
     "url": "https://emptyinbox.me/use-cases/",
     "publisher": {
@@ -41,25 +41,25 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Email Verification Testing in Playwright",
+          "name": "Test email verification in Playwright",
           "url": "https://emptyinbox.me/use-cases/playwright-email-testing.html"
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Email Verification Testing in Cypress",
+          "name": "Test email verification in Cypress",
           "url": "https://emptyinbox.me/use-cases/cypress-email-testing.html"
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Email Verification in an n8n Workflow",
+          "name": "Read verification emails in n8n",
           "url": "https://emptyinbox.me/use-cases/n8n-email-verification.html"
         },
         {
           "@type": "ListItem",
           "position": 4,
-          "name": "Giving a LangChain Agent an Email Inbox",
+          "name": "Give a LangChain agent an email inbox",
           "url": "https://emptyinbox.me/use-cases/langchain-agent-email.html"
         }
       ]
@@ -72,7 +72,7 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emptyinbox.me/" },
-      { "@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://emptyinbox.me/use-cases/" }
+      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://emptyinbox.me/use-cases/" }
     ]
   }
   </script>
@@ -101,10 +101,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -114,43 +114,43 @@
     <nav class="blog-breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <span>Use Cases</span>
+      <span>Guides</span>
     </nav>
 
     <div class="hub-header">
-      <h1>Use Cases</h1>
-      <p>Each guide is the working version of one integration: what to write, where the sharp edges are, and what it costs. All of them use the same three moves, which are creating an inbox, waiting for mail, and reading the body.</p>
+      <h1>Guides</h1>
+      <p>Working code to copy. Every guide does the same three things: create an address, wait for the email, read the code.</p>
     </div>
 
     <ul class="hub-grid">
       <li class="hub-card">
-        <h2><a href="/use-cases/playwright-email-testing.html">Playwright email testing</a></h2>
-        <p>A fixture that hands every test its own address, and expect.poll instead of a fixed sleep. Safe under parallel workers.</p>
+        <h2><a href="/use-cases/playwright-email-testing.html">Playwright</a></h2>
+        <p>One fixture. Every test gets its own address.</p>
       </li>
       <li class="hub-card">
-        <h2><a href="/use-cases/cypress-email-testing.html">Cypress email testing</a></h2>
-        <p>Two custom commands built on cy.request. No plugin, no Node task, and a recursive retry that returns as soon as the mail lands.</p>
+        <h2><a href="/use-cases/cypress-email-testing.html">Cypress</a></h2>
+        <p>Two custom commands, no plugin.</p>
       </li>
       <li class="hub-card">
-        <h2><a href="/use-cases/n8n-email-verification.html">n8n email verification</a></h2>
-        <p>Three HTTP Request nodes plus a Wait node. Includes the response-format setting that trips up the first node.</p>
+        <h2><a href="/use-cases/n8n-email-verification.html">n8n</a></h2>
+        <p>Built-in nodes only, no code.</p>
       </li>
       <li class="hub-card">
-        <h2><a href="/use-cases/langchain-agent-email.html">LangChain agent inbox</a></h2>
-        <p>Three tools in Python, with the polling loop inside the tool so the model does not spend a turn on every retry.</p>
+        <h2><a href="/use-cases/langchain-agent-email.html">LangChain</a></h2>
+        <p>Three tools in Python.</p>
       </li>
       <li class="hub-card">
-        <h2><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude agent inbox via MCP</a></h2>
-        <p>One config line, no wrapper code. The MCP server auto-registers and exposes create, wait and read as tools.</p>
+        <h2><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude</a></h2>
+        <p>One command to add the MCP server.</p>
       </li>
       <li class="hub-card">
-        <h2><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html">ChatGPT via GPT Actions</a></h2>
-        <p>Import the OpenAPI spec into a custom GPT and give it an inbox in about five minutes.</p>
+        <h2><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html">ChatGPT</a></h2>
+        <p>Import the OpenAPI file into a custom GPT.</p>
       </li>
     </ul>
 
     <div class="blog-internal-link">
-      Deciding between providers first? <a href="/compare/">Read the comparisons &rarr;</a>
+      Still choosing? <a href="/compare/">See how we compare &rarr;</a>
     </div>
 
   </main>
@@ -162,14 +162,14 @@
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>
