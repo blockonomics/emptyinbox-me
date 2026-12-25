@@ -84,7 +84,7 @@ class RegistrationAttempt(db.Model):
     ip = db.Column(db.String(64))
     client = db.Column(db.String(64))
     username = db.Column(db.String(255))
-    outcome = db.Column(db.String(16), nullable=False)  # granted | reduced | zero | refused | rejected
+    outcome = db.Column(db.String(16), nullable=False)  # granted | reduced | zero | client_zero | refused | rejected
     granted_quota = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 

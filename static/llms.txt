@@ -31,13 +31,15 @@ empty body and the server allocates it. Keep the returned key: it is the
 account, and it is the only credential the API needs.
 
 `X-Client` is optional: name your agent, framework or tool (up to 64 chars,
-e.g. `langchain-agent/0.3`). It has no effect on credits; it tells us which
-integrations people build, so we know what to support.
+e.g. `langchain-agent/0.3`). It tells us which integrations people build, so we
+know what to support.
 
 Free credits are graded rather than refused. A network that has already created
 several accounts today gets a smaller grant, and past that a key with no free
-credits, which still works and buys credits normally. Registration is only
-turned away at extreme volume from one network.
+credits. The same goes for a client (by `X-Client` name) that keeps registering
+accounts, whatever network it does so from. Register once and reuse the key. A
+key with no free credits still works and buys credits normally. Registration is
+only turned away at extreme volume from one network.
 
 Humans who want the web inbox instead can create a passkey account at
 https://emptyinbox.me/login.html and read the key from
