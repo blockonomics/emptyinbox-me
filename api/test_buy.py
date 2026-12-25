@@ -88,6 +88,9 @@ class BuyTest(Base):
         done = self.buy({'order': order}, key)
         self.assertEqual(done.status_code, 200)
         self.assertEqual((done.json['inboxes_added'], done.json['inbox_quota']), (20, 20))
+        self.assertEqual(done.json['transaction'], 'txpi_1')
+        receipt = json.loads(base64.b64decode(done.headers['PAYMENT-RESPONSE']))
+        self.assertEqual(receipt['transaction'], 'txpi_1')
         self.assertEqual(self.http.post('/inbox', headers=auth).status_code, 201)
         # Asking for the receipt again neither charges nor credits.
         self.assertEqual(self.buy({'order': order}, key).json['inbox_quota'], 19)

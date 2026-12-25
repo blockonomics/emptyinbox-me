@@ -181,9 +181,20 @@ def create_payment_intent(usd, reference):
 
 
 def fetch_payment_intent(intent_id, timeout=15):
-    return api_data(requests.get(
-        f'{BLOCKONOMICS_API}/v2/payment_intents/{intent_id}',
-        headers=blockonomics_headers(), timeout=timeout), 'payment_intent')
+    """An intent with its payments, which Blockonomics lists on a route of their
+    own. If that list cannot be read this raises, so that nothing is credited
+    without checking what was paid with."""
+    url = f'{BLOCKONOMICS_API}/v2/payment_intents/{intent_id}'
+    intent = api_data(requests.get(
+        url, headers=blockonomics_headers(), timeout=timeout), 'payment_intent')
+    quotes = []
+    if intent['status'] != 'unpaid':        # a waiting buyer polls: save the call
+        quotes = api_data(requests.get(
+            f'{url}/payment_quotes', params={'filter': 'paid'},
+            headers=blockonomics_headers(), timeout=timeout), 'payment_quotes')
+    # `failed` ones were dropped or replaced, but still name an amount.
+    intent['payments'] = [q for q in quotes if q['status'] != 'failed']
+    return intent
 
 
 def quote_payment_intent(intent_id, timeout=15):
@@ -814,7 +825,7 @@ def unconfirmed_credit_usd(user_id):
 def apply_intent_state(row, intent):
     """Bring a purchase in line with its payment intent as Blockonomics reports
     it. Safe to repeat. The caller commits."""
-    payments = [p for p in intent.get('payments') or [] if int(p['paid_crypto_amount'] or 0) > 0]
+    payments = [p for p in intent['payments'] if int(p['paid_crypto_amount'] or 0) > 0]
     if any(p['crypto'] != 'BTC' for p in payments):
         # Only possible if the store was given another wallet. See the note on
         # INTENT_MATCH_CALLBACK: such a payment may not be this buyer's.
