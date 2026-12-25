@@ -15,7 +15,7 @@ from constants import (
     QUOTE_TTL_MINUTES, UNDERPAYMENT_TOLERANCE, MAX_PROVISIONAL_INTENTS,
     MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS,
     USDT_ORDER_TTL_MINUTES, USDT_MATCH_DAYS, USDT_OFFSET_MAX,
-    MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS,
+    MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS, SITE_URL,
 )
 from db_models import (
     User, UserSession, PaymentStatus, BtcPaymentIntent, PaymentCallback, UsdtOrder,
@@ -60,6 +60,12 @@ def get_current_user():
 
     except Exception:
         return None
+
+def json_body():
+    """The request body as a dict. A JSON list or string counts as empty."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
 
 def error_response(message: str, code: int = 400):
     return jsonify({'error': message}), code
@@ -227,10 +233,16 @@ def get_bundles():
         ],
         'pricing': PRICE_TEXT,
         'custom': {
-            'min_usd': PACK_USD,
+            'min_usd': MIN_CUSTOM_USD,
             'max_usd': MAX_CUSTOM_USD,
-            'note': 'Need more at once? Pass a larger usd, at the same rate.',
+            'note': 'Need fewer or more at once? Pass another whole-dollar usd, at the same rate.',
         },
+        'buy_url': f'{SITE_URL}/api/buy',
+        'how_to_buy': (
+            f'POST {SITE_URL}/api/buy with {{"usd": {PACK_USD}}}. No account needed. '
+            'It answers 402 with where to pay and an API key; send the same request again '
+            'with that key and the order to get a receipt.'
+        ),
     })
 
 
@@ -284,11 +296,15 @@ def create_quote():
     if not current_user_id:
         return unauthorized()
 
-    purchase = parse_purchase(request.get_json(silent=True) or {})
+    purchase = parse_purchase(json_body())
     if isinstance(purchase, str):
         return error_response(purchase, 400)
-    bundle_id, usd, quota = purchase
+    return quote_btc(current_user_id, purchase)
 
+
+def quote_btc(current_user_id, purchase):
+    """The BTC quote for a parsed purchase, as a (response, status) pair."""
+    bundle_id, usd, quota = purchase
     now = datetime.utcnow()
 
     # Zero-conf credit is provisional. Refuse to stack more of it on one user
@@ -472,11 +488,15 @@ def create_usdt_order():
     if not current_user_id:
         return unauthorized()
 
-    purchase = parse_purchase(request.get_json(silent=True) or {})
+    purchase = parse_purchase(json_body())
     if isinstance(purchase, str):
         return error_response(purchase, 400)
-    bundle_id, usd, quota = purchase
+    return order_usdt(current_user_id, purchase)
 
+
+def order_usdt(current_user_id, purchase):
+    """The USDT order for a parsed purchase, as a (response, status) pair."""
+    bundle_id, usd, quota = purchase
     now = datetime.utcnow()
 
     # Reuse an open order for the same purchase, so reopening the modal does
@@ -529,11 +549,13 @@ def monitor_transaction():
     if not current_user_id:
         return unauthorized()
 
-    data = request.get_json(silent=True) or {}
-    txhash = data.get('txhash')
+    txhash = json_body().get('txhash')
     if not txhash:
         return error_response("Missing txhash", 400)
+    return monitor_usdt(txhash)
 
+
+def monitor_usdt(txhash):
     try:
         response = requests.post(
             f"{BLOCKONOMICS_API}/monitor_tx",

@@ -15,7 +15,8 @@ import sqlite3
 import logging
 from words import adjectives, nouns
 from auth_utils import auth_required, get_api_key_from_token
-from constants import (purchase_block, INBOX_DAYS, PRICE_TEXT, QUOTA_BLOCK_WINDOW)
+from constants import (purchase_block, INBOX_DAYS, MAX_WAIT_SECONDS, PRICE_TEXT,
+                       QUOTA_BLOCK_WINDOW, SITE_URL)
 from sqlalchemy import or_
 import message_parse
 
@@ -42,12 +43,44 @@ if __name__ != '__main__':
 from auth import auth_bp, client_ip, subnet_key, unused_credits_nearby
 from payments import payments_bp
 from feedback import feedback_bp
+from buy import buy_bp
+from mcp_http import mcp_bp
+from waiting import wait_until
 
 DOMAIN = os.getenv('DOMAIN')
 
 app.register_blueprint(auth_bp, url_prefix=url_prefix + '/auth')
 app.register_blueprint(payments_bp, url_prefix=url_prefix + '/payments')
 app.register_blueprint(feedback_bp, url_prefix=url_prefix + '/feedback')
+app.register_blueprint(buy_bp, url_prefix=url_prefix + '/buy')
+app.register_blueprint(mcp_bp, url_prefix=url_prefix + '/mcp')
+
+
+@app.errorhandler(401)
+def unauthorized(_):
+    '''Flask answers with an HTML page. The caller is a program, and most have
+    simply not registered yet, so say how.'''
+    return jsonify({
+        'error': 'unauthorized',
+        'message': ('Missing or unknown API key. Send it as "Authorization: Bearer <api_key>". '
+                    f'No key yet? POST {SITE_URL}/api/auth/register with body {{}} returns one '
+                    'with free inboxes; no email or browser needed.'),
+        'register_url': f'{SITE_URL}/api/auth/register',
+        'docs_url': f'{SITE_URL}/llms.txt',
+    }), 401
+
+
+@app.errorhandler(404)
+def not_found(_):
+    return jsonify({'error': 'not_found', 'message': 'No such endpoint.',
+                    'docs_url': f'{SITE_URL}/llms.txt'}), 404
+
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    allowed = ', '.join(sorted(set(e.valid_methods or ()) - {'HEAD', 'OPTIONS'}))
+    return jsonify({'error': 'method_not_allowed', 'message': f'Use {allowed} here.',
+                    'docs_url': f'{SITE_URL}/llms.txt'}), 405, {'Allow': allowed}
 
 MAX_MESSAGE_LIMIT = 200
 DEFAULT_MESSAGE_LIMIT = 50
@@ -119,49 +152,42 @@ def health():
 def get_messages(token):
     '''List messages newest first, already parsed into code/links/text.
 
-    Filters (inbox, since, limit) run in SQL rather than in the caller, so an
-    agent polling for one verification email doesn't have to pull down every
-    message it has ever received to find it.
+    Filters (inbox, since, max_age, limit) run in SQL rather than in the caller,
+    so an agent polling for one verification email doesn't have to pull down
+    every message it has ever received to find it. With `wait` the request is
+    held open until something matches.
     '''
-    api_key = get_api_key_from_token(token)
-    include_body = bool_arg('include_body', True)
-    limit = int_arg('limit', DEFAULT_MESSAGE_LIMIT, minimum=1, maximum=MAX_MESSAGE_LIMIT)
-    since = int_arg('since')
-    inbox_filter = request.args.get('inbox')
-
-    query = db.session.query(
-        Message.id,
-        Message.inbox,
-        Message.subject,
-        Message.content,
-        Message.timestamp
-    ).join(
-        Inbox, Message.inbox == Inbox.inbox
-    ).filter(
-        Inbox.api_key == api_key
+    return find_messages(
+        get_api_key_from_token(token),
+        inbox=request.args.get('inbox'),
+        since=int_arg('since'),
+        max_age=int_arg('max_age', minimum=1),
+        limit=int_arg('limit', DEFAULT_MESSAGE_LIMIT, minimum=1, maximum=MAX_MESSAGE_LIMIT),
+        include_body=bool_arg('include_body', True),
+        wait=int_arg('wait', 0, minimum=0, maximum=MAX_WAIT_SECONDS),
     )
 
-    if inbox_filter:
-        query = query.filter(Message.inbox == inbox_filter)
+
+def find_messages(api_key, inbox=None, since=None, max_age=None,
+                  limit=DEFAULT_MESSAGE_LIMIT, include_body=True, wait=0):
+    query = db.select(
+        Message.id, Message.inbox, Message.subject, Message.content, Message.timestamp
+    ).join(Inbox, Message.inbox == Inbox.inbox).filter(Inbox.api_key == api_key)
+    if inbox:
+        query = query.filter(Message.inbox == inbox)
     if since is not None:
         query = query.filter(Message.timestamp > since)
+    if max_age is not None:
+        # Measured from when the call arrived, so a message cannot age out of
+        # the window while the call waits.
+        query = query.filter(Message.timestamp >= int(time.time()) - max_age)
+    query = query.order_by(Message.timestamp.desc()).limit(limit)
 
-    rows = query.order_by(Message.timestamp.desc()).limit(limit).all()
-
-    result_messages = []
-    for row in rows:
-        content_json = decode_content(row.content)
-        if content_json is None:
-            # Malformed blob: still list the message so the id stays reachable.
-            result_messages.append(message_parse.normalize(
-                row.id, row.inbox, row.subject, row.timestamp, {}, include_body
-            ))
-            continue
-        result_messages.append(message_parse.normalize(
-            row.id, row.inbox, row.subject, row.timestamp, content_json, include_body
-        ))
-
-    return result_messages
+    rows = wait_until(lambda: db.session.execute(query).all(), wait, api_key)
+    return [message_parse.normalize(
+        row.id, row.inbox, row.subject, row.timestamp,
+        # Malformed blob: still list the message so the id stays reachable.
+        decode_content(row.content) or {}, include_body) for row in rows]
 
 @app.route(f'{url_prefix}/message/<msgid>', methods=['GET'])
 @auth_required
@@ -269,7 +295,11 @@ def record_quota_block(api_key):
 @auth_required
 def create_mailbox(token):
     '''Creates new inbox'''
-    api_key = get_api_key_from_token(token)
+    return create_inbox(get_api_key_from_token(token),
+                        as_json=(request.args.get('format') or '').lower() == 'json')
+
+
+def create_inbox(api_key, as_json=False):
     if not consume_quota(api_key):
         # Hitting the paywall is the only moment a free account states that it
         # wants something it has to pay for, so it is worth recording. Without
@@ -310,7 +340,7 @@ def create_mailbox(token):
     # Plain text stays the default body: every client written so far reads the
     # address straight off it. The expiry rides in headers for those, and in
     # full under format=json for clients that want to tell their user.
-    if (request.args.get('format') or '').lower() == 'json':
+    if as_json:
         body = inbox.to_dict()
         body['note'] = (
             f'Expires in {INBOX_DAYS} days and then stops receiving mail, password '

@@ -17,7 +17,7 @@ from db_models import (AuthChallenge, UserSession, User, PaymentIntent, PaymentS
 from constants import (USER_STARTING_QUOTA, AGENT_STARTING_QUOTA, QUOTA_PER_USDT, USDT_DECIMALS,
                        REGISTER_WINDOW, REGISTER_GRADES, REGISTER_HARD_CAP,
                        REGISTER_ZERO_STICKY, REGISTER_CLIENT_FREE, REGISTER_SHARED_CLIENTS,
-                       REGISTER_V4_PREFIX, REGISTER_V6_PREFIX, purchase_block)
+                       REGISTER_V4_PREFIX, REGISTER_V6_PREFIX, SITE_URL, purchase_block)
 
 # Add these imports for passkey functionality
 from cryptography.hazmat.primitives import hashes
@@ -964,17 +964,18 @@ def generate_username() -> str:
 
 
 @auth_bp.route('/register', methods=['POST'])
-def agent_register():
+def agent_register(client=None):
     """Programmatic registration for agents. Returns api_key directly.
 
     Registration is not refused for being frequent. The free quota attached to
     the new account is graded down instead, and only extreme volume from one
     network is turned away outright. See the REGISTER_* constants for why.
 
-    username is optional: omit it and the server allocates one."""
+    username is optional: omit it and the server allocates one. `client` is
+    set only by the MCP endpoint, which registers on behalf of its caller."""
     ip = client_ip()
     subnet = subnet_key(ip)
-    client_id = request.headers.get('X-Client', 'unknown')[:64]
+    client_id = (client or request.headers.get('X-Client', 'unknown'))[:64]
     username = ''
 
     try:
@@ -1055,6 +1056,11 @@ def agent_register():
             'api_key': api_key,
             'username': username,
             'inbox_quota': quota,
+            # Most accounts ever registered never made an inbox.
+            'next': [
+                f'POST {SITE_URL}/api/inbox with "Authorization: Bearer {api_key}" returns an address',
+                f'GET {SITE_URL}/api/messages?inbox=<address>&wait=30 waits for its mail and returns the code',
+            ],
             # Said on every grade, not only the last one. By the time a caller
             # reaches zero it has already thrown away several keys; the note
             # has to land while it is still holding a full one.

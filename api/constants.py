@@ -72,6 +72,8 @@ def purchase_block(unused_credits_nearby: int = 0) -> dict:
             f'{{"usd": {PACK_USD}}} to get a BTC address; '
             f'open {SITE_URL}/pay.html?address=<address> to pay from a browser.'
         ),
+        # For an agent holding a wallet: the whole purchase in one endpoint.
+        'buy_url': f'{SITE_URL}/api/buy',
         'bundles_url': f'{SITE_URL}/api/payments/bundles',
         'quote_url': f'{SITE_URL}/api/payments/quote',
         'feedback': (
@@ -166,6 +168,24 @@ INTENT_REUSE_HOURS = 24
 INTENT_SYNC_DAYS = 3
 
 
+# --- POST /buy ---
+#
+# Each new order uses up a receive address (BTC) or an amount (USDT), and this
+# route needs no account, so unpaid orders are bounded per network and overall.
+# Past the bound a caller can still register and quote with a key.
+BUY_NEW_PER_SUBNET_HOUR = 5
+BUY_NEW_PER_DAY = 200
+
+# How long one request may be held open waiting for mail or a payment. nginx
+# gives up on a silent upstream after 60 seconds.
+MAX_WAIT_SECONDS = 30
+
+# Requests held open at once. Each occupies a thread (see gunicorn.conf.py), so
+# this must stay well below the thread count or waiting callers would block
+# everyone else, inbound mail included. Past it a wait returns at once.
+MAX_WAITERS = 40
+MAX_WAITERS_PER_KEY = 8
+
 # --- Registration ---
 #
 # Free quota is graded by how much of it the caller's network has already taken
@@ -217,7 +237,7 @@ REGISTER_CLIENT_FREE = 3
 # one of them: no header at all, our own MCP server, and the example names in
 # the docs.
 REGISTER_SHARED_CLIENTS = frozenset(
-    ('', 'unknown', 'emptyinbox-mcp', 'my-agent', 'langchain-agent'))
+    ('', 'unknown', 'emptyinbox-mcp', 'emptyinbox-remote', 'my-agent', 'langchain-agent'))
 
 # --- Inbox lifetime ---
 #
