@@ -1,159 +1,72 @@
-/* === Pricing Page === */
+/* === Pricing === */
 .pricing-page {
-  padding: var(--space-16) var(--space-6);
-  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-subtle) 100%);
-  position: relative;
-  overflow: hidden;
-}
-
-.pricing-page::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 2px 2px, var(--color-primary-alpha) 1px, transparent 0);
-  background-size: 40px 40px;
-  opacity: 0.45;
-  z-index: 0;
-}
-
-.pricing-inner {
-  position: relative;
-  z-index: 1;
-  max-width: var(--container-content);
+  max-width: 720px;
   margin: 0 auto;
+  padding: clamp(2.5rem, 8vh, 5rem) var(--space-6) var(--space-16);
 }
 
-/* Header */
-.pricing-header {
-  text-align: center;
-  margin-bottom: var(--space-12);
-  animation: fadeInUp 0.6s var(--ease-out);
-}
-
-.pricing-title {
-  font-size: clamp(2rem, 5vw, 3rem);
+.pricing-page h1 {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
   font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: -0.03em;
-  margin-bottom: var(--space-4);
-  line-height: 1.15;
-}
-
-.pricing-subtitle {
-  font-size: var(--text-lg);
   color: var(--color-text-secondary);
-  max-width: 500px;
-  margin: 0 auto;
-  line-height: 1.6;
 }
 
-/* The one card */
-.pricing-card {
-  max-width: 440px;
-  margin: 0 auto;
-  padding: var(--space-8);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-}
-
+/* The price is the headline. */
 .price-table {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 3.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
 }
 
-.price-table th {
-  padding-bottom: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-align: left;
-  color: var(--color-text-muted);
-}
-
+.price-table tbody th,
 .price-table td {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.price-table tbody th { width: 38%; font-weight: 700; }
+.price-table td { font-weight: 500; }
+
+.price-terms {
+  margin: var(--space-6) 0;
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.price-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+@media (max-width: 599px) { .price-cta .btn { width: 100%; } }
+
+.price-facts { margin: var(--space-16) 0 0; line-height: 1.55; }
+
+.price-facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-border);
-  font-size: var(--text-lg);
-  color: var(--color-text-primary);
 }
 
-.price-table td:first-child { font-weight: 700; }
-.price-table th:last-child,
-.price-table td:last-child { text-align: right; }
-
-/* Feature list */
-.card-features {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
+@media (min-width: 560px) {
+  .price-facts div { grid-template-columns: 38% minmax(0, 1fr); gap: 0; }
 }
 
-.card-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.4;
-}
+.price-facts dt { font-weight: 600; color: var(--color-text-primary); }
+.price-facts dd { margin: 0; color: var(--color-text-secondary); }
+.price-facts a { color: var(--color-primary-darker); text-underline-offset: 3px; }
 
-.feature-check {
-  width: 18px;
-  height: 18px;
-  background: var(--color-primary-alpha);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--color-primary);
-  margin-top: 1px;
-}
-
-.feature-check svg { width: 10px; height: 10px; }
-
-/* CTA */
-.card-alt {
-  margin: var(--space-3) 0 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.pricing-note {
-  max-width: 520px;
-  margin: var(--space-4) auto 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--color-text-muted);
-}
-
-.pricing-card + .pricing-note { margin-top: var(--space-8); }
-
-/* Pricing FAQ. The question and answer styling itself lives in faq.css,
-   shared with the comparison and use-case pages; only the section framing
-   is here. Mirrored by FAQPage structured data in the page head. */
-.pricing-faq-section {
-  margin-top: var(--space-16);
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
-  animation: fadeInUp 0.7s var(--ease-out) 0.2s both;
-}
-
-.pricing-faq-title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: var(--space-2);
-  color: var(--color-text-primary);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

@@ -62,7 +62,7 @@
 }
 
 .hub-card h2 a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
 }
 
 .hub-card p {
@@ -142,7 +142,7 @@
 }
 
 .cmp-table thead .cmp-own {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   background: var(--color-primary-soft-strong);
 }
 
@@ -185,4 +185,13 @@
   .compare-page {
     padding: 2rem 1rem 4rem;
   }
+}
+
+/* One sentence under a guide's title saying what you end up with. */
+.guide-lead {
+  margin: var(--space-3) 0 0;
+  max-width: 56ch;
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
 }

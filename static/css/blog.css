@@ -52,7 +52,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   margin-bottom: 0.5rem;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .blog-post-item h2 a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
 }
 
 .blog-post-item .post-excerpt {
@@ -94,7 +94,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   background: var(--color-primary-alpha);
   border: 1px solid var(--color-primary-border);
   padding: 0.2rem 0.6rem;
@@ -129,7 +129,7 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   margin-bottom: 0.75rem;
 }
 
@@ -154,7 +154,7 @@
 }
 
 .blog-verdict strong {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   display: block;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -198,7 +198,7 @@
 }
 
 .blog-body a {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   text-decoration: none;
 }
 
@@ -247,7 +247,7 @@
 }
 
 .blog-internal-link a {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   text-decoration: none;
   font-weight: 600;
 }
@@ -282,7 +282,7 @@
 .blog-cta .btn {
   display: inline-block;
   padding: 0.65rem 1.5rem;
-  background: var(--color-primary);
+  background: var(--color-primary-darker);
   color: var(--color-text-inverse);
   border-radius: 8px;
   text-decoration: none;
@@ -292,7 +292,7 @@
 }
 
 .blog-cta .btn:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-primary-darker);
 }
 
 /* Breadcrumb */
@@ -308,7 +308,7 @@
 }
 
 .blog-breadcrumb a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
 }
 
 .blog-breadcrumb span {

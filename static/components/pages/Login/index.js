@@ -23,13 +23,9 @@ export function renderLoginPage() {
 
   container.innerHTML = `
     <section class="login">
-      <div class="login-brand">
-        <span class="login-brand-dot"></span>
-        <span>EmptyInbox</span>
-      </div>
 
-      <h1>Get your API key</h1>
-      <p>Choose a username to create a passkey-secured account. No password required.</p>
+      <h1>Create an account</h1>
+      <p>5 inboxes free. Pick a username and save a passkey on this device. No email or password.</p>
 
       <div class="form-group">
         <label for="username-input">Username</label>

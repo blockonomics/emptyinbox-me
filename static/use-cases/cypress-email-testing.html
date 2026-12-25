@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>Cypress Email Verification Testing with Disposable Inboxes | EmptyInbox</title>
-  <meta name="description" content="Two custom Cypress commands put a real verification email in your end-to-end run. No plugin, no Node task, just cy.request and a recursive retry." />
+  <title>Test email verification in Cypress | EmptyInbox</title>
+  <meta name="description" content="Two Cypress commands that create an email address, wait for the message and read the code. No plugin. Full code to copy." />
   <link rel="canonical" href="https://emptyinbox.me/use-cases/cypress-email-testing.html" />
-  <meta property="og:title" content="Cypress Email Verification Testing with Disposable Inboxes | EmptyInbox" />
-  <meta property="og:description" content="Two custom Cypress commands put a real verification email in your end-to-end run. No plugin, no Node task, just cy.request and a recursive retry." />
+  <meta property="og:title" content="Test email verification in Cypress | EmptyInbox" />
+  <meta property="og:description" content="Two Cypress commands that create an email address, wait for the message and read the code. No plugin. Full code to copy." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/cypress-email-testing.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/use-cases/cypress-email-testing.html" />
   <meta property="og:type" content="article" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Cypress Email Verification Testing with Disposable Inboxes | EmptyInbox" />
-  <meta name="twitter:description" content="Two custom Cypress commands put a real verification email in your end-to-end run. No plugin, no Node task, just cy.request and a recursive retry." />
+  <meta name="twitter:title" content="Test email verification in Cypress | EmptyInbox" />
+  <meta name="twitter:description" content="Two Cypress commands that create an email address, wait for the message and read the code. No plugin. Full code to copy." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/cypress-email-testing.png" />
   <script type="application/ld+json">
   {
@@ -25,48 +25,8 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emptyinbox.me/" },
-      { "@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://emptyinbox.me/use-cases/" },
+      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://emptyinbox.me/use-cases/" },
       { "@type": "ListItem", "position": 3, "name": "Cypress Email Testing", "item": "https://emptyinbox.me/use-cases/cypress-email-testing.html" }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Do I need a Cypress plugin to test email verification?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. The API is plain REST over HTTPS, so cy.request reaches it directly. There is no Node task, no plugin install, and nothing to keep in step with Cypress releases."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why does createInbox call trim on the response?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The inbox endpoint returns the new address as plain text rather than JSON, so the body is the address itself and trailing whitespace should be removed before use."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I test a link in the email rather than a code?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Read action_url off the message and hand it to cy.visit. Every link in the message is also listed in links."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Will parallel Cypress runs interfere with each other?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No, as long as each test creates its own inbox. Addresses are randomly generated and each request asks only for mail sent to its own address, so runs stay isolated."
-        }
-      }
     ]
   }
   </script>
@@ -80,7 +40,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -96,10 +55,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -109,37 +68,24 @@
     <nav class="blog-breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <a href="/use-cases/">Use Cases</a>
+      <a href="/use-cases/">Guides</a>
       <span>&rsaquo;</span>
-      <span>Cypress Email Testing</span>
+      <span>Cypress</span>
     </nav>
 
     <header>
-      <span class="blog-case-tag">Use Case</span>
-      <h1>Email Verification Testing in Cypress</h1>
-      <p class="post-meta">Updated December 23, 2026 · 5 min read</p>
+      <h1>Test email verification in Cypress</h1>
+      <p class="guide-lead">Two custom commands: create an address, wait for its email. No plugin.</p>
     </header>
 
-    <div class="blog-tldr">
-      <strong>TL;DR</strong>
-      <ul>
-        <li>Two custom commands cover the whole flow: create an inbox, wait for its first message</li>
-        <li><code>cy.request</code> talks to the API directly, so no plugin or Node task is needed</li>
-        <li>Recursive retry beats <code>cy.wait</code> with a fixed number, which is either flaky or slow</li>
-        <li>Store the API key in <code>CYPRESS_EMPTYINBOX_API_KEY</code> and read it from <code>Cypress.env</code></li>
-      </ul>
-    </div>
-
-    <div class="blog-verdict">
-      <strong>Verdict</strong>
-      Cypress needs no special integration here. The API is plain REST, so two custom commands in <code>commands.js</code> put a real verification email inside your end-to-end run.
-    </div>
-
     <div class="blog-body">
+      <h2>1. Get a key</h2>
+      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
 
-      <h2>Two custom commands</h2>
-      <p>The first creates an inbox. The second waits for a message to land in it. Everything else is your normal test.</p>
+# {"api_key": "3f9c1a2b...", "inbox_quota": 5, ...}</code></pre>
+      <p>Do this once. Save the key as an environment variable named <code>CYPRESS_EMPTYINBOX_API_KEY</code>. Cypress reads it as <code>Cypress.env('EMPTYINBOX_API_KEY')</code>.</p>
 
+      <h2>2. Add the commands</h2>
       <pre><code>// cypress/support/commands.js
 const API = 'https://emptyinbox.me/api';
 
@@ -171,8 +117,7 @@ Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
   return poll(attempts);
 });</code></pre>
 
-      <h2>Using them in a signup test</h2>
-
+      <h2>3. Use them in a test</h2>
       <pre><code>describe('signup', () =&gt; {
   it('verifies a new account with a real email', () =&gt; {
     cy.createInbox().then((address) =&gt; {
@@ -193,56 +138,22 @@ Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
     });
   });
 });</code></pre>
+      <p>If the email has a link instead of a code, pass <code>message.action_url</code> to <code>cy.visit</code>.</p>
 
-      <p>If the mail carries a link instead of a code, pass <code>message.action_url</code> to <code>cy.visit</code>. Every link in the message is also listed in <code>message.links</code>.</p>
-
-      <h2>Why not cy.wait with a fixed delay</h2>
-      <p>A fixed wait is a guess about the slowest delivery you will ever see. Set it low and the suite is flaky; set it high and every run pays the worst case even when the mail arrived in two seconds. The recursive retry above returns as soon as the message exists and only spends the full budget when something is genuinely wrong.</p>
-
-      <h2>Configuration</h2>
-      <p>Register once and put the key in the environment. Cypress picks up any variable prefixed with <code>CYPRESS_</code>, so <code>CYPRESS_EMPTYINBOX_API_KEY</code> is readable as <code>Cypress.env('EMPTYINBOX_API_KEY')</code> with no config file change.</p>
-
-      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username": "ci-cypress"}'
-
-# {"api_key": "ei...", "inbox_quota": 5}</code></pre>
-
-      <p>Only creating an inbox counts, and messages delete themselves after 7 days, so there is no teardown step and no storage to manage.</p>
-
-      <h2>Frequently asked questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Do I need a Cypress plugin for this?</h3>
-          <p>No. The API is plain REST over HTTPS, so <code>cy.request</code> reaches it directly. There is no Node task, no plugin install, and nothing to keep in step with Cypress releases.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Why does createInbox call trim on the response?</h3>
-          <p>The inbox endpoint returns the new address as plain text rather than JSON, so the body is the address itself and trailing whitespace should be removed before use.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How do I test a link in the email rather than a code?</h3>
-          <p>Read <code>action_url</code> off the message and hand it to <code>cy.visit</code>. Every link in the message is also listed in <code>links</code>.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Will parallel Cypress runs interfere with each other?</h3>
-          <p>No, as long as each test creates its own inbox. Addresses are randomly generated and each request asks only for mail sent to its own address, so runs stay isolated.</p>
-        </div>
-      </div>
-
+      <h2>Good to know</h2>
+      <ul>
+        <li>Parallel runs are safe when each test creates its own address.</li>
+        <li>There is nothing to clean up. Messages are deleted after 7 days.</li>
+        <li>Each <code>cy.createInbox()</code> uses one inbox. Reading mail is free.</li>
+      </ul>
     </div>
 
     <div class="blog-internal-link">
-      Using Playwright instead? <a href="/use-cases/playwright-email-testing.html">The same flow as a Playwright fixture &rarr;</a>
-    </div>
-
-    <div class="blog-internal-link">
-      Full endpoint reference with request and response examples: <a href="/docs.html">API Documentation &rarr;</a>
+      See also: <a href="/use-cases/playwright-email-testing.html">Playwright guide</a> &middot; <a href="/docs.html">API docs</a>
     </div>
 
     <div class="blog-cta">
-      <h3>Put a real inbox in your Cypress run</h3>
-      <p>Free tier includes 5 inboxes. No credit card required.</p>
+      <h3>5 inboxes free, then $5 for 100</h3>
       <a href="/docs.html#register" class="btn">Get an API key</a>
     </div>
 
@@ -255,14 +166,14 @@ Cypress.Commands.add('waitForEmail', (address, attempts = 15) =&gt; {
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

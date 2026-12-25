@@ -18,23 +18,23 @@ export const ROUTES = {
 
 export const TEXT = {
   SITE_NAME: "EmptyInbox.me",
-  TAGLINE: "Disposable email inboxes for automated tests.",
+  TAGLINE: "Disposable email inboxes with an API.",
 };
 
 export const NAV_LINKS = [
-  { label: "Login", href: ROUTES.LOGIN },
   { label: "Inbox", href: ROUTES.INBOXES },
   { label: "Settings", href: ROUTES.SETTINGS },
   { label: "Pricing", href: ROUTES.PRICING },
   { label: "Docs", href: ROUTES.API_DOCS },
-  { label: "Blog", href: ROUTES.BLOG },
+  { label: "Guides", href: ROUTES.USE_CASES },
+  { label: "Login", href: ROUTES.LOGIN },
 ];
 
 export const FOOTER_LINKS = {
   product: [
     { label: "Pricing", href: ROUTES.PRICING },
-    { label: "API Docs", href: ROUTES.API_DOCS },
-    { label: "Use Cases", href: ROUTES.USE_CASES },
+    { label: "Docs", href: ROUTES.API_DOCS },
+    { label: "Guides", href: ROUTES.USE_CASES },
     { label: "Comparisons", href: ROUTES.COMPARE },
   ],
   company: [
