@@ -1,159 +1,54 @@
-/* === Pricing Page === */
-.pricing-page {
-  padding: var(--space-16) var(--space-6);
-  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-subtle) 100%);
-  position: relative;
-  overflow: hidden;
-}
+/* === Pricing === */
+.pricing-page { padding-block: clamp(2.5rem, 6vw, 5rem); }
 
-.pricing-page::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 2px 2px, var(--color-primary-alpha) 1px, transparent 0);
-  background-size: 40px 40px;
-  opacity: 0.45;
-  z-index: 0;
-}
-
-.pricing-inner {
-  position: relative;
-  z-index: 1;
-  max-width: var(--container-content);
-  margin: 0 auto;
-}
-
-/* Header */
-.pricing-header {
-  text-align: center;
-  margin-bottom: var(--space-12);
-  animation: fadeInUp 0.6s var(--ease-out);
-}
-
-.pricing-title {
-  font-size: clamp(2rem, 5vw, 3rem);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: -0.03em;
-  margin-bottom: var(--space-4);
-  line-height: 1.15;
-}
-
-.pricing-subtitle {
-  font-size: var(--text-lg);
-  color: var(--color-text-secondary);
-  max-width: 500px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
-/* The one card */
-.pricing-card {
-  max-width: 440px;
-  margin: 0 auto;
-  padding: var(--space-8);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-}
-
-.price-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.price-table th {
-  padding-bottom: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-align: left;
-  color: var(--color-text-muted);
-}
-
-.price-table td {
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-lg);
-  color: var(--color-text-primary);
-}
-
-.price-table td:first-child { font-weight: 700; }
-.price-table th:last-child,
-.price-table td:last-child { text-align: right; }
-
-/* Feature list */
-.card-features {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  list-style: none;
+.pricing-header h1 {
   margin: 0;
-  padding: 0;
+  max-width: 14ch;
+  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.038em;
 }
+.pricing-header p { margin: var(--space-5) 0 0; font-size: 1.125rem; color: var(--color-text-secondary); }
 
-.card-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.4;
+.plans {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
 }
+@media (min-width: 900px) { .plans { grid-template-columns: 1fr 1fr 1.1fr; gap: var(--space-5); } }
 
-.feature-check {
-  width: 18px;
-  height: 18px;
-  background: var(--color-primary-alpha);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--color-primary);
-  margin-top: 1px;
-}
+.plan { display: flex; flex-direction: column; padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
+.plan h2, .plan-both h2 { margin: 0; font-size: 1rem; letter-spacing: 0; }
+.plan-price { margin: var(--space-4) 0 0; color: var(--color-text-secondary); }
+.plan-price strong { margin-right: var(--space-1); font-size: 2.75rem; line-height: 1; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.plan-text { flex: 1; margin: var(--space-3) 0 var(--space-6); color: var(--color-text-secondary); }
 
-.feature-check svg { width: 10px; height: 10px; }
+.plan-both { padding: var(--space-6); }
+.plan-both ul { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.plan-both li { display: flex; gap: var(--space-3); color: var(--color-text-secondary); }
+.plan-both svg { flex: none; margin-top: 0.3em; color: var(--color-success); }
 
-/* CTA */
-.card-alt {
-  margin: var(--space-3) 0 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.pricing-note {
-  max-width: 520px;
-  margin: var(--space-4) auto 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--color-text-muted);
-}
-
-.pricing-card + .pricing-note { margin-top: var(--space-8); }
-
-/* Pricing FAQ. The question and answer styling itself lives in faq.css,
-   shared with the comparison and use-case pages; only the section framing
-   is here. Mirrored by FAQPage structured data in the page head. */
-.pricing-faq-section {
+.calc {
+  display: grid;
+  gap: var(--space-8);
   margin-top: var(--space-16);
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
-  animation: fadeInUp 0.7s var(--ease-out) 0.2s both;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
 }
+@media (min-width: 900px) { .calc { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); align-items: center; gap: var(--space-12); } }
+.calc h2 { margin: 0; font-size: 1.6rem; }
+.calc p { margin: var(--space-3) 0 0; color: var(--color-text-secondary); }
+.calc-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: end; }
+.calc-field label { display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
+.calc-field .form-input { font-size: 1.25rem; font-weight: 600; min-height: 52px; font-variant-numeric: tabular-nums; }
+.calc-out { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.calc-out strong { font-size: 2.75rem; line-height: 1.1; letter-spacing: -0.04em; color: var(--color-text-primary); }
 
-.pricing-faq-title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: var(--space-2);
-  color: var(--color-text-primary);
+.pricing-faq { margin-top: var(--space-16); }
+.pricing-faq > h2 { margin: 0; font-size: 1.75rem; }
+.pricing-note { margin: var(--space-8) 0 0; color: var(--color-text-secondary); }
+@media (min-width: 900px) {
+  .pricing-faq .faq-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-12); }
 }

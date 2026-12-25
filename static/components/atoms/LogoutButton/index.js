@@ -1,50 +1,29 @@
 import { API_BASE_URL, ROUTES } from "../../../utils/constants.js";
 import { clearAllAuthData } from "../../../utils/storage.js";
 
-export function renderLogoutButton() {
-  const header = document.createElement("div");
-  header.innerHTML = `
-    <button id="logout-btn" class="logout-btn">Log Out</button>
-  `;
+export function renderLogoutButton(className = "btn btn-secondary") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = "Log out";
 
-  // Add event listeners
-  setTimeout(() => {
-    logout();
-  }, 0);
-
-  return header;
-}
-
-function logout() {
-  const logoutBtn = document.getElementById("logout-btn");
-
-  logoutBtn?.addEventListener("click", async () => {
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Logging out…";
     try {
-      // Disable button during logout
-      logoutBtn.disabled = true;
-      logoutBtn.textContent = "Logging Out...";
-
       await fetch(`${API_BASE_URL}/api/auth/logout`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
       });
-
-      // 2. Clear all local storage
-      clearAllAuthData();
-
-      // 3. Redirect to login/home page
-      window.location.href = ROUTES.HOME;
     } catch (error) {
       console.error("Logout error:", error);
-
-      // Even if backend call fails, still clear local data and redirect
-      clearAllAuthData();
-      window.location.href = ROUTES.HOME;
     }
+    // Leave this browser signed out even if the server could not be told.
+    clearAllAuthData();
+    window.location.href = ROUTES.HOME;
   });
+  return button;
 }
 
 window.addEventListener("DOMContentLoaded", () => {

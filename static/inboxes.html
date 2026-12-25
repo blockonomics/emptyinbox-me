@@ -3,39 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
   <meta name="robots" content="noindex, follow" />
   <title>Inbox - EmptyInbox.me</title>
-  <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="css/navbar.css" />
-  <link rel="stylesheet" href="css/footer.css" />
-  <link rel="stylesheet" href="css/messages.css" />
-  <link rel="stylesheet" href="css/inboxes.css" />
+  <link rel="stylesheet" href="css/main.css?v=2" />
+  <link rel="stylesheet" href="css/navbar.css?v=2" />
+  <link rel="stylesheet" href="css/footer.css?v=2" />
+  <link rel="stylesheet" href="css/messages.css?v=2" />
+  <link rel="stylesheet" href="css/inboxes.css?v=2" />
   <script src="https://blockonomics.co/js/web3-payment.js"></script>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-navbar">
     <div class="navbar-container">
       <a href="/" class="logo-link">
-        <svg class="site-logo" width="175" height="36" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+        <svg class="site-logo" width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
       </a>
-      <button class="nav-toggle" aria-label="Toggle navigation menu">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/inboxes.html" class="nav-link"><span>Inbox</span></a>
-        <a href="/settings.html" class="nav-link"><span>Settings</span></a>
-        <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
-        <a href="/docs.html" class="nav-link"><span>API Docs</span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="/inboxes.html" class="nav-link">Inbox</a>
+        <a href="/docs.html" class="nav-link">Docs</a>
+        <a href="/use-cases/" class="nav-link">Guides</a>
+        <a href="/pricing.html" class="nav-link">Pricing</a>
+        <a href="/blog/" class="nav-link">Blog</a>
+        <div class="nav-end">
+          <a href="/settings.html" class="nav-link">Settings</a>
+        </div>
       </nav>
     </div>
   </header>
 
-  <script type="module" src="main.js"></script>
+  <script type="module" src="main.js?v=2"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ export const ROUTES = {
   HOME: "/",
   ABOUT: "/about.html",
   LOGIN: "/login.html",
+  SIGN_IN: "/login.html?signin=1",
   INBOXES: "/inboxes.html",
   BUY: "/inboxes.html?buy=1",
   LOGIN_TO_BUY: "/login.html?next=buy",
@@ -21,27 +22,8 @@ export const TEXT = {
   TAGLINE: "Disposable email inboxes for automated tests.",
 };
 
-export const NAV_LINKS = [
-  { label: "Login", href: ROUTES.LOGIN },
-  { label: "Inbox", href: ROUTES.INBOXES },
-  { label: "Settings", href: ROUTES.SETTINGS },
-  { label: "Pricing", href: ROUTES.PRICING },
-  { label: "Docs", href: ROUTES.API_DOCS },
-  { label: "Blog", href: ROUTES.BLOG },
-];
-
+// The full footer lives in each page's HTML; only the slim one is built here.
 export const FOOTER_LINKS = {
-  product: [
-    { label: "Pricing", href: ROUTES.PRICING },
-    { label: "API Docs", href: ROUTES.API_DOCS },
-    { label: "Use Cases", href: ROUTES.USE_CASES },
-    { label: "Comparisons", href: ROUTES.COMPARE },
-  ],
-  company: [
-    { label: "About", href: ROUTES.ABOUT },
-    { label: "Blog", href: ROUTES.BLOG },
-    { label: "GitHub", href: "https://github.com/blockonomics/emptyinbox-me", external: true },
-  ],
   legal: [
     { label: "Privacy", href: ROUTES.PRIVACY },
     { label: "Terms", href: ROUTES.TERMS },
@@ -49,11 +31,10 @@ export const FOOTER_LINKS = {
 };
 
 export const LOGO = {
-  // Referenced via <svg><use> so the mark picks up --logo-ink / --logo-brand
-  // from the page instead of its baked-in fallback colours.
-  href: "/assets/logo.svg#logo",
-  viewBox: "0 0 194 40",
-  alt: "EmptyInbox.me",
+  // Referenced via <svg><use> so the wordmark picks up --brand-ink from the page.
+  href: "/assets/brand.svg#logo",
+  viewBox: "0 0 185 32",
+  alt: "EmptyInbox home",
 };
 
 export const API_BASE_URL =
