@@ -18,6 +18,8 @@ os.makedirs(instance_dir, mode=0o755, exist_ok=True)
 SQLALCHEMY_DATABASE_URI = os.getenv('EMPTYINBOX_DB_URI') or f'sqlite:///{db_path}'
 app.config['SQLALCHEMY_DATABASE_URI'] = SQLALCHEMY_DATABASE_URI
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# Enough for every gunicorn thread; the default of 15 is not.
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_size': 20, 'max_overflow': 50}
 
 db = SQLAlchemy(app)
 

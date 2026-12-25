@@ -3,7 +3,7 @@
   "name": "io.github.cnohall/emptyinbox",
   "title": "EmptyInbox",
   "description": "Zero-config disposable email inboxes for AI agents: create, read mail, await verify codes.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "repository": {
     "url": "https://github.com/blockonomics/emptyinbox-me",
     "source": "github",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "emptyinbox-mcp",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "transport": {
         "type": "stdio"
       },
@@ -22,6 +22,20 @@
         {
           "name": "EMPTYINBOX_API_KEY",
           "description": "Existing EmptyInbox API key. Omit to auto-register a free account on the first tool call that needs one; the key is then written to ~/.emptyinbox.json.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://emptyinbox.me/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "\"Bearer \" followed by your EmptyInbox API key. Optional: without it, create_inbox opens a free account and returns the key.",
           "isRequired": false,
           "isSecret": true
         }

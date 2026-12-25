@@ -221,14 +221,14 @@ curl -X POST https://emptyinbox.me/api/auth/register
 curl -X POST https://emptyinbox.me/api/inbox \
   -H "Authorization: Bearer YOUR_API_KEY"
 
-# 3. Read its mail. Repeat until the email arrives
-curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" \
+# 3. Read its mail. Waits up to 30 seconds
+curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" \
   -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
             <p class="code-foot"><a href="/docs.html" class="text-link">API docs</a></p>
           </div>
           <div role="tabpanel" id="p-mcp" aria-labelledby="t-mcp" hidden>
             <pre tabindex="0"><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre>
-            <p class="code-foot">No key needed. <a href="/docs.html#mcp" class="text-link">Cursor and other MCP clients</a></p>
+            <p class="code-foot">No key needed. <a href="/agents.html" class="text-link">Coding agent guide</a>, with a prompt to paste</p>
           </div>
         </div>
       </div>
@@ -240,6 +240,7 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" \
         <ul class="link-rows">
           <li><a href="/use-cases/playwright-email-testing.html"><strong>Playwright</strong><span>One fixture. Every test gets its own address.</span></a></li>
           <li><a href="/use-cases/cypress-email-testing.html"><strong>Cypress</strong><span>Two custom commands, no plugin.</span></a></li>
+          <li><a href="/agents.html"><strong>Coding agents</strong><span>A prompt to paste, and the MCP server.</span></a></li>
           <li><a href="/use-cases/n8n-email-verification.html"><strong>n8n</strong><span>Built-in nodes only, no code.</span></a></li>
           <li><a href="/use-cases/langchain-agent-email.html"><strong>LangChain</strong><span>Three tools in Python.</span></a></li>
           <li><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html"><strong>Claude</strong><span>One command to add the MCP server.</span></a></li>

@@ -15,8 +15,9 @@ import sqlite3
 import logging
 from words import adjectives, nouns
 from auth_utils import auth_required, get_api_key_from_token
-from constants import (purchase_block, INBOX_DAYS, PRICE_TEXT, QUOTA_BLOCK_WINDOW)
-from sqlalchemy import or_
+from constants import (purchase_block, INBOX_DAYS, MAX_WAIT_SECONDS, PRICE_TEXT,
+                       QUOTA_BLOCK_WINDOW, SITE_URL)
+from sqlalchemy import literal_column, or_, tuple_
 import message_parse
 
 FLASK_ENV = os.getenv('FLASK_ENV', 'production')
@@ -40,14 +41,63 @@ if __name__ != '__main__':
 
 # Import blueprints
 from auth import auth_bp, client_ip, subnet_key, unused_credits_nearby
-from payments import payments_bp
+from payments import pay_link, payments_bp
 from feedback import feedback_bp
+from buy import buy_bp
+from mcp_http import mcp_bp
+from waiting import skipped, wait_until
 
 DOMAIN = os.getenv('DOMAIN')
 
 app.register_blueprint(auth_bp, url_prefix=url_prefix + '/auth')
 app.register_blueprint(payments_bp, url_prefix=url_prefix + '/payments')
 app.register_blueprint(feedback_bp, url_prefix=url_prefix + '/feedback')
+app.register_blueprint(buy_bp, url_prefix=url_prefix + '/buy')
+app.register_blueprint(mcp_bp, url_prefix=url_prefix + '/mcp')
+
+
+@app.errorhandler(401)
+def unauthorized(_):
+    '''Flask answers with an HTML page. The caller is a program, and most have
+    simply not registered yet, so say how.'''
+    return jsonify({
+        'error': 'unauthorized',
+        'message': ('Missing or unknown API key. Send it as "Authorization: Bearer <api_key>". '
+                    f'No key yet? POST {SITE_URL}/api/auth/register with body {{}} returns one '
+                    'with free inboxes; no email or browser needed.'),
+        'register_url': f'{SITE_URL}/api/auth/register',
+        'docs_url': f'{SITE_URL}/llms.txt',
+    }), 401
+
+
+@app.errorhandler(404)
+def not_found(_):
+    return jsonify({'error': 'not_found', 'message': 'No such endpoint.',
+                    'docs_url': f'{SITE_URL}/llms.txt'}), 404
+
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    allowed = ', '.join(sorted(set(e.valid_methods or ()) - {'HEAD', 'OPTIONS'}))
+    return jsonify({'error': 'method_not_allowed', 'message': f'Use {allowed} here.',
+                    'docs_url': f'{SITE_URL}/llms.txt'}), 405, {'Allow': allowed}
+
+
+@app.errorhandler(500)
+def internal_error(_):
+    db.session.rollback()
+    return jsonify({'error': 'internal_error', 'message': 'Something broke on our side. Try again.',
+                    'feedback': f'If it keeps happening, tell us: POST {SITE_URL}/api/feedback'}), 500
+
+
+@app.after_request
+def announce_skipped_wait(response):
+    '''Too many callers were waiting, so this one was answered at once. Say so,
+    or it would ask again in a tight loop.'''
+    if skipped():
+        response.headers['Retry-After'] = '5'
+    return response
+
 
 MAX_MESSAGE_LIMIT = 200
 DEFAULT_MESSAGE_LIMIT = 50
@@ -78,6 +128,7 @@ def int_arg(name, default=None, minimum=None, maximum=None):
         value = int(raw)
     except ValueError:
         return default
+    value = max(-2**53, min(2**53, value))      # what SQLite can take
     if minimum is not None:
         value = max(minimum, value)
     if maximum is not None:
@@ -119,49 +170,81 @@ def health():
 def get_messages(token):
     '''List messages newest first, already parsed into code/links/text.
 
-    Filters (inbox, since, limit) run in SQL rather than in the caller, so an
-    agent polling for one verification email doesn't have to pull down every
-    message it has ever received to find it.
+    Filters (inbox, after, since, max_age, limit) run in SQL rather than in the caller,
+    so an agent polling for one verification email doesn't have to pull down
+    every message it has ever received to find it. With `wait` the request is
+    held open until something matches.
     '''
     api_key = get_api_key_from_token(token)
-    include_body = bool_arg('include_body', True)
-    limit = int_arg('limit', DEFAULT_MESSAGE_LIMIT, minimum=1, maximum=MAX_MESSAGE_LIMIT)
-    since = int_arg('since')
-    inbox_filter = request.args.get('inbox')
-
-    query = db.session.query(
-        Message.id,
-        Message.inbox,
-        Message.subject,
-        Message.content,
-        Message.timestamp
-    ).join(
-        Inbox, Message.inbox == Inbox.inbox
-    ).filter(
-        Inbox.api_key == api_key
+    inbox = (request.args.get('inbox') or '').strip().lower() or None
+    wait = int_arg('wait', 0, minimum=0, maximum=MAX_WAIT_SECONDS)
+    after = request.args.get('after') or None
+    problem = filter_problem(api_key, inbox, after, wait)
+    if problem:
+        error, message, code = problem
+        return jsonify({'error': error, 'message': message}), code
+    return find_messages(
+        api_key,
+        inbox=inbox,
+        after=after,
+        since=int_arg('since'),
+        max_age=int_arg('max_age', minimum=1),
+        limit=int_arg('limit', DEFAULT_MESSAGE_LIMIT, minimum=1, maximum=MAX_MESSAGE_LIMIT),
+        include_body=bool_arg('include_body', True),
+        wait=wait,
     )
 
-    if inbox_filter:
-        query = query.filter(Message.inbox == inbox_filter)
+
+def filter_problem(api_key, inbox, after, wait):
+    '''(error, message, status) for a filter that can never match, else None.
+    Without this it would look exactly like mail that has not come yet.'''
+    if inbox:
+        row = db.session.query(Inbox).filter_by(api_key=api_key, inbox=inbox).first()
+        if not row:
+            return ('unknown_inbox', f'{inbox} is not an inbox on this account. '
+                    f'GET {SITE_URL}/api/inboxes lists them.', 404)
+        if wait and row.is_expired():
+            return ('inbox_expired', f'{inbox} has expired and receives no more mail. '
+                    'Create a new inbox.', 410)
+    if after and not position(api_key, after):
+        return ('unknown_message', f'after={after} is not a message on this account. It may have '
+                'been deleted: messages are kept 7 days. Leave it out.', 400)
+    return None
+
+
+ROWID = literal_column('messages.rowid')
+
+
+def position(api_key, message_id):
+    '''Where a message stands in order of arrival. Timestamps are whole
+    seconds, so SQLite's row number separates mail from the same second.'''
+    return db.session.execute(
+        db.select(Message.timestamp, ROWID).join(Inbox, Message.inbox == Inbox.inbox)
+        .filter(Inbox.api_key == api_key, Message.id == message_id)).first()
+
+
+def find_messages(api_key, inbox=None, after=None, since=None, max_age=None,
+                  limit=DEFAULT_MESSAGE_LIMIT, include_body=True, wait=0):
+    query = db.select(
+        Message.id, Message.inbox, Message.subject, Message.content, Message.timestamp
+    ).join(Inbox, Message.inbox == Inbox.inbox).filter(Inbox.api_key == api_key)
+    if inbox:
+        query = query.filter(Message.inbox == inbox)
+    if after:
+        query = query.filter(tuple_(Message.timestamp, ROWID) > tuple_(*position(api_key, after)))
     if since is not None:
         query = query.filter(Message.timestamp > since)
+    if max_age is not None:
+        # Measured from when the call arrived, so a message cannot age out of
+        # the window while the call waits.
+        query = query.filter(Message.timestamp >= int(time.time()) - max_age)
+    query = query.order_by(Message.timestamp.desc(), ROWID.desc()).limit(limit)
 
-    rows = query.order_by(Message.timestamp.desc()).limit(limit).all()
-
-    result_messages = []
-    for row in rows:
-        content_json = decode_content(row.content)
-        if content_json is None:
-            # Malformed blob: still list the message so the id stays reachable.
-            result_messages.append(message_parse.normalize(
-                row.id, row.inbox, row.subject, row.timestamp, {}, include_body
-            ))
-            continue
-        result_messages.append(message_parse.normalize(
-            row.id, row.inbox, row.subject, row.timestamp, content_json, include_body
-        ))
-
-    return result_messages
+    rows = wait_until(lambda: db.session.execute(query).all(), wait, api_key)
+    return [message_parse.normalize(
+        row.id, row.inbox, row.subject, row.timestamp,
+        # Malformed blob: still list the message so the id stays reachable.
+        decode_content(row.content) or {}, include_body) for row in rows]
 
 @app.route(f'{url_prefix}/message/<msgid>', methods=['GET'])
 @auth_required
@@ -269,7 +352,11 @@ def record_quota_block(api_key):
 @auth_required
 def create_mailbox(token):
     '''Creates new inbox'''
-    api_key = get_api_key_from_token(token)
+    return create_inbox(get_api_key_from_token(token),
+                        as_json=(request.args.get('format') or '').lower() == 'json')
+
+
+def create_inbox(api_key, as_json=False):
     if not consume_quota(api_key):
         # Hitting the paywall is the only moment a free account states that it
         # wants something it has to pay for, so it is worth recording. Without
@@ -291,7 +378,8 @@ def create_mailbox(token):
         # Same lookup the zero-grant registration does, so a key that ran dry
         # is told when a sibling key from its network still holds credits
         # rather than only being told one might.
-        body.update(purchase_block(unused_credits_nearby(subnet_key(client_ip()))))
+        user = db.session.query(User).filter_by(api_key=api_key).one()
+        body.update(purchase_block(unused_credits_nearby(subnet_key(client_ip())), pay_link(user)))
         resp = jsonify(body)
         resp.headers['Retry-After'] = str(QUOTA_BLOCK_WINDOW)
         return resp, 402
@@ -310,7 +398,7 @@ def create_mailbox(token):
     # Plain text stays the default body: every client written so far reads the
     # address straight off it. The expiry rides in headers for those, and in
     # full under format=json for clients that want to tell their user.
-    if (request.args.get('format') or '').lower() == 'json':
+    if as_json:
         body = inbox.to_dict()
         body['note'] = (
             f'Expires in {INBOX_DAYS} days and then stops receiving mail, password '
@@ -363,4 +451,5 @@ def create_email():
     return '', 201
 
 if __name__ == '__main__':
+    os.environ['THREADED_SERVER'] = '1'     # Flask's own server is threaded
     app.run(port=5000, use_reloader=True)

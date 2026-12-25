@@ -56,7 +56,15 @@ QUOTA_BLOCK_WINDOW = 60  # seconds
 SITE_URL = 'https://emptyinbox.me'
 
 
-def purchase_block(unused_credits_nearby: int = 0) -> dict:
+# Said wherever pay_link is handed out.
+PAY_LINK_NOTE = (
+    'Give pay_link to your user: a page where they choose an amount and pay in Bitcoin or USDT. '
+    'It belongs to this account, does not expire and does not reveal the API key. The inboxes '
+    'are added to this same key, so just try again once they have paid.'
+)
+
+
+def purchase_block(unused_credits_nearby: int = 0, pay_link: str = '') -> dict:
     """Machine-readable and human-readable at once. Returned inline rather than
     built at import so the flat rate stays the single source of prices."""
     block = {
@@ -67,11 +75,11 @@ def purchase_block(unused_credits_nearby: int = 0) -> dict:
         ),
         'pricing_url': f'{SITE_URL}/pricing.html',
         'buy_with_api': (
-            f'POST {SITE_URL}/api/payments/quote with header '
-            '"Authorization: Bearer <api_key>" and '
-            f'{{"usd": {PACK_USD}}} to get a BTC address; '
-            f'open {SITE_URL}/pay.html?address=<address> to pay from a browser.'
+            f'POST {SITE_URL}/api/buy with header "Authorization: Bearer <api_key>" and '
+            f'{{"usd": {PACK_USD}}}. The answer says where to pay and includes a pay_url, '
+            'a page with a QR code for a person to pay from. Ask your user before spending.'
         ),
+        'buy_url': f'{SITE_URL}/api/buy',
         'bundles_url': f'{SITE_URL}/api/payments/bundles',
         'quote_url': f'{SITE_URL}/api/payments/quote',
         'feedback': (
@@ -85,6 +93,9 @@ def purchase_block(unused_credits_nearby: int = 0) -> dict:
             'receive fewer or no free credits.'
         ),
     }
+    if pay_link:
+        block = {'pay_link': pay_link,
+                 'pay_link_note': PAY_LINK_NOTE, **block}
     if unused_credits_nearby > 0:
         block['unused_credits_nearby'] = unused_credits_nearby
         block['reuse_note'] = (
@@ -166,6 +177,33 @@ INTENT_REUSE_HOURS = 24
 INTENT_SYNC_DAYS = 3
 
 
+# --- POST /buy ---
+#
+# Each new order uses up a receive address (BTC) or an amount (USDT), and this
+# route needs no account, so unpaid orders are bounded per network and overall.
+# Past the bound a caller can still register and quote with a key.
+BUY_NEW_PER_SUBNET_HOUR = 5
+BUY_NEW_PER_SUBNET_DAY = 10
+BUY_NEW_PER_DAY = 200
+
+# Unpaid orders one account may open in 24 hours, whichever route made them.
+# Asking again for the same amount returns the open order and does not count.
+MAX_OPEN_ORDERS = 10
+
+# How long one request may be held open waiting for mail or a payment. nginx
+# gives up on a silent upstream after 60 seconds.
+MAX_WAIT_SECONDS = 30
+
+# Requests held open at once. Each occupies a thread (see gunicorn.conf.py), so
+# this must stay well below the thread count or waiting callers would block
+# everyone else, inbound mail included. Past it a wait returns at once.
+# The payment ones are separate, so a crowd waiting for mail cannot stop a
+# buyer from learning that the payment arrived.
+MAX_WAITERS = 60
+MAX_PAYMENT_WAITERS = 12
+MAX_WAITERS_PER_KEY = 8
+MAX_WAITERS_PER_NETWORK = 16
+
 # --- Registration ---
 #
 # Free quota is graded by how much of it the caller's network has already taken
@@ -217,7 +255,7 @@ REGISTER_CLIENT_FREE = 3
 # one of them: no header at all, our own MCP server, and the example names in
 # the docs.
 REGISTER_SHARED_CLIENTS = frozenset(
-    ('', 'unknown', 'emptyinbox-mcp', 'my-agent', 'langchain-agent'))
+    ('', 'unknown', 'emptyinbox-mcp', 'emptyinbox-remote', 'my-agent', 'langchain-agent'))
 
 # --- Inbox lifetime ---
 #

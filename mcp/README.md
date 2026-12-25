@@ -11,7 +11,7 @@ Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io) 
 **Claude Code:**
 
 ```
-claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
+claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest
 ```
 
 **Any other MCP client — add to its config:**
@@ -28,6 +28,12 @@ claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
 ```
 
 No setup: the first tool call that needs an account registers one automatically and saves the key to `~/.emptyinbox.json` for future sessions. Starting the server on its own (as MCP hosts do to list tools) creates nothing.
+
+**Without Node** — the hosted server, streamable HTTP:
+
+```
+claude mcp add --scope user --transport http emptyinbox https://emptyinbox.me/api/mcp --header "Authorization: Bearer YOUR_API_KEY"
+```
 
 **Bring your own account** (optional — to reuse an existing key):
 ```json
@@ -54,7 +60,7 @@ Get an API key at https://emptyinbox.me/settings.html
 | `list_inboxes` | List all inboxes on your account |
 | `list_messages` | List received messages, each with its extracted code, action link and text preview |
 | `get_message` | Get one message parsed (code, links, plain text), or `format="text"` for a flat rendering |
-| `wait_for_message` | **Block until an email arrives** — perfect for signup/OTP flows; returns the extracted code with it |
+| `wait_for_message` | **Block until an email arrives** and return it with its code. Mail from the last 5 minutes counts, so calling it late is fine |
 | `get_quota` | How many inboxes the account can still create |
 | `list_bundles` | Show the price of more inboxes |
 | `buy_quota` | Quote a Bitcoin payment; returns a `pay_url` for the user plus address, amount and BIP21 URI |
@@ -66,14 +72,17 @@ Get an API key at https://emptyinbox.me/settings.html
 ```
 1. create_inbox → "clever.sunny.butterfly@emptyinbox.me"
 2. [agent signs up to some service using that address]
-3. wait_for_message(inbox="clever.sunny.butterfly@emptyinbox.me", timeout_seconds=60)
+3. wait_for_message(inbox="clever.sunny.butterfly@emptyinbox.me", timeout_seconds=50)
 4. → returns the verification email with code/link
 ```
 
 ## Payment
 
 Every account starts with free inboxes. $5 buys 100 more.
-When the free ones run out, `create_inbox` returns the price and the agent can close the purchase without leaving the session:
+When the free ones run out, `create_inbox` returns the price and a `pay_link` for the user: a page where they
+choose an amount and pay in Bitcoin or USDT. It belongs to the account and does not expire. Once they have paid, `create_inbox` works again.
+
+To wait for the payment in the session, or to pay from the agent's own wallet:
 
 1. the agent tells its user the price and the user agrees
 2. `buy_quota` returns a `pay_url` — a page with a QR code, the exact amount and
@@ -81,7 +90,7 @@ When the free ones run out, `create_inbox` returns the price and the agent can c
 3. the user pays from any Bitcoin wallet (or an agent with its own wallet pays the BIP21 URI)
 4. `check_payment` with `wait_seconds` confirms the credit, usually within seconds of broadcast for payments up to $20
 
-To buy more than 100 at once, pass `buy_quota` a larger `usd`, up to 100, at the
+For fewer or more at once, pass `buy_quota` another `usd`, from 1 to 100, at the
 same rate.
 
 Payments up to $20 are credited as soon as they are seen on the network. Larger

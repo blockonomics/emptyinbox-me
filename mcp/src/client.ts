@@ -50,6 +50,10 @@ export interface ListMessagesOptions {
   limit?: number;
   /** Unix seconds; only messages received after this are returned. */
   since?: number;
+  /** Only messages received within this many seconds, by the server's clock. */
+  maxAge?: number;
+  /** Seconds the server may hold the request until something matches (max 30). */
+  wait?: number;
   includeBody?: boolean;
 }
 
@@ -191,6 +195,8 @@ export class EmptyInboxClient {
     if (options.inbox) params.set("inbox", options.inbox);
     if (options.limit !== undefined) params.set("limit", String(options.limit));
     if (options.since !== undefined) params.set("since", String(options.since));
+    if (options.maxAge !== undefined) params.set("max_age", String(options.maxAge));
+    if (options.wait) params.set("wait", String(options.wait));
     if (options.includeBody === false) params.set("include_body", "false");
     const query = params.toString();
     const res = await fetch(`${BASE_URL}/messages${query ? `?${query}` : ""}`, {
@@ -250,7 +256,7 @@ export class EmptyInboxClient {
     return res.json();
   }
 
-  async getQuota(): Promise<{ inbox_quota: number; username: string }> {
+  async getQuota(): Promise<{ inbox_quota: number; username: string; pay_link?: string }> {
     const res = await fetch(`${BASE_URL}/auth/me`, { headers: this.headers });
     if (!res.ok) throw new Error(`getQuota failed: ${res.status} ${await res.text()}`);
     return res.json();

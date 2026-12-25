@@ -1,11 +1,15 @@
 from flask import Blueprint, request, jsonify
 from datetime import datetime, timedelta
 from decimal import Decimal
+import hashlib
 import hmac
 import math
 import secrets
 import requests
 import os
+import threading
+import time
+from urllib.parse import quote as url_quote
 from sqlalchemy import func
 from config import db, app
 
@@ -15,7 +19,7 @@ from constants import (
     QUOTE_TTL_MINUTES, UNDERPAYMENT_TOLERANCE, MAX_PROVISIONAL_INTENTS,
     MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS,
     USDT_ORDER_TTL_MINUTES, USDT_MATCH_DAYS, USDT_OFFSET_MAX,
-    MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS,
+    MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS, SITE_URL, MAX_OPEN_ORDERS,
 )
 from db_models import (
     User, UserSession, PaymentStatus, BtcPaymentIntent, PaymentCallback, UsdtOrder,
@@ -26,11 +30,42 @@ payments_bp = Blueprint('payments', __name__)
 USDT_ADDRESS = os.getenv('USDT_RECEIVING_ADDRESS', '0x742d35Cc6634C0532925a3b8D9DDdB4D1f0B1b69')
 BLOCKONOMICS_API = 'https://www.blockonomics.co/api'
 
+# Looking for an open order and creating one is two steps, and requests run in
+# parallel threads: without a lock, two requests for one purchase become two
+# orders that can both be paid. Per user, because a Bitcoin quote holds it
+# during calls to Blockonomics. These work because there is one process.
+_user_locks = [threading.Lock() for _ in range(64)]
+_usdt_lock = threading.Lock()
+
+
+def user_lock(user_id):
+    return _user_locks[hash(user_id) % len(_user_locks)]
+
+
 # Where a human pays a quote. An agent can obtain a quote but almost never
 # holds a wallet, so the sale closes only if it can hand its user something
 # they can act on. A bare bitcoin: URI in a chat window is not that; a page
 # with a QR code and a live status is.
 PAY_PAGE = f"https://{os.getenv('DOMAIN', 'emptyinbox.me')}/pay.html"
+
+
+def pay_ref(user):
+    """Names an account to someone who may pay for it. The signature is made
+    from the API key, so it needs no storage, cannot be guessed from the
+    username, and gives nothing away that opens the account."""
+    signature = hmac.new(user.api_key.encode(), b'pay link', hashlib.sha256).hexdigest()[:24]
+    return f'{user.username}.{signature}'
+
+
+def pay_link(user):
+    return f'{SITE_URL}/topup.html?for={url_quote(pay_ref(user), safe="")}'
+
+
+def user_for_ref(ref):
+    user = db.session.query(User).filter_by(username=str(ref).rpartition('.')[0]).first()
+    if user and hmac.compare_digest(pay_ref(user).encode(), str(ref).encode()):
+        return user
+    return None
 
 
 def get_current_user():
@@ -60,6 +95,12 @@ def get_current_user():
 
     except Exception:
         return None
+
+def json_body():
+    """The request body as a dict. A JSON list or string counts as empty."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
 
 def error_response(message: str, code: int = 400):
     return jsonify({'error': message}), code
@@ -132,22 +173,82 @@ def create_payment_intent(usd, reference):
     ), 'payment_intents')
 
 
-def fetch_payment_intent(intent_id):
+def fetch_payment_intent(intent_id, timeout=15):
     return api_data(requests.get(
         f'{BLOCKONOMICS_API}/v2/payment_intents/{intent_id}',
-        headers=blockonomics_headers(), timeout=15), 'payment_intent')
+        headers=blockonomics_headers(), timeout=timeout), 'payment_intent')
 
 
-def quote_payment_intent(intent_id):
+def quote_payment_intent(intent_id, timeout=15):
     """BTC address and amount for what is due. Repeating it on an unpaid intent
     returns the same address at a new price."""
     return api_data(requests.post(
-        f'{BLOCKONOMICS_API}/v2/pay/{intent_id}', json={'crypto': 'BTC'}, timeout=15), 'pay')
+        f'{BLOCKONOMICS_API}/v2/pay/{intent_id}', json={'crypto': 'BTC'}, timeout=timeout), 'pay')
 
 
 def apply_quote(row, quote):
     row.expected_satoshis = int(quote['crypto_amount'])
     row.expires_at = datetime.utcfromtimestamp(quote['expires_timestamp'])
+
+
+def refresh_quote(address):
+    """Bring an expired quote back at the current price. False if Blockonomics
+    refuses, which it does when a payment is already on its way."""
+    row = db.session.query(BtcPaymentIntent).filter_by(address=address).one()
+    with user_lock(row.user_id):
+        db.session.refresh(row)
+        if row.expires_at > datetime.utcnow():
+            return True                 # another request just did it
+        intent_id = row.intent_id
+        db.session.remove()
+        try:
+            quote = quote_payment_intent(intent_id, timeout=8)
+            row = db.session.query(BtcPaymentIntent).filter_by(address=address).one()
+            apply_quote(row, quote)
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            app.logger.error(f'Requote failed intent={intent_id}: {e}')
+            return False
+
+
+_synced = {}
+
+
+def sync_intent(intent_id):
+    """Ask Blockonomics about one purchase, in case its callback was lost. A
+    buyer polls while it waits, so at most once per ten seconds."""
+    now = time.monotonic()
+    if now - _synced.get(intent_id, -60) < 10:
+        return
+    for old in [i for i, at in list(_synced.items()) if now - at > 60]:
+        _synced.pop(old, None)
+    _synced[intent_id] = now
+    db.session.remove()                 # hold no connection during the call
+    try:
+        intent = fetch_payment_intent(intent_id, timeout=5)
+        row = (db.session.query(BtcPaymentIntent)
+               .filter_by(intent_id=intent_id).populate_existing().one())
+        apply_intent_state(row, intent)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        app.logger.error(f'Could not sync intent {intent_id}: {e}')
+
+
+def too_many_open_orders(user_id):
+    """An error response once a user holds too many unpaid orders, else None.
+    Every order uses up an address or an amount for good."""
+    since = datetime.utcnow() - timedelta(days=1)
+    unpaid = sum(db.session.query(model).filter(
+        model.user_id == user_id, model.credited.is_(False), model.created_at > since).count()
+        for model in (BtcPaymentIntent, UsdtOrder))
+    if unpaid < MAX_OPEN_ORDERS:
+        return None
+    return error_response(
+        f'This account has {unpaid} unpaid orders from the last 24 hours. Pay one of them, '
+        'or ask for an amount you already have an order for.', 429)
 
 
 def dust_error(usd, satoshis):
@@ -184,6 +285,9 @@ def create_intent_quote(user_id, bundle_id, usd, quota):
                     'already paid, poll its status; otherwise retry shortly.', 409)
         return jsonify(quote_payload(existing)), 200
 
+    refused = too_many_open_orders(user_id)
+    if refused:
+        return refused
     try:
         intent = create_payment_intent(usd, user_id)
         quote = quote_payment_intent(intent['id'])
@@ -227,10 +331,16 @@ def get_bundles():
         ],
         'pricing': PRICE_TEXT,
         'custom': {
-            'min_usd': PACK_USD,
+            'min_usd': MIN_CUSTOM_USD,
             'max_usd': MAX_CUSTOM_USD,
-            'note': 'Need more at once? Pass a larger usd, at the same rate.',
+            'note': 'Need fewer or more at once? Pass another whole-dollar usd, at the same rate.',
         },
+        'buy_url': f'{SITE_URL}/api/buy',
+        'how_to_buy': (
+            f'POST {SITE_URL}/api/buy with {{"usd": {PACK_USD}}}. No account needed. '
+            'It answers 402 with where to pay and an API key; send the same request again '
+            'with that key and the order to get a receipt.'
+        ),
     })
 
 
@@ -260,14 +370,14 @@ def parse_purchase(data):
             usd = int(data['usd'])
             if usd != float(data['usd']):
                 raise ValueError
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return 'usd must be a whole number of dollars'
         if not MIN_CUSTOM_USD <= usd <= MAX_CUSTOM_USD:
             return f'usd must be between {MIN_CUSTOM_USD} and {MAX_CUSTOM_USD}'
         return 'custom', usd, quota_for_usd(usd)
 
     bundle_id = data.get('bundle', DEFAULT_BUNDLE)
-    bundle = QUOTA_BUNDLES.get(bundle_id)
+    bundle = QUOTA_BUNDLES.get(bundle_id) if isinstance(bundle_id, str) else None
     if not bundle:
         return (f"Unknown bundle. Choose one of: {', '.join(QUOTA_BUNDLES)}, "
                 'or pass usd for a custom amount.')
@@ -284,11 +394,20 @@ def create_quote():
     if not current_user_id:
         return unauthorized()
 
-    purchase = parse_purchase(request.get_json(silent=True) or {})
+    purchase = parse_purchase(json_body())
     if isinstance(purchase, str):
         return error_response(purchase, 400)
-    bundle_id, usd, quota = purchase
+    return quote_btc(current_user_id, purchase)
 
+
+def quote_btc(current_user_id, purchase):
+    """The BTC quote for a parsed purchase, as a (response, status) pair."""
+    with user_lock(current_user_id):
+        return _quote_btc(current_user_id, purchase)
+
+
+def _quote_btc(current_user_id, purchase):
+    bundle_id, usd, quota = purchase
     now = datetime.utcnow()
 
     # Zero-conf credit is provisional. Refuse to stack more of it on one user
@@ -316,10 +435,15 @@ def create_quote():
         BtcPaymentIntent.bundle == bundle_id,
         BtcPaymentIntent.usd_amount == usd,
         BtcPaymentIntent.credited.is_(False),
+        BtcPaymentIntent.received_satoshis == 0,
         BtcPaymentIntent.expires_at > now,
     ).first()
     if existing:
         return jsonify(quote_payload(existing)), 200
+
+    refused = too_many_open_orders(current_user_id)
+    if refused:
+        return refused
 
     try:
         price = btc_price_usd()
@@ -472,11 +596,21 @@ def create_usdt_order():
     if not current_user_id:
         return unauthorized()
 
-    purchase = parse_purchase(request.get_json(silent=True) or {})
+    purchase = parse_purchase(json_body())
     if isinstance(purchase, str):
         return error_response(purchase, 400)
-    bundle_id, usd, quota = purchase
+    return order_usdt(current_user_id, purchase)
 
+
+def order_usdt(current_user_id, purchase):
+    """The USDT order for a parsed purchase, as a (response, status) pair."""
+    # One lock for everyone: two buyers must never be given the same amount.
+    with _usdt_lock:
+        return _order_usdt(current_user_id, purchase)
+
+
+def _order_usdt(current_user_id, purchase):
+    bundle_id, usd, quota = purchase
     now = datetime.utcnow()
 
     # Reuse an open order for the same purchase, so reopening the modal does
@@ -486,10 +620,15 @@ def create_usdt_order():
         UsdtOrder.bundle == bundle_id,
         UsdtOrder.usd_amount == usd,
         UsdtOrder.credited.is_(False),
+        UsdtOrder.txhash.is_(None),
         UsdtOrder.expires_at > now,
     ).first()
     if existing:
         return jsonify(usdt_order_payload(existing)), 200
+
+    refused = too_many_open_orders(current_user_id)
+    if refused:
+        return refused
 
     base = usd * USDT_DECIMALS
     reserved = {v for (v,) in db.session.query(UsdtOrder.expected_value).filter(
@@ -529,11 +668,13 @@ def monitor_transaction():
     if not current_user_id:
         return unauthorized()
 
-    data = request.get_json(silent=True) or {}
-    txhash = data.get('txhash')
+    txhash = json_body().get('txhash')
     if not txhash:
         return error_response("Missing txhash", 400)
+    return monitor_usdt(txhash)
 
+
+def monitor_usdt(txhash):
     try:
         response = requests.post(
             f"{BLOCKONOMICS_API}/monitor_tx",
@@ -576,11 +717,12 @@ def record_callback(txid, addr, status, value, crypto):
 
 
 def credit(user_id, quota):
-    user = db.session.query(User).filter_by(user_id=user_id).first()
-    if not user:
+    # In one statement: another thread may be spending from the same balance.
+    added = (db.session.query(User).filter_by(user_id=user_id)
+             .update({'inbox_quota': User.inbox_quota + quota}, synchronize_session='fetch'))
+    if not added:
         app.logger.error(f'Cannot credit unknown user {user_id}')
         return False
-    user.inbox_quota += quota
     return True
 
 

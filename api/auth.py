@@ -2,7 +2,7 @@
 
 from flask import Blueprint, request, jsonify, make_response
 from datetime import datetime, timedelta
-import os, secrets, time, hashlib, base64, json, ipaddress
+import os, secrets, threading, time, hashlib, base64, json, ipaddress
 from eth_account.messages import encode_defunct
 from eth_account import Account
 from config import db, app
@@ -17,7 +17,8 @@ from db_models import (AuthChallenge, UserSession, User, PaymentIntent, PaymentS
 from constants import (USER_STARTING_QUOTA, AGENT_STARTING_QUOTA, QUOTA_PER_USDT, USDT_DECIMALS,
                        REGISTER_WINDOW, REGISTER_GRADES, REGISTER_HARD_CAP,
                        REGISTER_ZERO_STICKY, REGISTER_CLIENT_FREE, REGISTER_SHARED_CLIENTS,
-                       REGISTER_V4_PREFIX, REGISTER_V6_PREFIX, purchase_block)
+                       REGISTER_V4_PREFIX, REGISTER_V6_PREFIX, SITE_URL, purchase_block)
+from payments import pay_link
 
 # Add these imports for passkey functionality
 from cryptography.hazmat.primitives import hashes
@@ -749,6 +750,7 @@ def auth_me(token):
             'username': user.username,  # Include username in response
             'api_key': user.api_key,
             'inbox_quota': user.inbox_quota,
+            'pay_link': pay_link(user),
             # Null for an API key caller: there is no session behind it.
             'login_time': session.login_time if session else None,
             'session_expires_at': session.expires_at.isoformat() if session else None,
@@ -963,23 +965,36 @@ def generate_username() -> str:
     raise RuntimeError('could not allocate a username')
 
 
+_register_lock = threading.Lock()
+
+
 @auth_bp.route('/register', methods=['POST'])
-def agent_register():
+def agent_register(client=None):
+    # Counting the accounts of a network and adding one is two steps. Without
+    # the lock, parallel requests would each be graded as the first.
+    with _register_lock:
+        return _agent_register(client)
+
+
+def _agent_register(client):
     """Programmatic registration for agents. Returns api_key directly.
 
     Registration is not refused for being frequent. The free quota attached to
     the new account is graded down instead, and only extreme volume from one
     network is turned away outright. See the REGISTER_* constants for why.
 
-    username is optional: omit it and the server allocates one."""
+    username is optional: omit it and the server allocates one. `client` is
+    set only by the MCP endpoint, which registers on behalf of its caller."""
     ip = client_ip()
     subnet = subnet_key(ip)
-    client_id = request.headers.get('X-Client', 'unknown')[:64]
+    client_id = (client or request.headers.get('X-Client', 'unknown'))[:64]
     username = ''
 
     try:
-        data = request.get_json(silent=True) or {}
-        username = (data.get('username') or '').strip()
+        data = request.get_json(silent=True)
+        # Over MCP the body is a JSON-RPC message, which holds no username.
+        data = data if isinstance(data, dict) else {}
+        username = str(data.get('username') or '').strip()
 
         if username:
             if len(username) < 3 or len(username) > 32:
@@ -1055,6 +1070,11 @@ def agent_register():
             'api_key': api_key,
             'username': username,
             'inbox_quota': quota,
+            # Most accounts ever registered never made an inbox.
+            'next': [
+                f'POST {SITE_URL}/api/inbox with "Authorization: Bearer {api_key}" returns an address',
+                f'GET {SITE_URL}/api/messages?inbox=<address>&wait=30 waits for its mail and returns the code',
+            ],
             # Said on every grade, not only the last one. By the time a caller
             # reaches zero it has already thrown away several keys; the note
             # has to land while it is still holding a full one.
@@ -1076,7 +1096,7 @@ def agent_register():
                 'used its free allowance. The key works. Reuse an earlier '
                 f'key from this {who}, or buy credits to create inboxes.'
             )
-            body.update(purchase_block(unused_credits_nearby(subnet)))
+            body.update(purchase_block(unused_credits_nearby(subnet), pay_link(user)))
         return jsonify(body), 201
 
     except Exception as e:

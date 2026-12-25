@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
+  <!-- The page behind pay_link: an agent hands it to its user once, and it keeps
+       working. A price is only fetched when the user picks one, so nothing on it
+       goes stale. Bitcoin continues on pay.html. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <!-- The link is what lets someone pay for this account. Do not pass it on. -->
+  <meta name="referrer" content="no-referrer" />
+  <title>Add inboxes — EmptyInbox</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="stylesheet" href="css/main.css?v=2" />
+  <style>
+    body { padding: 0 var(--space-4) var(--space-12); }
+    .brand { display: block; width: fit-content; margin: var(--space-8) auto var(--space-6); }
+    .brand svg { display: block; height: 28px; width: auto; --brand-ink: var(--color-text-primary); }
+
+    .card {
+      flex: none;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 5vw, 2rem);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+    }
+
+    h1 { margin: 0; font-size: 1.875rem; font-weight: 750; letter-spacing: -0.034em; line-height: 1.1; }
+    .lede { margin: var(--space-2) 0 0; color: var(--color-text-secondary); }
+    .lede:empty { display: none; }
+
+    [hidden] { display: none !important; }
+    fieldset { margin: var(--space-6) 0 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+    .option { position: relative; }
+    .option input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .option span { display: grid; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); font-weight: 600; }
+    .option small { font-size: var(--text-sm); font-weight: 400; color: var(--color-text-secondary); }
+    .option input:checked + span { border-color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+    .option input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .field { display: block; margin-top: var(--space-4); font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .field input { width: 100%; margin-top: var(--space-1); }
+    .main { margin-top: var(--space-6); }
+    #back, #again { margin-top: var(--space-3); }
+
+    dl { margin: var(--space-6) 0 0; }
+    dl > div { padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+    dt { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    dd { display: flex; align-items: center; gap: var(--space-4); margin: 0; }
+    dd span { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+    #amount { font-size: 1.125rem; font-weight: 700; }
+
+    .status {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.45;
+      background: var(--color-warning-soft);
+      color: var(--color-on-warning-soft);
+    }
+    .status[data-state="credited"] { background: var(--color-success-soft); color: var(--color-on-success-soft); }
+    .status[data-state="error"],
+    .status[data-state="expired"] { background: var(--color-danger-soft); color: var(--color-on-danger-soft); }
+
+    .fine { margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.5; }
+    @media (prefers-reduced-motion: no-preference) {
+      .status[data-state="waiting"]::before {
+        content: "";
+        display: inline-block;
+        width: 0.5rem; height: 0.5rem;
+        margin-right: 0.5rem;
+        border-radius: 50%;
+        background: currentColor;
+        vertical-align: middle;
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="brand" href="/"><svg width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg></a>
+
+  <main id="main" class="card">
+    <h1 id="title">Loading…</h1>
+    <p class="lede" id="lede"></p>
+
+    <form id="choose" hidden>
+      <fieldset>
+        <legend>How many inboxes</legend>
+        <div class="options" id="amounts"></div>
+        <label class="field" id="other" hidden>Whole dollars, <span id="range"></span>
+          <input class="form-input" id="usd" type="number" inputmode="numeric" step="1" />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Pay with</legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="currency" value="BTC" checked /><span>Bitcoin<small>any wallet</small></span></label>
+          <label class="option"><input type="radio" name="currency" value="USDT" /><span>USDT<small>on Ethereum</small></span></label>
+        </div>
+      </fieldset>
+      <button class="main btn btn-primary btn-full" id="go">Continue</button>
+    </form>
+
+    <form id="usdt" hidden>
+      <dl>
+        <div>
+          <dt>Send exactly</dt>
+          <dd><span><span id="amount"></span> USDT</span><button type="button" class="copy btn btn-secondary btn-sm" data-copy="amount">Copy</button></dd>
+        </div>
+        <div>
+          <dt>To this address, on Ethereum (ERC-20)</dt>
+          <dd><span id="address"></span><button type="button" class="copy btn btn-secondary btn-sm" data-copy="address">Copy</button></dd>
+        </div>
+      </dl>
+      <p class="fine">The last digits identify your payment, so the full amount has to arrive. From an exchange, make sure its fee is added on top and not taken out.</p>
+      <label class="field">After sending, paste the transaction hash
+        <input class="form-input" id="txhash" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </label>
+      <button class="main btn btn-primary btn-full" id="sent">I have sent it</button>
+      <button type="button" class="btn btn-secondary btn-full" id="back">Choose something else</button>
+    </form>
+
+    <p class="status" id="status" data-state="waiting" role="status" aria-live="polite" hidden></p>
+    <button type="button" class="btn btn-secondary btn-full" id="again" hidden>Add more inboxes</button>
+    <p class="fine" id="fine" hidden>One payment, no subscription. <span id="days"></span> Your wallet adds its own network fee.</p>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ref = new URLSearchParams(location.search).get('for') || '';
+    const url = `/api/buy/for/${encodeURIComponent(ref)}`;
+    // The open USDT order, so that a reload after paying still knows it.
+    const SAVED = `usdt-order:${ref}`;
+    let account = null;
+    let order = null;
+
+    function say(state, text) {
+      $('status').hidden = !text;
+      $('status').dataset.state = state;
+      $('status').textContent = text;
+    }
+
+    function show(id) {
+      for (const form of ['choose', 'usdt']) $(form).hidden = form !== id;
+      $('fine').hidden = id !== 'choose';
+      $('again').hidden = true;
+    }
+
+    function fail(title, text) {
+      show(null);
+      $('title').textContent = title;
+      $('lede').textContent = text;
+    }
+
+    async function post(body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const answer = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(answer.message || 'Something went wrong. Try again in a moment.');
+      return answer;
+    }
+
+    function choose() {
+      order = null;
+      localStorage.removeItem(SAVED);
+      $('title').textContent = 'Add inboxes';
+      $('lede').textContent = `To the account ${account.account}. ${account.inbox_quota} left on it now.`;
+      say('waiting', '');
+      show('choose');
+    }
+
+    function dollars() {
+      const picked = document.querySelector('[name=usd]:checked').value;
+      return picked === 'other' ? Number($('usd').value) : Number(picked);
+    }
+
+    function syncAmount() {
+      $('other').hidden = document.querySelector('[name=usd]:checked').value !== 'other';
+      $('usd').required = !$('other').hidden;
+      const usd = dollars();
+      $('go').textContent = usd ? `Pay $${usd} for ${usd * account.inboxes_per_usd} inboxes` : 'Continue';
+    }
+
+    function showUsdt(answer) {
+      order = answer.order;
+      localStorage.setItem(SAVED, order);
+      $('title').textContent = `Buy ${answer.inboxes} inboxes`;
+      $('lede').textContent = `$${answer.usd} in USDT`;
+      $('amount').textContent = answer.pay.amount;
+      $('address').textContent = answer.pay.address;
+      say('waiting', '');
+      show('usdt');
+    }
+
+    function done(answer) {
+      localStorage.removeItem(SAVED);
+      show(null);
+      $('title').textContent = `${answer.inboxes_added} inboxes added`;
+      $('lede').textContent = '';
+      say('credited', `Payment confirmed. The account now has ${answer.inbox_quota} inboxes left, and your agent can continue.`);
+      account.inbox_quota = answer.inbox_quota;
+      $('again').hidden = false;
+    }
+
+    const STATUS_TEXT = {
+      submitted: 'Watching your transaction. It takes two confirmations, usually a minute or two.',
+      expired: 'This order has expired. If you have sent the payment, paste its hash. If not, do not send it: choose again.',
+    };
+
+    // Each request waits on the server, so this is not a tight loop.
+    async function watch(txhash) {
+      const watched = order;
+      $('sent').disabled = true;
+      say('waiting', STATUS_TEXT.submitted);
+      try {
+        for (;;) {
+          const started = Date.now();
+          const answer = await post({ order: watched, txhash });
+          if (order !== watched) return;
+          if (answer.paid) return done(answer);
+          if (answer.payment_status !== 'submitted') {
+            say('error', 'That transaction could not be found. Do not pay again: check the hash, and that it was sent on Ethereum, then try once more in a minute.');
+            return;
+          }
+          if (Date.now() - started < 5000) await new Promise((r) => setTimeout(r, 5000));
+        }
+      } catch (error) {
+        if (order === watched) say('error', error.message);
+      } finally {
+        $('sent').disabled = false;
+      }
+    }
+
+    $('choose').addEventListener('input', syncAmount);
+    $('choose').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      $('go').disabled = true;
+      say('waiting', '');
+      try {
+        const currency = document.querySelector('[name=currency]:checked').value;
+        const answer = await post({ usd: dollars(), currency });
+        if (answer.pay.currency === 'BTC') {
+          location.href = `/pay.html?address=${encodeURIComponent(answer.order)}`;
+          return;
+        }
+        showUsdt(answer);
+        if (answer.payment_status === 'submitted') watch();
+      } catch (error) {
+        say('error', error.message);
+      } finally {
+        $('go').disabled = false;
+      }
+    });
+    $('usdt').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const txhash = $('txhash').value.trim();
+      if (/^0x[0-9a-f]{64}$/i.test(txhash)) watch(txhash);
+      else say('error', 'Paste the transaction hash your wallet shows: 0x followed by 64 characters.');
+    });
+    $('back').addEventListener('click', choose);
+    $('again').addEventListener('click', choose);
+
+    document.querySelectorAll('.copy').forEach((button) => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(button.dataset.copy).textContent);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+      });
+    });
+
+    async function start() {
+      const res = await fetch(url).catch(() => null);
+      if (res?.status === 404) return fail('This link does not work', 'Check that it was copied in full, or ask your agent for a new one.');
+      if (!res?.ok) return fail('Could not load this page', 'Refresh it in a moment.');
+      account = await res.json();
+
+      const option = (value, title, note) =>
+        `<label class="option"><input type="radio" name="usd" value="${value}" ${value === 5 ? 'checked' : ''} /><span>${title}<small>${note}</small></span></label>`;
+      $('amounts').innerHTML = [1, 5, 20].map((usd) =>
+        option(usd, `$${usd}`, `${usd * account.inboxes_per_usd} inboxes`)).join('') + option('other', 'Other', 'you choose');
+      $('range').textContent = `$${account.min_usd} to $${account.max_usd}`;
+      $('usd').min = account.min_usd;
+      $('usd').max = account.max_usd;
+      $('days').textContent = `Each inbox receives mail for ${account.inbox_days} days from the day it is created.`;
+      syncAmount();
+      resume();
+    }
+
+    async function resume() {
+      const saved = localStorage.getItem(SAVED);
+      if (saved) {
+        const answer = await post({ order: saved, wait: false }).catch(() => null);
+        if (answer?.paid) return done(answer);
+        if (answer) {
+          // Shown even when expired: it may have been paid, and the hash still counts.
+          showUsdt(answer);
+          if (answer.payment_status === 'expired') say('expired', STATUS_TEXT.expired);
+          if (answer.payment_status === 'submitted') watch();
+          return;
+        }
+      }
+      choose();
+    }
+
+    start();
+  </script>
+</body>
+</html>

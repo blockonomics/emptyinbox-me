@@ -185,6 +185,7 @@ class UsdtOrder(db.Model):
     usd_amount = db.Column(db.Integer, nullable=False)                # whole USD
     expected_value = db.Column(db.BigInteger, nullable=False, index=True)  # micro-USDT
     credited = db.Column(db.Boolean, nullable=False, default=False)
+    # Before it is credited: the hash the buyer says it paid with, unverified.
     txhash = db.Column(db.String(66))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     expires_at = db.Column(db.DateTime, nullable=False)
