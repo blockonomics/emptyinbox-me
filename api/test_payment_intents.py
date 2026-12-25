@@ -35,6 +35,7 @@ class FakeBlockonomics:
     """The parts of the v2 API that the app calls."""
     def __init__(self):
         self.intents, self.sats, self.down, self.refuse_quote = {}, 5000, False, False
+        self.quotes = {}            # per intent, those with a payment
 
     def post(self, url, json=None, **kw):
         if self.down:
@@ -42,7 +43,7 @@ class FakeBlockonomics:
         if url.endswith('/v2/payment_intents'):
             iid = f'pi_{len(self.intents) + 1}'
             self.intents[iid] = {'id': iid, 'amount': json['amount'], 'currency': json['currency'],
-                                 'status': 'unpaid', 'due_amount': json['amount'], 'payments': []}
+                                 'status': 'unpaid', 'due_amount': json['amount']}
             self.last_create = json
             return Response({'data': self.intents[iid]})
         if self.refuse_quote:
@@ -54,11 +55,16 @@ class FakeBlockonomics:
     def get(self, url, **kw):
         if self.down:
             raise ConnectionError('down')
-        return Response({'data': self.intents[url.rsplit('/', 1)[1]]})
+        iid, _, sub = url.split('/v2/payment_intents/')[1].partition('/')
+        if sub == 'payment_quotes':
+            assert kw['params'] == {'filter': 'paid'}
+            return Response({'data': self.quotes.get(iid, [])})
+        return Response({'data': self.intents[iid]})
 
     def pay(self, iid, status, due='0.00', crypto='BTC', sats=5000):
-        self.intents[iid].update(status=status, due_amount=due, payments=[
-            {'crypto': crypto, 'paid_crypto_amount': str(sats), 'txid': 'tx' + iid}])
+        self.intents[iid].update(status=status, due_amount=due)
+        self.quotes[iid] = [{'crypto': crypto, 'paid_crypto_amount': str(sats), 'txid': 'tx' + iid,
+                             'status': 'unconfirmed' if status == 'processing' else 'confirmed'}]
 
 
 class PaymentIntentTest(unittest.TestCase):
@@ -121,6 +127,14 @@ class PaymentIntentTest(unittest.TestCase):
         self.callback(); self.callback()
         self.assertEqual(self.credits(), 100)
         self.assertTrue(self.row().settled)
+
+    def test_failed_payment_is_not_counted(self):
+        self.quote(5)
+        self.api.pay('pi_1', 'processing', due='2.50', sats=2500)
+        self.api.quotes['pi_1'].insert(0, {'crypto': 'BTC', 'paid_crypto_amount': '5000',
+                                           'txid': 'dropped', 'status': 'failed'})
+        self.callback()
+        self.assertEqual((self.row().received_satoshis, self.row().txid), (2500, 'txpi_1'))
 
     def test_large_payment_waits_for_confirmation(self):
         self.assertIn('two confirmations', self.quote(40)['how_to_pay'])
