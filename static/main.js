@@ -1,66 +1,40 @@
-import { createNavbar } from "../components/molecules/Navbar/index.js";
-import { createFooter } from "../components/molecules/Footer/index.js";
-import { renderHomePage } from "../components/pages/HomePage/index.js";
-import { renderAboutPage } from "../components/pages/About/index.js";
-import { renderLoginPage } from "../components/pages/Login/index.js";
-import { renderInboxesPage } from "../components/pages/Inboxes/index.js";
-import { renderSettingsPage } from "../components/pages/Settings/index.js";
-import { renderApiDocsPage } from "./components/pages/ApiDocs/index.js";
-import { ROUTES } from "./utils/constants.js";
+// Every module URL carries the same ?v=. Browsers may reuse JS for an hour, and
+// a new file importing an old cached one fails to load, so bump them together.
+import { mountNavbar } from "./components/molecules/Navbar/index.js?v=2";
+import { createSlimFooter } from "./components/molecules/Footer/index.js?v=2";
+import { renderHomePage } from "./components/pages/HomePage/index.js?v=2";
+import { renderAboutPage } from "./components/pages/About/index.js?v=2";
+import { renderLoginPage } from "./components/pages/Login/index.js?v=2";
+import { renderInboxesPage } from "./components/pages/Inboxes/index.js?v=2";
+import { renderSettingsPage } from "./components/pages/Settings/index.js?v=2";
+import { renderApiDocsPage } from "./components/pages/ApiDocs/index.js?v=2";
+import { renderPricingPage } from "./components/pages/Pricing/index.js?v=2";
+import { enhanceArticle } from "./components/pages/Article/index.js?v=2";
+import { ROUTES } from "./utils/constants.js?v=2";
 
-document.addEventListener("DOMContentLoaded", async () => {
-  (async () => {
-    const navbar = await createNavbar(); // Wait for it to finish
-    document.querySelector('.site-navbar')?.remove(); // Remove static navbar
-    document.body.prepend(navbar);
+// Directories of hand-written static pages.
+const ARTICLE_DIRS = [ROUTES.BLOG, ROUTES.USE_CASES, ROUTES.COMPARE];
 
-    // Add scroll listener after navbar is in the DOM
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > 50) {
-        navbar.classList.add("scrolled");
-      } else {
-        navbar.classList.remove("scrolled");
-      }
-    });
-  })();
+const PAGES = {
+  [ROUTES.HOME]: renderHomePage,
+  "/index.html": renderHomePage,
+  [ROUTES.ABOUT]: renderAboutPage,
+  [ROUTES.LOGIN]: renderLoginPage,
+  [ROUTES.API_DOCS]: renderApiDocsPage,
+  [ROUTES.INBOXES]: renderInboxesPage,
+  [ROUTES.SETTINGS]: renderSettingsPage,
+  [ROUTES.PRICING]: renderPricingPage,
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  mountNavbar();
 
   const path = location.pathname;
+  if (PAGES[path]) PAGES[path]();
+  else if (ARTICLE_DIRS.some((dir) => path.startsWith(dir))) enhanceArticle();
 
-  switch (path) {
-    case ROUTES.HOME:
-      renderHomePage();
-      break;
-    case ROUTES.ABOUT:
-      renderAboutPage();
-      break;
-    case ROUTES.LOGIN:
-      renderLoginPage();
-      break;
-    case ROUTES.API_DOCS:
-      renderApiDocsPage();
-      break;
-    case ROUTES.INBOXES:
-      renderInboxesPage();
-      break;
-    case ROUTES.SETTINGS:
-      renderSettingsPage();
-      break;
-    case ROUTES.PRICING:
-    case ROUTES.PRIVACY:
-    case ROUTES.TERMS:
-    case ROUTES.BLOG:
-    case ROUTES.USE_CASES:
-    case ROUTES.COMPARE:
-      // Static pages — no JS render needed
-      break;
-    default:
-      // Directories of hand-written static pages. Anything outside them is a
-      // genuinely unknown route and still worth logging.
-      const STATIC_DIRS = ["/blog/", "/use-cases/", "/compare/"];
-      if (!STATIC_DIRS.some((dir) => path.startsWith(dir))) {
-        console.error("Page not found:", path);
-      }
+  // The signed-in screens have no footer in their HTML.
+  if (!document.querySelector(".site-footer")) {
+    document.body.appendChild(createSlimFooter());
   }
-  document.querySelector('.site-footer')?.remove(); // Remove static footer
-  document.body.appendChild(createFooter());
 });

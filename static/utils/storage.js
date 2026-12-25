@@ -1,4 +1,4 @@
-import { LOCAL_STORAGE_KEYS } from "./constants.js";
+import { LOCAL_STORAGE_KEYS } from "./constants.js?v=2";
 
 export function getIsLoggedIn() {
   return localStorage.getItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN);

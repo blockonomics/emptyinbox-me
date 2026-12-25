@@ -4,7 +4,8 @@ const POLL_MAX_MS = 60000;
 /**
  * Run `task` now and then every few seconds while the tab is visible. A task
  * that throws is retried with a growing delay, except on a 401, which ends the
- * polling. onSettled runs after every round that was not a 401.
+ * polling. onSettled runs after every round that was not a 401 and is told
+ * how many rounds in a row have failed.
  */
 export function startPolling(task, { onSettled, onUnauthorized }) {
   let failures = 0;
@@ -28,7 +29,7 @@ export function startPolling(task, { onSettled, onUnauthorized }) {
     } finally {
       running = false;
     }
-    onSettled();
+    onSettled(failures);
     clearTimeout(timer);
     if (!document.hidden) {
       timer = setTimeout(run, Math.min(POLL_MS * 2 ** failures, POLL_MAX_MS));

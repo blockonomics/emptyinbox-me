@@ -1,9 +1,9 @@
-import { LOGO } from "../../../utils/constants.js";
+import { LOGO } from "../../../utils/constants.js?v=2";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-// Inline <svg><use> reference to logo.svg, so the mark inherits
-// --logo-ink / --logo-brand from the page instead of its baked-in fallbacks.
+// Inline <svg><use> reference to brand.svg, so the wordmark inherits
+// --brand-ink from the page.
 export function createBrandLogo(className) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", LOGO.viewBox);

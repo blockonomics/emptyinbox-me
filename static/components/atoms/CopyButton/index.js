@@ -1,4 +1,4 @@
-import { createIconButton } from "../IconButton/index.js";
+import { createIconButton } from "../IconButton/index.js?v=2";
 
 export function createCopyButton() {
   const copyIcon = `

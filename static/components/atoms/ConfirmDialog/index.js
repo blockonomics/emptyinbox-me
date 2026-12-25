@@ -1,8 +1,9 @@
+import { trapFocus } from "../../../utils/focusTrap.js?v=2";
+
 // A styled stand-in for window.confirm, on the same shell as the buy modal.
 // Resolves true on confirm, false on cancel, Escape or a backdrop click.
 export function confirmDialog({ title, body, confirmText = "Confirm", cancelText = "Cancel" }) {
   return new Promise((resolve) => {
-    const previousFocus = document.activeElement;
     const overlay = document.createElement("div");
     overlay.className = "payment-modal confirm-dialog";
     overlay.setAttribute("role", "alertdialog");
@@ -35,7 +36,7 @@ export function confirmDialog({ title, body, confirmText = "Confirm", cancelText
       document.removeEventListener("keydown", onKey);
       overlay.remove();
       document.body.style.overflow = "";
-      previousFocus?.focus?.();
+      release();
       resolve(result);
     }
 
@@ -52,6 +53,7 @@ export function confirmDialog({ title, body, confirmText = "Confirm", cancelText
 
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
+    const release = trapFocus(overlay);
     overlay.querySelector('[data-action="confirm"]').focus();
   });
 }

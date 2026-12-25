@@ -1,37 +1,60 @@
-export async function copyToClipboard(text, button) {
+/** Write to the clipboard, with a fallback for http pages. Resolves to success. */
+export async function writeClipboard(text) {
   try {
     await navigator.clipboard.writeText(text);
-    showCopyFeedback(button);
-  } catch (err) {
-    fallbackCopy(text, button);
+    return true;
+  } catch {
+    return fallbackCopy(text);
   }
 }
 
-function fallbackCopy(text, button) {
-  const textArea = document.createElement('textarea');
+function fallbackCopy(text) {
+  const textArea = document.createElement("textarea");
   textArea.value = text;
-  document.body.appendChild(textArea);
+  textArea.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  // Inside an open dialog, focus cannot leave it, so the field goes in there.
+  const host = document.activeElement?.closest('[role="dialog"]') || document.body;
+  const previous = document.activeElement;
+  host.appendChild(textArea);
   textArea.select();
-  document.execCommand('copy');
-  document.body.removeChild(textArea);
-  showCopyFeedback(button);
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  textArea.remove();
+  previous?.focus?.({ preventScroll: true });
+  return ok;
 }
 
-function showCopyFeedback(button) {
-  const originalContent = button.innerHTML;
-  const originalColor = button.style.color;
-  
-  button.innerHTML = `
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="20,6 9,17 4,12"></polyline>
-    </svg>
-  `;
-  button.style.color = '#10b981';
-  
+const CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+/**
+ * Copy and say so on the button. A button with a [data-label] inside changes
+ * that text; an icon-only one swaps its icon.
+ */
+export async function copyToClipboard(text, button) {
+  const ok = await writeClipboard(text);
+  if (!button || button.dataset.busy) return ok;
+  button.dataset.busy = "1";
+
+  const label = button.querySelector("[data-label]") || (button.children.length ? null : button);
+  const target = label || button;
+  const original = target.innerHTML;
+  const name = button.getAttribute("aria-label");
+  if (label) label.textContent = ok ? "Copied" : "Copy failed";
+  else if (ok) button.innerHTML = CHECK;
+  if (name) button.setAttribute("aria-label", ok ? "Copied" : "Copy failed");
+  button.classList.toggle("is-copied", ok);
+
   setTimeout(() => {
-    button.innerHTML = originalContent;
-    button.style.color = originalColor;
-  }, 1000);
+    target.innerHTML = original;
+    if (name) button.setAttribute("aria-label", name);
+    button.classList.remove("is-copied");
+    delete button.dataset.busy;
+  }, 1600);
+  return ok;
 }
 
 /**
