@@ -1,8 +1,8 @@
-import { fetchUserData } from "../../../services/apiService.js";
-import { ROUTES } from "../../../utils/constants.js";
-import { clearAllAuthData, getIsLoggedIn } from "../../../utils/storage.js";
-import { renderLogoutButton } from "../../atoms/LogoutButton/index.js";
-import { createBrandLogo } from "../../atoms/BrandLogo/index.js";
+import { fetchUserData } from "../../../services/apiService.js?v=2";
+import { ROUTES } from "../../../utils/constants.js?v=2";
+import { clearAllAuthData, getIsLoggedIn } from "../../../utils/storage.js?v=2";
+import { renderLogoutButton } from "../../atoms/LogoutButton/index.js?v=2";
+import { createBrandLogo } from "../../atoms/BrandLogo/index.js?v=2";
 
 const LINKS = [
   { label: "Docs", href: ROUTES.API_DOCS },

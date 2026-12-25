@@ -65,57 +65,23 @@
     </div>
   </header>
 
-  <main id="main" class="about-main">
+  <main id="main" class="about-page container">
 
-    <header class="about-header">
-      <div class="about-header-inner">
-        <span class="about-page-label">About</span>
-        <h1 class="about-headline">Email infrastructure<br>built for <span class="hero-accent">AI agents</span></h1>
-      </div>
-    </header>
+    <h1>Built because our own signup tests needed an inbox</h1>
 
-    <section class="about-section about-why">
-      <div class="about-section-inner">
-        <h2 class="about-section-title">Why EmptyInbox</h2>
-        <div class="about-why-text">
-          <p>AI agents need email. Every signup flow, OTP, password reset, and verification link requires a real inbox — but pointing an agent at your personal email is messy, fragile, and doesn't scale.</p>
-          <p>We're developers building automation tools at <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>. We needed a way to give each agent run its own throwaway inbox — accessible via API, no browser, no human in the loop. EmptyInbox is what we built.</p>
-        </div>
-      </div>
-    </section>
+    <p>Signup, login and password reset all end in an email. Point a test at a real mailbox and runs start reading each other's messages. Stub the email out and the step most likely to break is the one nobody tests.</p>
+    <p>We build payment tools at <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>, and we wanted every automated run to have its own throwaway address, created and read over an API with no browser and no person in the loop. EmptyInbox is what we built.</p>
 
-    <section class="about-section about-how">
-      <div class="about-section-inner">
-        <h2 class="about-section-title">How it works</h2>
-        <ol class="about-steps">
-          <li class="about-step">
-            <span class="step-num">01</span>
-            <p>Sign up and grab your API key from Settings. Add it to your agent's environment — one line of config.</p>
-          </li>
-          <li class="about-step">
-            <span class="step-num">02</span>
-            <p>Call <code>POST /api/inbox</code> to create a fresh disposable address for each task or agent run.</p>
-          </li>
-          <li class="about-step">
-            <span class="step-num">03</span>
-            <p>Call <code>wait_for_message</code> (MCP) or poll <code>GET /api/messages</code> until the verification email arrives. Extract the code. Continue.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
+    <h2>How it works</h2>
+    <ol>
+      <li>Get an API key and add it to your CI secrets or your agent's environment.</li>
+      <li>Call <code>POST /api/inbox</code> for a fresh address in each test or run.</li>
+      <li>Poll <code>GET /api/messages</code>, or use <code>wait_for_message</code> over MCP, and take the code from the message.</li>
+    </ol>
 
-    <section class="about-section about-meta">
-      <div class="about-section-inner about-meta-grid">
-        <div class="about-meta-item">
-          <h2 class="about-section-title">Contact</h2>
-          <p>Log an issue or contribute on <a href="https://github.com/blockonomics/emptyinbox-me/" target="_blank" rel="noopener">GitHub</a>. Open source under the MIT license.</p>
-        </div>
-        <div class="about-meta-item">
-          <h2 class="about-section-title">Built by</h2>
-          <p>Supported and maintained by <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a> — crypto payment infrastructure for e‑commerce, trusted by thousands of merchants worldwide.</p>
-        </div>
-      </div>
-    </section>
+    <h2>Who is behind it</h2>
+    <p>EmptyInbox is supported and maintained by <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>, crypto payment infrastructure for e-commerce, trusted by thousands of merchants worldwide.</p>
+    <p>The code is open source under the MIT license. Report a problem or contribute on <a href="https://github.com/blockonomics/emptyinbox-me/" target="_blank" rel="noopener">GitHub</a>.</p>
 
   </main>
 

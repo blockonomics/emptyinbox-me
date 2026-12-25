@@ -1,4 +1,4 @@
-import { copyToClipboard } from "../../../utils/clipboard.js";
+import { copyToClipboard } from "../../../utils/clipboard.js?v=2";
 
 /** Wire up every [data-tabs] block: role=tab buttons, arrow keys, panels. */
 export function setupCodeTabs(root = document) {

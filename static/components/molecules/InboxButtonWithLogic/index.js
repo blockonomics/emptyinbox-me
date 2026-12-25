@@ -1,8 +1,9 @@
-import { createCreateInboxButton } from "../../atoms/CreateInboxButton/index.js";
-import { createInbox } from "../../../services/apiService.js";
-import { ButtonStates } from "../../molecules/ButtonStates/index.js";
-import { confirmDialog } from "../../atoms/ConfirmDialog/index.js";
-import { setCreditBalance } from "../../../utils/credits.js";
+import { createCreateInboxButton } from "../../atoms/CreateInboxButton/index.js?v=2";
+import { showToast } from "../../atoms/Toast/index.js?v=2";
+import { createInbox } from "../../../services/apiService.js?v=2";
+import { confirmDialog } from "../../atoms/ConfirmDialog/index.js?v=2";
+import { setCreditBalance } from "../../../utils/credits.js?v=2";
+import { TOAST_TYPES } from "../../../utils/constants.js?v=2";
 
 /**
  * onCreating gets a promise of the new address as soon as the button is
@@ -12,23 +13,11 @@ import { setCreditBalance } from "../../../utils/credits.js";
 export function createInboxButtonWithLogic({ onCreating, onCreated }) {
   const button = createCreateInboxButton();
   button.id = "create-inbox-btn";
-
-  const originalContent = button.innerHTML;
-
-  function show(state, resetAfter) {
-    button.innerHTML = state.content;
-    button.style.background = state.background || "";
-    if (resetAfter) {
-      setTimeout(() => {
-        button.innerHTML = originalContent;
-        button.style.background = "";
-      }, resetAfter);
-    }
-  }
+  const label = button.innerHTML;
 
   button.addEventListener("click", async () => {
     button.disabled = true;
-    show(ButtonStates.loading("Creating..."));
+    button.innerHTML = `<span class="spinner"></span> Creating…`;
 
     const request = createInbox();
     onCreating(
@@ -38,31 +27,32 @@ export function createInboxButtonWithLogic({ onCreating, onCreated }) {
       })
     );
 
+    let outOfInboxes = false;
     try {
       const { response, success, inbox } = await request;
-
       if (success) {
-        show(ButtonStates.success("Created!"), 2000);
         onCreated(inbox);
       } else if (response.status === 402) {
-        show(ButtonStates.error("No inboxes left"), 3000);
-        setCreditBalance(0);
-
-        const buy = await confirmDialog({
-          title: "No inboxes left",
-          body: "<p><strong>$5</strong> buys 100 more. Each one receives mail for 30 days.</p>",
-          confirmText: "Buy inboxes",
-          cancelText: "Not now",
-        });
-        if (buy) document.getElementById("buy-quota-btn")?.click();
+        outOfInboxes = true;
       } else {
         throw new Error("Failed to create inbox");
       }
     } catch {
-      show(ButtonStates.error("Couldn't create. Try again"), 3000);
+      showToast("Couldn't create an inbox. Try again in a moment.", TOAST_TYPES.ERROR);
     } finally {
       button.disabled = false;
+      button.innerHTML = label;
     }
+
+    if (!outOfInboxes) return;
+    setCreditBalance(0);
+    const buy = await confirmDialog({
+      title: "No inboxes left",
+      body: "<p><strong>$5</strong> buys 100 more. Each one receives mail for 30 days.</p>",
+      confirmText: "Buy inboxes",
+      cancelText: "Not now",
+    });
+    if (buy) document.getElementById("buy-quota-btn")?.click();
   });
 
   return button;

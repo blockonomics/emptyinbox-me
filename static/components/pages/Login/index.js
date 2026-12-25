@@ -1,294 +1,177 @@
-import { LOCAL_STORAGE_KEYS, ROUTES } from "../../../utils/constants.js";
+import { LOCAL_STORAGE_KEYS, ROUTES } from "../../../utils/constants.js?v=2";
 import {
   checkUsername,
   registerCredential,
-  getAuthenticationOptions,
   verifyAuthentication,
-  checkPasskeySupport,
-} from "../../../services/apiService.js";
+} from "../../../services/apiService.js?v=2";
+import { setupInstantKey } from "../../molecules/InstantKey/index.js?v=2";
 
-const KEY_ICON = `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>`;
+const params = new URLSearchParams(window.location.search);
+const wantsToBuy = params.get("next") === "buy";
 
 // Fixed destinations only: a free-form return URL would be an open redirect.
-function afterLogin() {
-  const next = new URLSearchParams(window.location.search).get("next");
-  return next === "buy" ? ROUTES.BUY : ROUTES.INBOXES;
-}
+const afterLogin = () => (wantsToBuy ? ROUTES.BUY : ROUTES.INBOXES);
 
 export function renderLoginPage() {
   const main = document.createElement("main");
+  main.id = "main";
+  main.innerHTML = `
+    <div class="login-page container">
+      <section class="login" aria-labelledby="login-title">
+        <h1 id="login-title"></h1>
+        <p class="login-lede" id="login-lede"></p>
 
-  const container = document.createElement("div");
-  container.classList.add("login-page");
+        <form id="create-form" novalidate>
+          <div class="form-group">
+            <label for="username-input">Username</label>
+            <input type="text" id="username-input" class="form-input" autocomplete="username"
+              autocapitalize="none" spellcheck="false" aria-describedby="username-hint error-message" />
+            <p class="form-hint" id="username-hint">At least 3 characters. It only has to be unique.</p>
+          </div>
+          <p class="form-error" id="error-message" role="alert"></p>
+          <button id="continue-btn" type="submit" class="btn btn-primary btn-lg btn-full">Create account</button>
+        </form>
 
-  container.innerHTML = `
-    <section class="login">
-      <div class="login-brand">
-        <span class="login-brand-dot"></span>
-        <span>EmptyInbox</span>
-      </div>
+        <div id="sign-in">
+          <p class="form-error" id="sign-in-error" role="alert"></p>
+          <button id="sign-in-btn" type="button" class="btn btn-primary btn-lg btn-full">Log in with a passkey</button>
+        </div>
 
-      <h1>Get your API key</h1>
-      <p>Choose a username to create a passkey-secured account. No password required.</p>
+        <p class="login-switch"><span id="switch-text"></span> <button type="button" id="switch-btn" class="link-button"></button></p>
 
-      <div class="form-group">
-        <label for="username-input">Username</label>
-        <input
-          type="text"
-          id="username-input"
-          placeholder="e.g. agentsmith"
-          autocomplete="username"
-          required
-        />
-      </div>
+        <details class="login-help">
+          <summary>What is a passkey?</summary>
+          <p>Your device creates it and unlocks it with your fingerprint, face or PIN. There is no password to remember or leak. If your passkeys sync, through iCloud Keychain or Google Password Manager for example, you can log in from your other devices too.</p>
+        </details>
+      </section>
 
-      <button id="continue-btn" type="button" class="primary-btn">
-        Continue
-      </button>
-
-      <div id="loading" class="loading hidden">
-        Processing...
-      </div>
-
-      <div id="error-message" class="error-message hidden">
-        <p></p>
-      </div>
-
-      <div class="divider">
-        <span>Already have a passkey?</span>
-      </div>
-
-      <button id="sign-in-btn" type="button" class="secondary-btn">
-        ${KEY_ICON}
-        <span>Sign in with a passkey</span>
-      </button>
-
-      <p class="login-footnote">
-        Secured by your device biometrics or PIN. <a href="https://support.apple.com/en-us/102195" target="_blank" rel="noopener">What's a passkey?</a>
-      </p>
-
-      <div id="debug-info" class="debug-info hidden">
-        <p><strong>Debug Info:</strong></p>
-        <p id="platform-info"></p>
-        <p id="passkey-support"></p>
-      </div>
-    </section>
+      <aside class="login-aside" aria-labelledby="key-title">
+        <h2 id="key-title">Only need a key for CI?</h2>
+        <p>Skip the account. You get a key with up to 5 free inboxes, and everything works over the API. The web inbox needs an account.</p>
+        <div id="instant-key-slot">
+          <button type="button" id="instant-key" class="btn btn-secondary">Get a key without an account</button>
+        </div>
+      </aside>
+    </div>
   `;
-
-  main.appendChild(container);
   document.body.appendChild(main);
-
-  // Initialize login functionality
-  initializeLogin();
+  initializeLogin(main);
 }
 
-async function initializeLogin() {
-  const usernameInput = document.getElementById("username-input");
-  const continueBtn = document.getElementById("continue-btn");
-  const signInBtn = document.getElementById("sign-in-btn");
-  const loading = document.getElementById("loading");
-  const errorMessage = document.getElementById("error-message");
-  const debugInfo = document.getElementById("debug-info");
-  const platformInfo = document.getElementById("platform-info");
-  const passkeySupport = document.getElementById("passkey-support");
+function initializeLogin(main) {
+  const $ = (id) => main.querySelector(`#${id}`);
+  const form = $("create-form");
+  const input = $("username-input");
+  const createBtn = $("continue-btn");
+  const signInBtn = $("sign-in-btn");
+  let busy = false;
 
-  let isProcessing = false;
+  setupInstantKey($("instant-key"), $("instant-key-slot"));
 
-  // Check passkey support and show debug info
-  try {
-    const supportInfo = checkPasskeySupport();
-    platformInfo.textContent = `Platform: ${supportInfo.platform}`;
-    passkeySupport.textContent = `Passkey Support: ${
-      supportInfo.isSupported ? "Yes" : "No"
-    } | Conditional Mediation: ${
-      supportInfo.isConditionalMediationSupported ? "Yes" : "No"
-    }`;
-
-    // Show debug info in development or when there are issues
-    if (
-      !supportInfo.isSupported ||
-      !supportInfo.isConditionalMediationSupported
-    ) {
-      debugInfo.classList.remove("hidden");
-    }
-  } catch (error) {
-    console.error("Error checking passkey support:", error);
+  function setMode(signingIn) {
+    $("login-title").textContent = signingIn ? "Log in" : "Create your account";
+    $("login-lede").textContent = wantsToBuy
+      ? signingIn
+        ? "Log in and we'll take you to the purchase."
+        : "Inboxes you buy are kept on an account. It takes a username and a passkey."
+      : signingIn
+        ? "Use the passkey you created with your account."
+        : "5 inboxes free. No password or email address, just a username and a passkey.";
+    form.hidden = signingIn;
+    $("sign-in").hidden = !signingIn;
+    $("switch-text").textContent = signingIn ? "New here?" : "Already have an account?";
+    $("switch-btn").textContent = signingIn ? "Create an account" : "Log in";
+    document.title = `${signingIn ? "Log in" : "Create your account"} - EmptyInbox.me`;
+    showError("");
   }
 
-  // Check if WebAuthn is supported
+  let signingIn = params.has("signin");
+  setMode(signingIn);
+  $("switch-btn").addEventListener("click", () => {
+    if (busy) return;
+    signingIn = !signingIn;
+    setMode(signingIn);
+    (signingIn ? signInBtn : input).focus();
+  });
+
+  function showError(message) {
+    $("error-message").textContent = signingIn ? "" : message;
+    $("sign-in-error").textContent = signingIn ? message : "";
+    input.setAttribute("aria-invalid", String(Boolean(message) && !signingIn));
+  }
+
+  async function run(button, waitingText, task) {
+    if (busy) return;
+    busy = true;
+    const label = button.textContent;
+    const setText = (text) => {
+      button.innerHTML = `<span class="spinner"></span> ${text}`;
+    };
+    button.disabled = true;
+    setText(waitingText);
+    showError("");
+    try {
+      await task(setText);
+    } catch (error) {
+      console.error(error);
+      showError(plainError(error));
+    } finally {
+      busy = false;
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
+  function finish(result) {
+    if (!result.success) throw new Error("That didn't work. Try again.");
+    localStorage.setItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN, true);
+    window.location.href = afterLogin();
+  }
+
   if (!window.PublicKeyCredential) {
-    showError(
-      "Passkeys are not supported in this browser. Please use a modern browser like Chrome, Safari, or Firefox."
-    );
-    continueBtn.disabled = true;
+    showError("This browser doesn't support passkeys. Open this page in a current version of Chrome, Safari, Edge or Firefox.");
+    createBtn.disabled = true;
     signInBtn.disabled = true;
     return;
   }
 
-  // Continue button (create account flow)
-  continueBtn.addEventListener("click", async () => {
-    if (isProcessing) return;
-
-    const username = usernameInput.value.trim();
-
-    if (!username) {
-      showError("Please enter a username");
-      return;
-    }
-
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const username = input.value.trim();
     if (username.length < 3) {
-      showError("Username must be at least 3 characters long");
+      showError(username ? "Use at least 3 characters." : "Choose a username first.");
+      input.focus();
       return;
     }
-
-    try {
-      isProcessing = true;
-      updateButtonState(continueBtn, true, "Checking username...");
-      showLoading(true);
-      hideError();
-
-      // Check if username is available
-      const usernameCheck = await checkUsername(username);
-
-      if (usernameCheck.exists) {
-        if (usernameCheck.has_passkey) {
-          showError(
-            "This username already has a passkey. Please sign in instead."
-          );
-        } else {
-          showError(
-            "This username is already taken. Please choose a different one."
-          );
-        }
+    run(createBtn, "Checking username…", async (setText) => {
+      const { exists, has_passkey: hasPasskey } = await checkUsername(username);
+      if (exists) {
+        showError(
+          hasPasskey
+            ? "That username is taken. If it's yours, log in instead."
+            : "That username is taken. Try another."
+        );
+        input.focus();
         return;
       }
-
-      // Username is available, proceed with registration
-      updateButtonState(continueBtn, true, "Creating passkey...");
-
-      const result = await registerCredential(username);
-
-      if (result.success) {
-        console.log("Registration successful");
-        localStorage.setItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN, true);
-        window.location.href = afterLogin();
-      } else {
-        showError("Registration failed. Please try again.");
-      }
-    } catch (error) {
-      console.error("Registration error:", error);
-      showError(error.message || "Registration failed. Please try again.");
-    } finally {
-      isProcessing = false;
-      updateButtonState(continueBtn, false, "Continue");
-      showLoading(false);
-    }
+      setText("Follow your device's prompt…");
+      finish(await registerCredential(username));
+    });
   });
 
-  // Sign in button
-  signInBtn.addEventListener("click", async () => {
-    if (isProcessing) return;
-
-    try {
-      isProcessing = true;
-      updateButtonState(signInBtn, true, "Authenticating...");
-      showLoading(true);
-      hideError();
-      
-      // For sign-in, the backend should derive username from the credential
-      const authResult = await verifyAuthentication();
-
-      if (authResult.success) {
-        console.log("Logged in successfully");
-        localStorage.setItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN, true);
-        window.location.href = afterLogin();
-      } else {
-        showError("Authentication failed. Please try again.");
-      }
-    } catch (error) {
-      console.error("Sign in error:", error);
-
-      if (error.name === "NotAllowedError") {
-        showError("Authentication was cancelled or failed. Please try again.");
-      } else if (error.name === "InvalidStateError") {
-        showError("No passkey found. Please create an account first.");
-      } else if (error.name === "NotSupportedError") {
-        showError(
-          "No passkeys found on this device. Please create an account first."
-        );
-      } else if (error.name === "SecurityError") {
-        showError(
-          "Security error occurred. Please ensure you're using HTTPS or localhost."
-        );
-      } else if (error.name === "AbortError") {
-        showError("Authentication timed out. Please try again.");
-      } else {
-        showError("Sign in failed: " + error.message);
-      }
-    } finally {
-      isProcessing = false;
-      updateButtonState(signInBtn, false, `${KEY_ICON}<span>Sign in with a passkey</span>`);
-      showLoading(false);
-    }
-  });
-
-  // Username input handlers
-  usernameInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
-      continueBtn.click();
-    }
-  });
-
-  usernameInput.addEventListener("input", () => {
-    hideError();
-  });
-
-  // Helper functions
-  function updateButtonState(button, isLoading, text) {
-    if (isLoading) {
-      button.disabled = true;
-      button.textContent = text || "Processing...";
-    } else {
-      button.disabled = false;
-      button.innerHTML = text;
-    }
-  }
-
-  function showLoading(show) {
-    loading.classList.toggle("hidden", !show);
-  }
-
-  function showError(message) {
-    errorMessage.querySelector("p").textContent = message;
-    errorMessage.classList.remove("hidden");
-  }
-
-  function hideError() {
-    errorMessage.classList.add("hidden");
-  }
-}
-
-// Utility functions for base64url encoding/decoding
-function base64urlToBuffer(base64url) {
-  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64.padEnd(
-    base64.length + ((4 - (base64.length % 4)) % 4),
-    "="
+  signInBtn.addEventListener("click", () =>
+    run(signInBtn, "Follow your device's prompt…", async () => finish(await verifyAuthentication()))
   );
-  const binary = atob(padded);
-  const buffer = new ArrayBuffer(binary.length);
-  const bytes = new Uint8Array(buffer);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return buffer;
+
+  input.addEventListener("input", () => showError(""));
 }
 
-function bufferToBase64url(buffer) {
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
+// The service wraps browser errors as "Registration failed: …". Say the part
+// that helps, once.
+function plainError(error) {
+  const text = String(error?.message || "").replace(/^(Registration|Authentication) failed: /, "");
+  if (!text || /failed to fetch|networkerror|load failed/i.test(text)) {
+    return "Couldn't reach the server. Check your connection and try again.";
   }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  return text;
 }

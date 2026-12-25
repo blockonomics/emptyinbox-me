@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../utils/constants.js";
+import { API_BASE_URL } from "../utils/constants.js?v=2";
 
 // 🔧 Helpers for base64url encoding/decoding
 function bufferDecode(value) {

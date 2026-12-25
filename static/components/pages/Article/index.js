@@ -1,5 +1,5 @@
-import { copyToClipboard } from "../../../utils/clipboard.js";
-import { highlightCode } from "../../molecules/CodeTabs/index.js";
+import { copyToClipboard } from "../../../utils/clipboard.js?v=2";
+import { highlightCode } from "../../molecules/CodeTabs/index.js?v=2";
 
 /** Guides, comparisons and posts: give each code block a copy button. */
 export function enhanceArticle() {

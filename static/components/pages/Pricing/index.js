@@ -1,5 +1,5 @@
-import { getIsLoggedIn } from "../../../utils/storage.js";
-import { ROUTES } from "../../../utils/constants.js";
+import { getIsLoggedIn } from "../../../utils/storage.js?v=2";
+import { ROUTES } from "../../../utils/constants.js?v=2";
 
 const PRICE_PER_INBOX = 0.05; // $5 for 100
 const DAYS = 30;

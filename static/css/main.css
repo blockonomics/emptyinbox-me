@@ -407,6 +407,24 @@ main { flex: 1; min-width: 0; }
   color: var(--color-code-text);
   tab-size: 2;
 }
+/* Copy button over a code block */
+.code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-bg);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.code-copy:hover { border-color: var(--color-text-primary); }
+@media (pointer: coarse) { .code-copy { min-height: 40px; } }
+@media (max-width: 639px) { .code > .code-copy ~ pre, .code > pre:has(~ .code-copy) { padding: 3.5rem var(--space-4) var(--space-4); } }
 .tok-c { color: var(--color-code-muted); }
 .tok-s { color: var(--color-code-string); }
 .tok-k { color: var(--color-code-key); }

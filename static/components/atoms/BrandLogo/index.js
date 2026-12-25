@@ -1,4 +1,4 @@
-import { LOGO } from "../../../utils/constants.js";
+import { LOGO } from "../../../utils/constants.js?v=2";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

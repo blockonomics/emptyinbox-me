@@ -1,9 +1,10 @@
-import { API_BASE_URL } from "../../../utils/constants.js";
-import { formatInboxes, getCreditBalance } from "../../../utils/credits.js";
+import { API_BASE_URL } from "../../../utils/constants.js?v=2";
+import { trapFocus } from "../../../utils/focusTrap.js?v=2";
+import { formatInboxes, getCreditBalance } from "../../../utils/credits.js?v=2";
 
 export function renderBuyQuotaButton() {
   const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<button id="buy-quota-btn" class="buy-quota-btn">Buy inboxes</button>`;
+  wrapper.innerHTML = `<button type="button" id="buy-quota-btn" class="btn btn-secondary btn-sm">Buy inboxes</button>`;
 
   setTimeout(() => {
     setupPaymentModal();
@@ -23,15 +24,14 @@ function balanceLine() {
 // network fee once. What each one buys comes from the server.
 const AMOUNTS = [5, 20, 40];
 
-const HINT_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
-
 const METHOD_HINTS = {
-  btc: "Any Bitcoin wallet &nbsp;&middot;&nbsp; credited in seconds up to $20, in about 30 minutes above",
-  usdt: "USDT on Ethereum &nbsp;&middot;&nbsp; needs a browser wallet such as MetaMask",
+  btc: "Works from any Bitcoin wallet. Payments up to $20 count within seconds, larger ones in about 30 minutes.",
+  usdt: "USDT on Ethereum. You need a browser wallet such as MetaMask.",
 };
 
 function setupPaymentModal() {
   const buyBtn = document.getElementById("buy-quota-btn");
+  let release = null; // gives focus back when the modal closes
 
   function createModal() {
     const modal = document.createElement("div");
@@ -52,20 +52,20 @@ function setupPaymentModal() {
               <h2 id="qm-title" class="qm-title">Buy inboxes</h2>
               <p class="qm-subtitle" id="qm-balance"></p>
             </div>
-            <button class="close-modal" aria-label="Close">&times;</button>
+            <button class="close-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
 
           <div class="qm-body">
             <div class="qm-field">
               <span class="qm-label">Amount</span>
-              <div class="qm-bundles" id="bundles"></div>
+              <div class="qm-bundles" id="bundles" role="group" aria-label="Amount">${'<span class="qm-bundle skel" aria-hidden="true"></span>'.repeat(AMOUNTS.length)}</div>
             </div>
 
             <div class="qm-field">
               <span class="qm-label">Pay with</span>
-              <div class="qm-methods" role="radiogroup" aria-label="Payment method">
-                <button class="qm-method active" data-method="btc" role="radio" aria-checked="true">Bitcoin</button>
-                <button class="qm-method" data-method="usdt" role="radio" aria-checked="false">USDT</button>
+              <div class="qm-methods" role="group" aria-label="Payment method">
+                <button type="button" class="qm-method active" data-method="btc" aria-pressed="true">Bitcoin</button>
+                <button type="button" class="qm-method" data-method="usdt" aria-pressed="false">USDT</button>
               </div>
             </div>
 
@@ -74,9 +74,9 @@ function setupPaymentModal() {
               <span class="qm-total-value" id="total">—</span>
             </div>
 
-            <p class="qm-hint">${HINT_ICON}<span id="method-hint">${METHOD_HINTS.btc}</span></p>
+            <p class="qm-hint" id="method-hint">${METHOD_HINTS.btc}</p>
 
-            <div id="select-error" class="qm-error hidden"></div>
+            <div id="select-error" class="qm-error hidden" role="alert"></div>
 
             <button id="proceed-payment-btn" class="btn btn-primary btn-full" disabled>Continue</button>
           </div>
@@ -89,7 +89,7 @@ function setupPaymentModal() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
               Back
             </button>
-            <button class="close-modal" aria-label="Close">&times;</button>
+            <button class="close-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
 
           <div class="qm-body">
@@ -107,7 +107,7 @@ function setupPaymentModal() {
               </div>
             </div>
 
-            <p class="qm-hint">The total includes a fraction of a cent that identifies your order. Send exactly this amount — inboxes are added once it confirms on-chain, usually within 1–2 minutes.</p>
+            <p class="qm-hint">The total includes a fraction of a cent that identifies your order. Send exactly this amount. Inboxes are added once it confirms on-chain, usually within 1–2 minutes.</p>
 
             <button id="pay-now-btn" class="btn btn-primary btn-full">Pay with USDT</button>
           </div>
@@ -120,7 +120,7 @@ function setupPaymentModal() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
               Back
             </button>
-            <button class="close-modal" aria-label="Close">&times;</button>
+            <button class="close-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
 
           <div class="qm-body">
@@ -149,6 +149,8 @@ function setupPaymentModal() {
     modal.querySelector("#qm-balance").textContent = balanceLine();
     modal.style.display = "flex";
     document.body.style.overflow = "hidden";
+    release = trapFocus(modal);
+    modal.querySelector(".close-modal").focus({ preventScroll: true });
   });
 
   function setupModalEvents(modal) {
@@ -177,6 +179,8 @@ function setupPaymentModal() {
       modal.style.display = "none";
       document.body.style.overflow = "";
       resetModal();
+      release?.();
+      release = null;
     }
 
     modal.querySelectorAll(".close-modal").forEach(btn =>
@@ -193,13 +197,15 @@ function setupPaymentModal() {
     }
 
     function render() {
-      bundlesEl.querySelectorAll(".qm-bundle").forEach(el =>
-        el.classList.toggle("active", Number(el.dataset.usd) === selected?.usd)
-      );
+      bundlesEl.querySelectorAll(".qm-bundle").forEach(el => {
+        const on = Number(el.dataset.usd) === selected?.usd;
+        el.classList.toggle("active", on);
+        el.setAttribute("aria-pressed", String(on));
+      });
       methodBtns.forEach(b => {
         const on = b.dataset.method === method;
         b.classList.toggle("active", on);
-        b.setAttribute("aria-checked", String(on));
+        b.setAttribute("aria-pressed", String(on));
       });
       total.textContent = !selected ? "—" : method === "btc" ? `$${selected.usd}` : `${selected.usd.toFixed(2)} USDT`;
       methodHint.innerHTML = METHOD_HINTS[method];
@@ -220,7 +226,7 @@ function setupPaymentModal() {
         if (!rate) throw new Error("no rate");
         options = AMOUNTS.map(usd => ({ usd, credits: usd * rate }));
         bundlesEl.innerHTML = options.map(o => `
-          <button class="qm-bundle" data-usd="${o.usd}">
+          <button type="button" class="qm-bundle" data-usd="${o.usd}">
             <span class="qm-bundle-qty">$${o.usd}</span>
             <span class="qm-bundle-price">${o.credits} inboxes</span>
           </button>`).join("");

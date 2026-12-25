@@ -2,7 +2,7 @@ import {
   API_BASE_URL,
   LOCAL_STORAGE_KEYS,
   ROUTES,
-} from "../utils/constants.js";
+} from "../utils/constants.js?v=2";
 
 export function setupSettingsEventListeners() {
   const logoutBtn = document.getElementById("logout-btn");

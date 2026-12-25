@@ -1,4 +1,4 @@
-import { FOOTER_LINKS } from "../../../utils/constants.js";
+import { FOOTER_LINKS } from "../../../utils/constants.js?v=2";
 
 /** One line for the signed-in screens. Every other page has its footer in HTML. */
 export function createSlimFooter() {

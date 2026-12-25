@@ -1,5 +1,5 @@
-import { API_BASE_URL, ROUTES } from "../../../utils/constants.js";
-import { clearAllAuthData } from "../../../utils/storage.js";
+import { API_BASE_URL, ROUTES } from "../../../utils/constants.js?v=2";
+import { clearAllAuthData } from "../../../utils/storage.js?v=2";
 
 export function renderLogoutButton(className = "btn btn-secondary") {
   const button = document.createElement("button");

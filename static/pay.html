@@ -12,62 +12,31 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
   <link rel="stylesheet" href="css/main.css?v=2" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--color-bg);
-      color: var(--color-text-primary);
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);   /* lets the card shrink below its content width */
-      justify-items: center;
-      align-items: center;
-      padding-block: clamp(1rem, 4vw, 3rem);
-      padding-inline: 1rem;
-    }
+    body { padding: 0 var(--space-4) var(--space-12); }
+    .brand { display: block; width: fit-content; margin: var(--space-8) auto var(--space-6); }
+    .brand svg { display: block; height: 28px; width: auto; --brand-ink: var(--color-text-primary); }
 
     .card {
+      flex: none;
       width: 100%;
-      max-width: 26rem;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: 1rem;
-      box-shadow: var(--shadow-lg);
+      max-width: 440px;
+      margin: 0 auto;
       padding: clamp(1.25rem, 5vw, 2rem);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--color-text-secondary);
-      font-size: 0.85rem;
-      text-decoration: none;
-      margin-bottom: 1.25rem;
-    }
-    .brand img { height: 1.5rem; width: 1.5rem; }
-
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(1.35rem, 4vw, 1.6rem);
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    .lede {
-      color: var(--color-text-secondary);
-      font-size: 0.95rem;
-      margin-top: 0.35rem;
-    }
+    h1 { margin: 0; font-size: 1.875rem; font-weight: 750; letter-spacing: -0.034em; line-height: 1.1; }
+    .lede { margin: var(--space-2) 0 0; color: var(--color-text-secondary); }
+    .lede:empty { display: none; }
 
     .qr {
-      margin: 1.5rem auto 1rem;
+      margin: var(--space-6) auto var(--space-5);
       width: min(15rem, 100%);
       aspect-ratio: 1;
-      max-width: 100%;
       padding: 0.75rem;
       background: oklch(1 0 0);           /* QR must stay dark-on-light in both themes */
-      border-radius: 0.75rem;
+      border-radius: var(--radius-lg);
       border: 1px solid var(--color-border);
     }
     .qr svg { width: 100%; height: 100%; display: block; }
@@ -90,64 +59,38 @@
     /* This page is nothing but the payment, so there is nothing to close to. */
     #widget .blockonomics_close { display: none; }
 
-    .wallet {
-      display: block;
-      text-align: center;
-      background: var(--color-primary);
-      color: var(--color-text-inverse);
-      font-weight: 600;
-      text-decoration: none;
-      padding: 0.75rem 1rem;
-      border-radius: 0.6rem;
-    }
-    .wallet:hover { background: var(--color-primary-dark); }
+    .wallet { display: flex; }
     /* A phone cannot scan its own screen. Elsewhere the QR code is enough. */
     #widget-wallet { display: none; margin-top: 1rem; }
-    @media (pointer: coarse) { #widget-wallet:not([hidden]) { display: block; } }
+    @media (pointer: coarse) { #widget-wallet:not([hidden]) { display: flex; } }
 
-    dl { margin-top: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-    dt { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    dd {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.15rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9rem;
-      overflow-wrap: anywhere;
-    }
-    dd span { flex: 1; min-width: 0; }
-
-    .copy {
-      flex: none;
-      font: inherit;
-      font-family: inherit;
-      font-size: 0.75rem;
-      padding: 0.25rem 0.55rem;
-      border-radius: 0.4rem;
-      border: 1px solid var(--color-border);
-      background: var(--color-bg-subtle);
-      color: var(--color-text-secondary);
-      cursor: pointer;
-    }
-    .copy:hover { color: var(--color-text-primary); }
+    dl { margin: var(--space-6) 0 0; }
+    dl > div { padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+    dt { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    dd { display: flex; align-items: center; gap: var(--space-4); margin: 0; }
+    dd span { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+    #amount { font-size: 1.125rem; font-weight: 700; }
 
     .status {
-      margin-top: 1.25rem;
-      padding: 0.75rem 1rem;
-      border-radius: 0.6rem;
-      font-size: 0.9rem;
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
+      font-weight: 500;
       line-height: 1.45;
+      font-variant-numeric: tabular-nums;
       background: var(--color-warning-soft);
       color: var(--color-on-warning-soft);
     }
-    .status[data-state="credited"] { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
+    .status[data-state="credited"] { background: var(--color-success-soft); color: var(--color-on-success-soft); }
     .status[data-state="error"],
     .status[data-state="expired"] { background: var(--color-danger-soft); color: var(--color-on-danger-soft); }
 
-    .fine { margin-top: 1rem; font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.5; }
-    #back:not([hidden]) { display: block; text-decoration: none; }
-    #back:hover { color: var(--color-text-primary); }
+    .fine { margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.5; }
+    #back:not([hidden]) { display: flex; margin-top: var(--space-4); }
+
+    /* Paid: going back to use them is the next step */
+    .status[data-state="credited"] ~ #back { background: var(--btn-bg); color: var(--btn-ink); border-color: transparent; }
 
     @media (prefers-reduced-motion: no-preference) {
       .status[data-state="waiting"]::before {
@@ -160,32 +103,31 @@
         vertical-align: middle;
         animation: pulse 1.4s ease-in-out infinite;
       }
-      @keyframes pulse { 50% { opacity: 0.25; } }
     }
   </style>
 </head>
 <body>
-  <main id="main" class="card">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" />EmptyInbox</a>
+  <a class="brand" href="/"><svg width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg></a>
 
+  <main id="main" class="card">
     <h1 id="title">Loading payment…</h1>
     <p class="lede" id="lede"></p>
 
     <div id="widget" hidden></div>
-    <a class="wallet" id="widget-wallet" hidden>Open in wallet</a>
+    <a class="wallet btn btn-primary btn-full" id="widget-wallet" hidden>Open in wallet</a>
 
     <div id="pay" hidden>
       <div class="qr" id="qr" role="img" aria-label="QR code for this Bitcoin payment"></div>
-      <a class="wallet" id="wallet" href="#">Open in wallet</a>
+      <a class="wallet btn btn-primary btn-full" id="wallet" href="#">Open in wallet</a>
 
       <dl>
         <div>
           <dt>Amount</dt>
-          <dd><span id="amount"></span><button class="copy" data-copy="amount">Copy</button></dd>
+          <dd><span id="amount"></span><button type="button" class="copy btn btn-secondary btn-sm" data-copy="amount">Copy</button></dd>
         </div>
         <div>
           <dt>Address</dt>
-          <dd><span id="address"></span><button class="copy" data-copy="address">Copy</button></dd>
+          <dd><span id="address"></span><button type="button" class="copy btn btn-secondary btn-sm" data-copy="address">Copy</button></dd>
         </div>
       </dl>
     </div>
@@ -198,7 +140,7 @@
       <span id="fine-who">Keep this page open or close it: your agent can check the payment itself.</span>
     </p>
 
-    <a class="fine" id="back" href="/inboxes.html" hidden>&larr; Back to inboxes</a>
+    <a class="btn btn-secondary btn-full" id="back" href="/inboxes.html" hidden>Back to your inboxes</a>
   </main>
 
   <script src="/utils/qrcode.js"></script>

@@ -1,69 +1,55 @@
-import { createElement } from "../../../utils/domHelpers.js";
-import { createApiKeyDisplay } from "../../molecules/ApiKeyDisplay/index.js";
-import { ROUTES } from "../../../utils/constants.js";
+import { createElement } from "../../../utils/domHelpers.js?v=2";
+import { createApiKeyDisplay } from "../../molecules/ApiKeyDisplay/index.js?v=2";
+import { highlightCode, setupCodeCopy } from "../../molecules/CodeTabs/index.js?v=2";
+import { renderLogoutButton } from "../../atoms/LogoutButton/index.js?v=2";
+import { ROUTES } from "../../../utils/constants.js?v=2";
 
-export function renderSettingsCards() {
-  const section = document.createElement('section');
-  section.classList.add('messages-stats');
-
-  section.appendChild(buildApiKeyCard());
-  section.appendChild(buildQuotaCard());
-  section.appendChild(buildAccountCard());
-  section.appendChild(buildBillingCard());
-  section.appendChild(buildLogoutSection());
-
+function block(title, html) {
+  const section = createElement("section", "settings-block");
+  section.innerHTML = `<h2>${title}</h2>${html}`;
   return section;
 }
 
-function buildApiKeyCard() {
-  const card = createElement('div', 'stat-card');
-  const heading = document.createElement('h3');
-  heading.textContent = 'API Key';
-  card.appendChild(heading);
-  card.appendChild(createApiKeyDisplay());
-  return card;
-}
+export function renderSettingsCards() {
+  const page = createElement("div", "settings-page container");
+  page.innerHTML = "<h1>Settings</h1>";
 
-function buildQuotaCard() {
-  const card = createElement('div', 'stat-card');
-  card.innerHTML = `
-    <h3>Inboxes</h3>
-    <div class="quota-summary">
-      <span id="quota-remaining-display" class="quota-count">—</span>
-      <span id="quota-suffix" class="quota-suffix">of — left</span>
-    </div>
-    <div class="quota-bar" style="margin-top: 12px;">
-      <div class="quota-fill" id="quota-fill" style="width: 0%"></div>
-    </div>
-    <div id="quota-low-cta" class="quota-low-cta hidden">
-      Running low — <a href="${ROUTES.BUY}" class="quota-buy-link">buy more</a>
-    </div>
-  `;
-  return card;
-}
+  const key = createApiKeyDisplay();
+  const keyBlock = block(
+    "API key",
+    `<p>Put it in your CI secrets as <code>EMPTYINBOX_API_KEY</code>. Anyone who has it can read your mail and use your inboxes.</p>
+     <details>
+       <summary>Try it from a terminal</summary>
+       <div class="code">
+         <pre tabindex="0"><code>curl -X POST https://emptyinbox.me/api/inbox \\
+  -H "Authorization: Bearer $EMPTYINBOX_API_KEY"</code></pre>
+         <button type="button" class="code-copy" data-copy-code><span data-label>Copy</span></button>
+       </div>
+     </details>`
+  );
+  keyBlock.querySelector("details").before(key.el);
+  highlightCode(keyBlock);
+  setupCodeCopy(keyBlock);
 
-function buildAccountCard() {
-  const card = createElement('div', 'stat-card stat-card--account');
-  card.innerHTML = `
-    <h3>Account</h3>
-    <div id="username-display" class="account-username skeleton-inline">—</div>
-  `;
-  return card;
-}
+  const account = block(
+    "Account",
+    `<div class="account-row"><span>Logged in as <span id="username-display" class="account-username">…</span></span></div>`
+  );
+  account.querySelector(".account-row").appendChild(renderLogoutButton());
 
-function buildBillingCard() {
-  const card = createElement('div', 'stat-card');
-  card.innerHTML = `
-    <h3>Billing History</h3>
-    <div id="billing-transactions" class="billing-list">
-      <div class="billing-empty">Loading...</div>
-    </div>
-  `;
-  return card;
-}
+  page.append(
+    keyBlock,
+    block(
+      "Inboxes",
+      `<div class="balance">
+         <span><span id="quota-remaining-display" class="balance-number">–</span> <span id="quota-suffix" class="balance-text">left to create</span></span>
+         <a href="${ROUTES.BUY}" class="btn btn-secondary">Buy 100 for $5</a>
+       </div>
+       <div class="quota-bar" aria-hidden="true"><div class="quota-fill" id="quota-fill" style="width: 0%"></div></div>`
+    ),
+    block("Purchases", `<div id="billing-transactions"><p class="billing-empty">Loading…</p></div>`),
+    account
+  );
 
-function buildLogoutSection() {
-  const wrapper = createElement('div', 'settings-logout');
-  wrapper.innerHTML = `<button id="logout-btn" class="btn btn-secondary">Log Out</button>`;
-  return wrapper;
+  return { el: page, setKey: key.setKey };
 }

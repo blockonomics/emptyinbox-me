@@ -1,13 +1,195 @@
-/* === Messages Styles === */
+/* === Signed-in screens: messages, settings, purchase dialog === */
 
-/* 
-  This file has been modularized for better maintainability.
-  The new structure is available in static/css/messages/
-  
-  To use the new modular CSS:
-  1. Replace this file with: <link rel="stylesheet" href="static/css/messages/main.css">
-  2. Or continue using this file for backward compatibility
-*/
+/* --- Messages --- */
+.messages-container { margin-top: var(--space-4); }
 
-/* Import the modular CSS structure */
-@import url("./messages/main.css");
+.message-card { padding: var(--space-5) 0 var(--space-6); border-top: 1px solid var(--color-border); }
+.message-card[hidden] { display: none; }
+
+.msg-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); }
+.msg-from { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-from strong { color: var(--color-text-primary); font-weight: 600; }
+.msg-date { font-size: var(--text-sm); color: var(--color-text-muted); white-space: nowrap; }
+.msg-subject { grid-column: 1 / -1; margin: 0; font-size: 1.125rem; font-weight: 700; }
+.msg-toggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 32px;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.msg-toggle svg { flex: none; margin-top: 0.2rem; color: var(--color-text-muted); transition: transform var(--duration-normal) var(--ease-out); }
+.msg-toggle:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.is-expanded .msg-toggle svg { transform: rotate(180deg); }
+.msg-to { grid-column: 1 / -1; margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.is-single-inbox .msg-to { display: none; }
+
+.msg-preview-text { margin: var(--space-3) 0 0; max-width: 68ch; font-size: 0.9375rem; color: var(--color-text-secondary); }
+.is-expanded .msg-preview-text { display: none; }
+
+/* The code or link we found */
+.msg-find { margin-top: var(--space-3); }
+.msg-find-label { margin: 0 0 var(--space-1); font-size: var(--text-xs); color: var(--color-text-muted); }
+.msg-find-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.msg-find--code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.msg-find--code .msg-find-actions { margin-top: 0; }
+.msg-code { font-family: var(--font-mono); font-size: 1.875rem; font-weight: 700; line-height: 1.3; letter-spacing: 0.06em; user-select: all; overflow-wrap: anywhere; }
+.msg-link { display: block; font-family: var(--font-mono); font-size: var(--text-sm); overflow: hidden; }
+.msg-link .mark { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.btn.is-copied svg { opacity: 0.6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .message-card.is-new { animation: fadeIn 0.3s ease; }
+  .message-card.is-new .mark {
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
+    animation: swipe 0.5s 0.25s var(--ease-out) backwards;
+  }
+  @keyframes swipe { from { background-size: 0% 100%; color: var(--color-text-primary); } }
+}
+
+/* The whole email, on white paper in both themes */
+.msg-full { margin-top: var(--space-4); }
+.msg-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.msg-view-toggle { padding: 0; border: 0; background: none; color: var(--color-text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.msg-frame-wrap { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background: oklch(1 0 0); }
+.msg-email-frame { display: block; width: 100%; border: 0; }
+.msg-text-body { margin: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.is-hidden { display: none; }
+
+/* Loading and empty */
+.skel { border-radius: var(--radius-sm); background: var(--color-skeleton-highlight); animation: pulse 1.6s ease-in-out infinite; }
+.skel-line { height: 14px; margin-bottom: var(--space-3); }
+.skel-line-sm { width: 30%; }
+.skel-line-md { width: 60%; height: 18px; }
+.skel-block { width: 190px; height: 40px; }
+
+.msg-state-container { padding: clamp(2.5rem, 8vw, 5rem) 0; border-top: 1px solid var(--color-border); }
+.msg-state-title { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; }
+.msg-state-sub { margin: var(--space-2) 0 var(--space-5); max-width: 46ch; color: var(--color-text-secondary); }
+
+/* --- Settings --- */
+.settings-page { max-width: 780px; padding-block: var(--space-10) var(--space-16); }
+.settings-page > h1 { margin: 0 0 var(--space-8); font-size: 2rem; }
+.settings-block { padding: var(--space-6) 0 var(--space-8); border-top: 1px solid var(--color-border); }
+.settings-block h2 { margin: 0; font-size: 1.25rem; }
+.settings-block > p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); }
+
+.api-key-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+.api-key {
+  flex: 1 1 300px;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.settings-block details { margin-top: var(--space-4); font-size: var(--text-sm); }
+.settings-block summary { width: fit-content; font-weight: 600; cursor: pointer; }
+.settings-block .code { margin-top: var(--space-3); }
+.settings-block .code pre { padding-right: 5rem; }
+
+.balance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-4); }
+.balance-number { font-size: 2.5rem; font-weight: 750; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.balance-text { color: var(--color-text-secondary); }
+.quota-bar { height: 8px; margin-top: var(--space-4); border-radius: var(--radius-full); background: var(--color-neutral-soft-strong); overflow: hidden; }
+.quota-fill { height: 100%; min-width: 0; border-radius: inherit; background: var(--color-text-primary); }
+.quota-fill--low { background: var(--color-warning); }
+
+.account-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-4); }
+.account-username { font-weight: 600; }
+
+.billing { width: 100%; margin-top: var(--space-4); border-collapse: collapse; font-size: 0.9375rem; }
+.billing th { padding: 0 var(--space-3) var(--space-2) 0; text-align: left; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); }
+.billing td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-top: 1px solid var(--color-border); vertical-align: top; }
+.billing code { font-size: 0.875rem; }
+.billing-empty { margin-top: var(--space-4); color: var(--color-text-secondary); }
+@media (max-width: 639px) {
+  .billing thead { display: none; }
+  .billing tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+  .billing td { padding: 0; border: 0; }
+}
+
+/* --- Purchase and confirm dialogs --- */
+.payment-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--color-overlay);
+}
+.qm-shell {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
+  animation: fadeIn 0.15s ease;
+}
+.qm-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: var(--space-6) var(--space-6) 0; }
+.qm-title { margin: 0; font-size: 1.5rem; }
+.qm-subtitle { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.close-modal { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px 0 0; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; }
+.close-modal:hover, .modal-back-btn:hover { background: var(--color-hover-wash); }
+.modal-back-btn { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin: -10px 0 0 -10px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: none; font-weight: 600; cursor: pointer; }
+.qm-body { padding: var(--space-5) var(--space-6) var(--space-6); }
+.qm-field { margin-bottom: var(--space-5); }
+.qm-label { display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
+.qm-bundles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.qm-methods { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.qm-bundle, .qm-method {
+  min-height: 48px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  text-align: left;
+  cursor: pointer;
+}
+.qm-method { text-align: center; font-weight: 600; }
+.qm-bundle:hover, .qm-method:hover { border-color: var(--color-text-primary); }
+.qm-bundle.active, .qm-method.active { border-color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-text-primary); background: var(--color-primary-soft); }
+.qm-bundle.skel { min-height: 74px; border-color: transparent; background: var(--color-skeleton-highlight); cursor: default; }
+.qm-bundle-qty { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+.qm-bundle-price { display: block; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.qm-total-row { display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.qm-total-label { font-weight: 600; }
+.qm-total-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.qm-hint { margin: var(--space-2) 0 var(--space-5); min-height: 2.9em; font-size: var(--text-sm); line-height: 1.45; color: var(--color-text-secondary); }
+.qm-error { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-danger-soft); color: var(--color-on-danger-soft); font-size: var(--text-sm); }
+.qm-receipt { margin: var(--space-4) 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.qm-receipt-row { display: flex; justify-content: space-between; gap: var(--space-4); }
+.qm-receipt-muted { color: var(--color-text-secondary); }
+.qm-receipt-divider { height: 1px; margin: var(--space-3) 0; background: var(--color-border); }
+.qm-receipt-total { font-size: 1.125rem; font-weight: 700; }
+.cd-body { color: var(--color-text-secondary); }
+.cd-body p { margin: 0; }
+.cd-body strong { color: var(--color-text-primary); }
+.cd-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
+
+@media (max-width: 639px) {
+  .payment-modal { align-items: flex-end; padding: 0; }
+  .qm-shell { max-width: none; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .qm-header { padding: var(--space-5) var(--space-4) 0; }
+  .qm-body { padding: var(--space-4); }
+  .cd-actions .btn { flex: 1; }
+}

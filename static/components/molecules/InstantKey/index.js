@@ -1,6 +1,6 @@
-import { API_BASE_URL } from "../../../utils/constants.js";
-import { copyToClipboard } from "../../../utils/clipboard.js";
-import { formatInboxes } from "../../../utils/credits.js";
+import { API_BASE_URL } from "../../../utils/constants.js?v=2";
+import { copyToClipboard } from "../../../utils/clipboard.js?v=2";
+import { formatInboxes } from "../../../utils/credits.js?v=2";
 
 /**
  * Turn a button into "get a key right here": the same POST /auth/register a

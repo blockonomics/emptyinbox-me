@@ -1,4 +1,4 @@
-import { createElement } from "../../../utils/domHelpers.js";
+import { createElement } from "../../../utils/domHelpers.js?v=2";
 
 export function createStatCard(title, content, id = null) {
   const card = createElement('div', 'stat-card');

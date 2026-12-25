@@ -1,4 +1,4 @@
-import { TOAST_TYPES } from "../../../utils/constants.js";
+import { TOAST_TYPES } from "../../../utils/constants.js?v=2";
 
 let hideTimer = null;
 

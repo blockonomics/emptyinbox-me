@@ -1,6 +1,6 @@
-import { highlightCode, setupCodeCopy, setupCodeTabs } from "../../molecules/CodeTabs/index.js";
-import { setupInstantKey } from "../../molecules/InstantKey/index.js";
-import { getIsLoggedIn } from "../../../utils/storage.js";
+import { highlightCode, setupCodeCopy, setupCodeTabs } from "../../molecules/CodeTabs/index.js?v=2";
+import { setupInstantKey } from "../../molecules/InstantKey/index.js?v=2";
+import { getIsLoggedIn } from "../../../utils/storage.js?v=2";
 
 // The page itself is static HTML; this only attaches behaviour.
 export function renderHomePage() {
