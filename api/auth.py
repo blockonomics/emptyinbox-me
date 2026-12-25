@@ -2,7 +2,7 @@
 
 from flask import Blueprint, request, jsonify, make_response
 from datetime import datetime, timedelta
-import os, secrets, time, hashlib, base64, json, ipaddress
+import os, secrets, threading, time, hashlib, base64, json, ipaddress
 from eth_account.messages import encode_defunct
 from eth_account import Account
 from config import db, app
@@ -18,6 +18,7 @@ from constants import (USER_STARTING_QUOTA, AGENT_STARTING_QUOTA, QUOTA_PER_USDT
                        REGISTER_WINDOW, REGISTER_GRADES, REGISTER_HARD_CAP,
                        REGISTER_ZERO_STICKY, REGISTER_CLIENT_FREE, REGISTER_SHARED_CLIENTS,
                        REGISTER_V4_PREFIX, REGISTER_V6_PREFIX, SITE_URL, purchase_block)
+from payments import pay_link
 
 # Add these imports for passkey functionality
 from cryptography.hazmat.primitives import hashes
@@ -963,8 +964,18 @@ def generate_username() -> str:
     raise RuntimeError('could not allocate a username')
 
 
+_register_lock = threading.Lock()
+
+
 @auth_bp.route('/register', methods=['POST'])
 def agent_register(client=None):
+    # Counting the accounts of a network and adding one is two steps. Without
+    # the lock, parallel requests would each be graded as the first.
+    with _register_lock:
+        return _agent_register(client)
+
+
+def _agent_register(client):
     """Programmatic registration for agents. Returns api_key directly.
 
     Registration is not refused for being frequent. The free quota attached to
@@ -979,8 +990,10 @@ def agent_register(client=None):
     username = ''
 
     try:
-        data = request.get_json(silent=True) or {}
-        username = (data.get('username') or '').strip()
+        data = request.get_json(silent=True)
+        # Over MCP the body is a JSON-RPC message, which holds no username.
+        data = data if isinstance(data, dict) else {}
+        username = str(data.get('username') or '').strip()
 
         if username:
             if len(username) < 3 or len(username) > 32:
@@ -1082,7 +1095,7 @@ def agent_register(client=None):
                 'used its free allowance. The key works. Reuse an earlier '
                 f'key from this {who}, or buy credits to create inboxes.'
             )
-            body.update(purchase_block(unused_credits_nearby(subnet)))
+            body.update(purchase_block(unused_credits_nearby(subnet), pay_link(user)))
         return jsonify(body), 201
 
     except Exception as e:
