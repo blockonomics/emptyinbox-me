@@ -1,235 +1,27 @@
-/* Comparison and use-case pages. Layered on top of blog.css, which supplies
-   the article shell (.blog-article-page, .blog-body, .blog-cta and friends).
-   Only the pieces blog.css has no equivalent for live here. */
+/* Guides and comparisons, on top of blog.css. */
+.compare-page.blog-index-page { max-width: calc(var(--container-content) + 2 * var(--space-6)); }
 
-/* Wider than a blog post: comparison tables need the room. */
-.compare-page {
-  max-width: var(--container-content);
-}
+.hub-grid { list-style: none; margin: var(--space-10) 0 0; padding: 0; }
+.hub-card { position: relative; padding: var(--space-6) 0; border-top: 1px solid var(--color-border); }
+.hub-card h2 { margin: 0; font-size: 1.25rem; }
+.hub-card p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); }
+@media (min-width: 900px) { .hub-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--space-8); } .hub-card p { margin: 0; } }
 
-/* A page that opens with a sentence instead of a date. */
-.compare-page header > p:not(.post-meta) {
-  color: var(--color-text-secondary);
-  font-size: 1.05rem;
-  line-height: 1.7;
-  max-width: 62ch;
-}
+/* Tables may use more room than the text, and scroll in their own box. */
+.cmp-table-wrap { margin: var(--space-8) 0; overflow-x: auto; }
+@media (min-width: 1100px) { .cmp-table-wrap { margin-inline: -110px; } }
+.cmp-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.cmp-table-wide { min-width: 900px; font-size: var(--text-sm); }
+.cmp-table caption { caption-side: top; padding-bottom: var(--space-3); text-align: left; font-size: var(--text-sm); color: var(--color-text-muted); }
+.cmp-table th, .cmp-table td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.cmp-table-wide th, .cmp-table-wide td { padding-inline: var(--space-3); }
+.cmp-table thead th { border-top: 0; font-weight: 700; white-space: nowrap; }
+.cmp-table thead td { border-top: 0; }
+.cmp-table tbody th { font-weight: 500; color: var(--color-text-secondary); }
+.cmp-table .cmp-own { background: var(--color-bg-subtle); font-weight: 500; }
+.cmp-table thead .cmp-own { font-weight: 700; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.cmp-asof { font-size: var(--text-sm) !important; color: var(--color-text-muted); }
 
-/* A block meant to be pasted elsewhere. Wraps, because a prompt that runs off
-   the side of a phone cannot be read before it is copied. */
-.copyable {
-  position: relative;
-}
-
-.copyable pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  padding-right: 5rem;
-}
-
-.copyable button {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  padding: 0.3rem 0.7rem;
-  font: inherit;
-  font-size: 0.8rem;
-  color: var(--color-code-text);
-  background: transparent;
-  border: 1px solid var(--color-border-strong, var(--color-border));
-  border-radius: var(--radius-sm, 4px);
-  cursor: pointer;
-}
-
-.copyable button:hover {
-  border-color: var(--color-primary);
-}
-
-/* Hub pages */
-.hub-header {
-  margin-bottom: 3rem;
-}
-
-.hub-header h1 {
-  font-size: 2rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: var(--color-text-primary);
-}
-
-.hub-header p {
-  color: var(--color-text-secondary);
-  font-size: 1rem;
-  line-height: 1.7;
-  max-width: 62ch;
-}
-
-.hub-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.hub-card {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  padding: 1.25rem 1.35rem;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-}
-
-.hub-card:hover {
-  border-color: var(--color-primary-ring);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.hub-card h2 {
-  font-size: 1.05rem;
-  font-weight: 600;
-  margin: 0 0 0.4rem;
-  line-height: 1.35;
-}
-
-.hub-card h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.hub-card h2 a:hover {
-  color: var(--color-primary-darker);
-}
-
-.hub-card p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-}
-
-/* Comparison table. Wide content scrolls inside its own box rather than
-   pushing the page sideways on a phone. */
-.cmp-table-wrap {
-  overflow-x: auto;
-  margin: 1.75rem 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.cmp-table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 560px;
-  font-size: 0.9rem;
-}
-
-.cmp-table caption {
-  caption-side: top;
-  text-align: left;
-  padding: 0.9rem 1rem 0;
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-.cmp-table th,
-.cmp-table td {
-  padding: 0.7rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid var(--color-border);
-  vertical-align: top;
-  line-height: 1.55;
-}
-
-/* Six products: tighter cells keep the table inside the desktop column. */
-.cmp-table-wide th,
-.cmp-table-wide td {
-  padding-inline: 0.65rem;
-}
-
-.cmp-table thead th {
-  font-weight: 600;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-subtle);
-  white-space: nowrap;
-}
-
-.cmp-table tbody th {
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-.cmp-table tbody tr:last-child th,
-.cmp-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* The column describing our own product, so a reader scanning sideways does
-   not lose which one it is. */
-.cmp-table .cmp-own {
-  background: var(--color-primary-soft);
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-.cmp-table thead .cmp-own {
-  color: var(--color-primary-darker);
-  background: var(--color-primary-soft-strong);
-}
-
-/* Honest-limits box. Every comparison page carries one: the cases where the
-   other tool is the better pick. */
-.cmp-caveat {
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-text-muted);
-  background: var(--color-bg-subtle);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 1rem 1.25rem;
-  margin: 2rem 0;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.cmp-caveat strong {
-  display: block;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-secondary);
-  margin-bottom: 0.4rem;
-}
-
-.cmp-caveat ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-}
-
-/* Price-checked stamp. Competitor pricing drifts; the date says when this was
-   last verified so the page does not quietly become wrong. */
-.cmp-asof {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  margin: 0.5rem 0 0;
-}
-
-@media (max-width: 639px) {
-  .compare-page {
-    padding: 2rem 1rem 4rem;
-  }
-}
-
-/* One sentence under a guide's title saying what you end up with. */
-.guide-lead {
-  margin: var(--space-3) 0 0;
-  max-width: 56ch;
-  font-size: var(--text-xl);
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
+.cmp-caveat { margin: var(--space-8) 0; padding: var(--space-5) var(--space-6); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); }
+.cmp-caveat > strong { display: block; margin-bottom: var(--space-1); }
+.cmp-caveat ul { margin: var(--space-2) 0 0; }

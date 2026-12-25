@@ -1,4 +1,4 @@
-import { createElement } from "../../../utils/domHelpers.js";
+import { createElement } from "../../../utils/domHelpers.js?v=2";
 
 export function createIconButton(iconSvg, title, className = '') {
   const button = createElement('button', `${className}`, '');

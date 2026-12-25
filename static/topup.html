@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
   <!-- The page behind pay_link: an agent hands it to its user once, and it keeps
        working. A price is only fetched when the user picks one, so nothing on it
        goes stale. Bitcoin continues on pay.html. -->
@@ -12,148 +12,64 @@
   <!-- The link is what lets someone pay for this account. Do not pass it on. -->
   <meta name="referrer" content="no-referrer" />
   <title>Add inboxes — EmptyInbox</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="stylesheet" href="css/main.css?v=2" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--color-bg);
-      color: var(--color-text-primary);
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);   /* lets the card shrink below its content width */
-      justify-items: center;
-      align-items: center;
-      padding-block: clamp(1rem, 4vw, 3rem);
-      padding-inline: 1rem;
-    }
+    body { padding: 0 var(--space-4) var(--space-12); }
+    .brand { display: block; width: fit-content; margin: var(--space-8) auto var(--space-6); }
+    .brand svg { display: block; height: 28px; width: auto; --brand-ink: var(--color-text-primary); }
 
     .card {
+      flex: none;
       width: 100%;
-      max-width: 26rem;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: 1rem;
-      box-shadow: var(--shadow-lg);
+      max-width: 440px;
+      margin: 0 auto;
       padding: clamp(1.25rem, 5vw, 2rem);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--color-text-secondary);
-      font-size: 0.85rem;
-      text-decoration: none;
-      margin-bottom: 1.25rem;
-    }
-    .brand img { height: 1.5rem; width: 1.5rem; }
-
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(1.35rem, 4vw, 1.6rem);
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    .lede {
-      color: var(--color-text-secondary);
-      font-size: 0.95rem;
-      margin-top: 0.35rem;
-    }
+    h1 { margin: 0; font-size: 1.875rem; font-weight: 750; letter-spacing: -0.034em; line-height: 1.1; }
+    .lede { margin: var(--space-2) 0 0; color: var(--color-text-secondary); }
+    .lede:empty { display: none; }
 
     [hidden] { display: none !important; }
-    fieldset { border: 0; margin-top: 1.5rem; }
-    legend { font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 0.5rem; }
-    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-
+    fieldset { margin: var(--space-6) 0 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
     .option { position: relative; }
     .option input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .option span {
-      display: grid;
-      gap: 0.1rem;
-      padding: 0.7rem 0.75rem;
-      border: 1px solid var(--color-border);
-      border-radius: 0.6rem;
-      font-weight: 600;
-    }
-    .option small { font-weight: 400; font-size: 0.8rem; color: var(--color-text-secondary); }
-    .option input:checked + span { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
-    .option input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .option span { display: grid; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); font-weight: 600; }
+    .option small { font-size: var(--text-sm); font-weight: 400; color: var(--color-text-secondary); }
+    .option input:checked + span { border-color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+    .option input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .field { display: block; margin-top: var(--space-4); font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .field input { width: 100%; margin-top: var(--space-1); }
+    .main { margin-top: var(--space-6); }
+    #back, #again { margin-top: var(--space-3); }
 
-    .field { display: block; margin-top: 0.75rem; font-size: 0.85rem; color: var(--color-text-secondary); }
-    .field input {
-      display: block;
-      width: 100%;
-      margin-top: 0.3rem;
-      padding: 0.65rem 0.75rem;
-      font: inherit;
-      font-size: 1rem;                    /* below 16px iOS zooms the page in */
-      color: var(--color-text-primary);
-      background: var(--color-bg);
-      border: 1px solid var(--color-border);
-      border-radius: 0.6rem;
-    }
-
-    .main {
-      display: block;
-      width: 100%;
-      margin-top: 1.5rem;
-      padding: 0.8rem 1rem;
-      font: inherit;
-      font-weight: 600;
-      color: var(--color-text-inverse);
-      background: var(--color-primary);
-      border: 0;
-      border-radius: 0.6rem;
-      cursor: pointer;
-    }
-    .main:hover { background: var(--color-primary-dark); }
-    .main:disabled { opacity: 0.6; cursor: progress; }
-    .link { margin-top: 1rem; padding: 0; font: inherit; font-size: 0.85rem; color: var(--color-text-secondary); background: none; border: 0; text-decoration: underline; cursor: pointer; }
-
-    dl { margin-top: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-    dt { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    dd {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.15rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9rem;
-      overflow-wrap: anywhere;
-    }
-    dd span { flex: 1; min-width: 0; }
-
-    .copy {
-      flex: none;
-      font: inherit;
-      font-family: inherit;
-      font-size: 0.75rem;
-      padding: 0.25rem 0.55rem;
-      border-radius: 0.4rem;
-      border: 1px solid var(--color-border);
-      background: var(--color-bg-subtle);
-      color: var(--color-text-secondary);
-      cursor: pointer;
-    }
-    .copy:hover { color: var(--color-text-primary); }
+    dl { margin: var(--space-6) 0 0; }
+    dl > div { padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+    dt { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    dd { display: flex; align-items: center; gap: var(--space-4); margin: 0; }
+    dd span { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+    #amount { font-size: 1.125rem; font-weight: 700; }
 
     .status {
-      margin-top: 1.25rem;
-      padding: 0.75rem 1rem;
-      border-radius: 0.6rem;
-      font-size: 0.9rem;
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
+      font-weight: 500;
       line-height: 1.45;
       background: var(--color-warning-soft);
       color: var(--color-on-warning-soft);
     }
-    .status[data-state="credited"] { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
+    .status[data-state="credited"] { background: var(--color-success-soft); color: var(--color-on-success-soft); }
     .status[data-state="error"],
     .status[data-state="expired"] { background: var(--color-danger-soft); color: var(--color-on-danger-soft); }
 
-    .fine { margin-top: 1rem; font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.5; }
+    .fine { margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.5; }
     @media (prefers-reduced-motion: no-preference) {
       .status[data-state="waiting"]::before {
         content: "";
@@ -165,14 +81,13 @@
         vertical-align: middle;
         animation: pulse 1.4s ease-in-out infinite;
       }
-      @keyframes pulse { 50% { opacity: 0.25; } }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" />EmptyInbox</a>
+  <a class="brand" href="/"><svg width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg></a>
 
+  <main id="main" class="card">
     <h1 id="title">Loading…</h1>
     <p class="lede" id="lede"></p>
 
@@ -181,7 +96,7 @@
         <legend>How many inboxes</legend>
         <div class="options" id="amounts"></div>
         <label class="field" id="other" hidden>Whole dollars, <span id="range"></span>
-          <input id="usd" type="number" inputmode="numeric" step="1" />
+          <input class="form-input" id="usd" type="number" inputmode="numeric" step="1" />
         </label>
       </fieldset>
       <fieldset>
@@ -191,30 +106,30 @@
           <label class="option"><input type="radio" name="currency" value="USDT" /><span>USDT<small>on Ethereum</small></span></label>
         </div>
       </fieldset>
-      <button class="main" id="go">Continue</button>
+      <button class="main btn btn-primary btn-full" id="go">Continue</button>
     </form>
 
     <form id="usdt" hidden>
       <dl>
         <div>
           <dt>Send exactly</dt>
-          <dd><span><span id="amount"></span> USDT</span><button type="button" class="copy" data-copy="amount">Copy</button></dd>
+          <dd><span><span id="amount"></span> USDT</span><button type="button" class="copy btn btn-secondary btn-sm" data-copy="amount">Copy</button></dd>
         </div>
         <div>
           <dt>To this address, on Ethereum (ERC-20)</dt>
-          <dd><span id="address"></span><button type="button" class="copy" data-copy="address">Copy</button></dd>
+          <dd><span id="address"></span><button type="button" class="copy btn btn-secondary btn-sm" data-copy="address">Copy</button></dd>
         </div>
       </dl>
       <p class="fine">The last digits identify your payment, so the full amount has to arrive. From an exchange, make sure its fee is added on top and not taken out.</p>
       <label class="field">After sending, paste the transaction hash
-        <input id="txhash" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <input class="form-input" id="txhash" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false" />
       </label>
-      <button class="main" id="sent">I have sent it</button>
-      <button type="button" class="link" id="back">Choose something else</button>
+      <button class="main btn btn-primary btn-full" id="sent">I have sent it</button>
+      <button type="button" class="btn btn-secondary btn-full" id="back">Choose something else</button>
     </form>
 
     <p class="status" id="status" data-state="waiting" role="status" aria-live="polite" hidden></p>
-    <button type="button" class="link" id="again" hidden>Add more inboxes</button>
+    <button type="button" class="btn btn-secondary btn-full" id="again" hidden>Add more inboxes</button>
     <p class="fine" id="fine" hidden>One payment, no subscription. <span id="days"></span> Your wallet adds its own network fee.</p>
   </main>
 

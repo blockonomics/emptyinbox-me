@@ -1,158 +1,131 @@
-import { fetchUserData } from "../../../services/apiService.js";
-import {
-  NAV_LINKS,
-  ROUTES,
-  LOCAL_STORAGE_KEYS,
-} from "../../../utils/constants.js";
-import { clearAllAuthData } from "../../../utils/storage.js";
-import { renderLogoutButton } from "../../atoms/LogoutButton/index.js";
-import { createBrandLogo } from "../../atoms/BrandLogo/index.js";
+import { fetchUserData } from "../../../services/apiService.js?v=2";
+import { ROUTES } from "../../../utils/constants.js?v=2";
+import { clearAllAuthData, getIsLoggedIn } from "../../../utils/storage.js?v=2";
+import { renderLogoutButton } from "../../atoms/LogoutButton/index.js?v=2";
+import { createBrandLogo } from "../../atoms/BrandLogo/index.js?v=2";
 
-// In your navbar creation function
-export async function createNavbar() {
-  const navbar = document.createElement("navbar");
-  navbar.className = "site-navbar";
+const LINKS = [
+  { label: "Docs", href: ROUTES.API_DOCS },
+  { label: "Guides", href: ROUTES.USE_CASES },
+  { label: "Pricing", href: ROUTES.PRICING },
+];
 
-  const container = document.createElement("div");
-  container.className = "navbar-container";
-
-  // Logo section
-  const logoLink = document.createElement("a");
-  logoLink.href = ROUTES.HOME;
-  logoLink.className = "logo-link";
-
-  logoLink.appendChild(createBrandLogo("site-logo"));
-
-  // Mobile menu toggle
-  const navToggle = document.createElement("button");
-  navToggle.className = "nav-toggle";
-  navToggle.setAttribute("aria-label", "Toggle navigation menu");
-  navToggle.innerHTML = `
-    <span class="hamburger-line"></span>
-    <span class="hamburger-line"></span>
-    <span class="hamburger-line"></span>
-  `;
-
-  // Navigation
-  const nav = document.createElement("nav");
-  nav.className = "site-nav";
-  nav.setAttribute("aria-label", "Main navigation");
-
-  navToggle.onclick = () => {
-    nav.classList.toggle("nav-open");
-    navToggle.classList.toggle("nav-toggle-active");
-    document.body.classList.toggle("nav-open-body"); // Prevent scrolling
-  };
-
-  // Check auth before rendering nav links
-  const authStatus = await checkAuthStatus();
-  console.log(authStatus);
-
-  let linksToRender;
-  if (authStatus.isAuthenticated) {
-    // Logged in → show all except Login
-    linksToRender = NAV_LINKS.filter((link) => link.label !== "Login");
-  } else {
-    // Not logged in → show all except Inbox and Settings
-    linksToRender = NAV_LINKS.filter(
-      (link) => !["Inbox", "Settings"].includes(link.label)
-    );
+/**
+ * Pages ship the signed-out navbar as HTML, so it works before this runs and
+ * nothing moves when it does. A signed-in visitor gets the links swapped from
+ * the local flag at once; the server is asked afterwards.
+ */
+export function mountNavbar() {
+  let navbar = document.querySelector(".site-navbar");
+  if (!navbar) {
+    navbar = document.createElement("header");
+    navbar.className = "site-navbar";
+    navbar.appendChild(buildContainer());
+    document.body.prepend(navbar);
   }
 
-  linksToRender.forEach(({ label, href, external, className, icon }) => {
-    const link = document.createElement("a");
-    link.href = href;
-    link.className = `${className || "nav-link"}`;
+  const nav = navbar.querySelector(".site-nav");
+  const toggle = navbar.querySelector(".nav-toggle");
 
-    if (icon) {
-      const iconImg = document.createElement("img");
-      iconImg.src = icon;
-      iconImg.alt = `${label} icon`;
-      iconImg.className = "nav-icon";
-      link.appendChild(iconImg);
-    }
+  renderLinks(nav, Boolean(getIsLoggedIn()));
+  setupToggle(navbar, nav, toggle);
 
-    const textSpan = document.createElement("span");
-    textSpan.textContent = label;
-    link.appendChild(textSpan);
-
-    if (external) {
-      link.setAttribute("target", "_blank");
-      link.setAttribute("rel", "noopener noreferrer");
-    }
-
-    const currentPath = window.location.pathname;
-    const isActive = href === ROUTES.USE_CASES
-      ? currentPath.startsWith(ROUTES.USE_CASES)
-      : currentPath === href || currentPath === href.replace(/\.html$/, "");
-    if (isActive) link.classList.add("active");
-
-    link.onclick = () => {
-      nav.classList.remove("nav-open");
-      navToggle.classList.remove("nav-toggle-active");
-      document.body.classList.remove("nav-open-body");
-    };
-
-    nav.appendChild(link);
-  });
-
-  if (authStatus.isAuthenticated) {
-    nav.appendChild(renderLogoutButton());
+  if (getIsLoggedIn()) {
+    sessionEnded().then((ended) => {
+      if (!ended) return;
+      clearAllAuthData();
+      renderLinks(nav, false);
+    });
   }
-
-  container.appendChild(logoLink);
-  container.appendChild(navToggle);
-  container.appendChild(nav);
-  navbar.appendChild(container);
-
-  // Close menu when clicking outside
-  document.addEventListener("click", (e) => {
-    if (!navbar.contains(e.target) && nav.classList.contains("nav-open")) {
-      nav.classList.remove("nav-open");
-      navToggle.classList.remove("nav-toggle-active");
-      document.body.classList.remove("nav-open-body");
-    }
-  });
-
   return navbar;
 }
 
-// Add scroll effect to navbar
-window.addEventListener("scroll", () => {
-  const navbar = document.querySelector(".site-navbar");
-  if (window.scrollY > 50) {
-    navbar.classList.add("scrolled");
+function buildContainer() {
+  const container = document.createElement("div");
+  container.className = "navbar-container";
+
+  const logo = document.createElement("a");
+  logo.href = ROUTES.HOME;
+  logo.className = "logo-link";
+  logo.appendChild(createBrandLogo("site-logo"));
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "nav-toggle";
+  toggle.textContent = "Menu";
+
+  const nav = document.createElement("nav");
+  nav.className = "site-nav";
+  nav.id = "site-nav";
+  nav.setAttribute("aria-label", "Main");
+
+  container.append(logo, toggle, nav);
+  return container;
+}
+
+function renderLinks(nav, signedIn) {
+  const main = signedIn ? [{ label: "Inbox", href: ROUTES.INBOXES }, ...LINKS] : LINKS;
+  const end = document.createElement("div");
+  end.className = "nav-end";
+
+  if (signedIn) {
+    end.append(createLink({ label: "Settings", href: ROUTES.SETTINGS }), renderLogoutButton("btn btn-secondary btn-sm"));
   } else {
-    navbar.classList.remove("scrolled");
+    const cta = createLink({ label: "Sign up", href: ROUTES.LOGIN });
+    cta.className = "btn btn-primary btn-sm";
+    end.append(createLink({ label: "Log in", href: ROUTES.SIGN_IN }), cta);
   }
-});
+  nav.replaceChildren(...main.map(createLink), end);
+}
 
-async function checkAuthStatus() {
-  const isLoggedIn = localStorage.getItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN);
+function createLink({ label, href }) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.className = "nav-link";
+  link.textContent = label;
+  if (isCurrent(href)) link.setAttribute("aria-current", "page");
+  return link;
+}
 
-  if (!isLoggedIn) {
-    return { isAuthenticated: false };
-  }
+function isCurrent(href) {
+  const path = window.location.pathname;
+  if (href.includes("?")) return false;
+  // Section links stay lit on the pages inside them.
+  if (href.endsWith("/") && href !== ROUTES.HOME) return path.startsWith(href);
+  return path === href || path === href.replace(/\.html$/, "");
+}
 
-  try {
-    // Verify token with backend
-    const response = await fetchUserData();
+function setupToggle(navbar, nav, toggle) {
+  if (!toggle) return;
+  toggle.setAttribute("aria-controls", nav.id);
 
-    if (response?.user_id) {
-      return { isAuthenticated: true };
-    } else {
-      // Token is invalid, clear it
-      clearAllAuthData();
-      return { isAuthenticated: false };
+  const setOpen = (open) => {
+    nav.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close" : "Menu";
+  };
+  setOpen(false);
+
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("nav-open")));
+  nav.addEventListener("click", (e) => e.target.closest("a") && setOpen(false));
+  document.addEventListener("click", (e) => {
+    if (!navbar.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("nav-open")) {
+      setOpen(false);
+      toggle.focus();
     }
+  });
+}
+
+async function sessionEnded() {
+  try {
+    const user = await fetchUserData();
+    return !user?.user_id;
   } catch (error) {
-    console.error("Auth check failed:", error);
     // Only a 401 means the session is gone. A dropped connection or a server
     // error says nothing about it, so keep the user signed in.
-    if (error.status === 401) {
-      clearAllAuthData();
-      return { isAuthenticated: false };
-    }
-    return { isAuthenticated: true };
+    return error.status === 401;
   }
 }

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
   <title>API docs | EmptyInbox</title>
   <meta name="description" content="Create an email address, receive mail and read the code over a REST API or MCP. Every endpoint, with curl examples." />
   <link rel="canonical" href="https://emptyinbox.me/docs.html" />
@@ -36,108 +36,103 @@
     }
   }
   </script>
-  <!-- The two subsets actually used above the fold: Figtree for body text,
-       Jost for headings. Latin-ext and Poppins are left to load normally.
-       crossorigin is required even same-origin, or the preload is discarded. -->
-  <link rel="preload" href="/fonts/_Xms-HUzqDCFdgfMm4S9DQ.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="css/api-docs.css" />
-  <link rel="stylesheet" href="css/navbar.css" />
-  <link rel="stylesheet" href="css/footer.css" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/main.css?v=2" />
+  <link rel="stylesheet" href="css/api-docs.css?v=2" />
+  <link rel="stylesheet" href="css/navbar.css?v=2" />
+  <link rel="stylesheet" href="css/footer.css?v=2" />
+  <link rel="stylesheet" href="css/faq.css?v=2" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 </head>
 <body>
 
-  <!-- Static navbar — JS replaces after auth check -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-navbar">
     <div class="navbar-container">
       <a href="/" class="logo-link">
-        <svg class="site-logo" width="175" height="36" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+        <svg class="site-logo" width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
       </a>
-      <button class="nav-toggle" aria-label="Toggle navigation menu">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
-        <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="/docs.html" class="nav-link">Docs</a>
+        <a href="/use-cases/" class="nav-link">Guides</a>
+        <a href="/pricing.html" class="nav-link">Pricing</a>
+        <div class="nav-end">
+          <a href="/login.html?signin=1" class="nav-link">Log in</a>
+          <a href="/login.html" class="btn btn-primary btn-sm">Sign up</a>
+        </div>
       </nav>
     </div>
   </header>
 
   <div class="docs-wrapper">
 
+    <!-- Phones and tablets: opens the sidebar -->
+    <div class="docs-bar"><button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-expanded="false" aria-controls="docs-sidebar">Contents</button></div>
+
     <!-- Sidebar -->
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="API navigation">
       <div class="sidebar-inner">
-        <div class="sidebar-base-url">
-          <span class="sidebar-base-label">Base URL</span>
-          <code class="sidebar-base-code">emptyinbox.me/api</code>
-        </div>
-
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label="On this page">
           <div class="nav-group">
-            <span class="nav-group-label">Getting started</span>
-            <a href="#quick-start" class="nav-link">Quick start</a>
-            <a href="#authentication" class="nav-link">Authentication</a>
+            <span class="side-label">Get started</span>
+            <a href="#quick-start" class="side-link">Quick start</a>
+            <a href="#authentication" class="side-link">Authentication</a>
           </div>
           <div class="nav-group">
-            <span class="nav-group-label">Account</span>
-            <a href="#register" class="nav-link">
+            <span class="side-label">Account</span>
+            <a href="#register" class="side-link">
               <span class="nav-method nav-post">POST</span>/auth/register
             </a>
-            <a href="#auth-me" class="nav-link">
+            <a href="#auth-me" class="side-link">
               <span class="nav-method nav-get">GET</span>/auth/me
             </a>
           </div>
           <div class="nav-group">
-            <span class="nav-group-label">Inboxes</span>
-            <a href="#inbox-create" class="nav-link">
+            <span class="side-label">Inboxes</span>
+            <a href="#inbox-create" class="side-link">
               <span class="nav-method nav-post">POST</span>/inbox
             </a>
-            <a href="#inbox-list" class="nav-link">
+            <a href="#inbox-list" class="side-link">
               <span class="nav-method nav-get">GET</span>/inboxes
             </a>
           </div>
           <div class="nav-group">
-            <span class="nav-group-label">Messages</span>
-            <a href="#messages-list" class="nav-link">
+            <span class="side-label">Messages</span>
+            <a href="#messages-list" class="side-link">
               <span class="nav-method nav-get">GET</span>/messages
             </a>
-            <a href="#message-single" class="nav-link">
+            <a href="#message-single" class="side-link">
               <span class="nav-method nav-get">GET</span>/message/{msgid}
             </a>
           </div>
           <div class="nav-group">
-            <span class="nav-group-label">Payments</span>
-            <a href="#buy" class="nav-link">
+            <span class="side-label">Payments</span>
+            <a href="#buy" class="side-link">
               <span class="nav-method nav-post">POST</span>/buy
             </a>
-            <a href="#payments-bundles" class="nav-link">
+            <a href="#payments-bundles" class="side-link">
               <span class="nav-method nav-get">GET</span>/payments/bundles
             </a>
-            <a href="#payments-quote" class="nav-link">
+            <a href="#payments-quote" class="side-link">
               <span class="nav-method nav-post">POST</span>/payments/quote
             </a>
-            <a href="#payments-status" class="nav-link">
+            <a href="#payments-status" class="side-link">
               <span class="nav-method nav-get">GET</span>/payments/status/{address}
             </a>
           </div>
           <div class="nav-group">
-            <span class="nav-group-label">Support</span>
-            <a href="#feedback" class="nav-link">
+            <span class="side-label">Support</span>
+            <a href="#feedback" class="side-link">
               <span class="nav-method nav-post">POST</span>/feedback
             </a>
           </div>
           <div class="nav-group">
-            <span class="nav-group-label">Reference</span>
-            <a href="#error-codes" class="nav-link">Error codes</a>
-            <a href="#limits" class="nav-link">Limits</a>
-            <a href="#guides" class="nav-link">Guides</a>
+            <span class="side-label">Reference</span>
+            <a href="#error-codes" class="side-link">Error codes</a>
+            <a href="#limits" class="side-link">Limits</a>
+            <a href="#guides" class="side-link">Guides</a>
           </div>
         </nav>
 
@@ -155,23 +150,21 @@
     <!-- Mobile overlay -->
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-    <!-- Mobile toggle -->
-    <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Open navigation">
-      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M3 5h14M3 10h14M3 15h14"/>
-      </svg>
-    </button>
-
     <!-- Main content -->
-    <main class="docs-content">
+    <main id="main" class="docs-content">
 
       <!-- Hero -->
       <header class="docs-hero" id="top">
         <h1>API docs</h1>
         <p>Create an address, receive mail, read the code. It does not send email.</p>
-        <div class="hero-base-url">
-          <span class="hero-base-label">Base URL</span>
-          <code>https://emptyinbox.me/api</code>
+        <p class="docs-base">Base URL <code>https://emptyinbox.me/api</code></p>
+
+        <div class="docs-key" id="docs-key">
+          <div>
+            <strong id="docs-key-title">Put your key in the samples</strong>
+            <p id="docs-key-text">Every sample on this page says <code>YOUR_API_KEY</code>. Get a key and they are ready to paste.</p>
+          </div>
+          <div id="docs-key-slot"><button type="button" class="btn btn-primary" id="docs-key-btn">Get an API key</button></div>
         </div>
       </header>
 
@@ -181,48 +174,30 @@
 
         <div class="info-block">
           <h3>With curl</h3>
-          <div class="code-block">
-            <div class="code-header">
-              <span class="code-lang">curl</span>
-              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-            </div>
-            <pre><code># 1. Get a key. Do this once and keep it.
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code># 1. Get a key. Do this once and keep it.
 curl -X POST https://emptyinbox.me/api/auth/register
 
 # 2. Create an address
 curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer YOUR_API_KEY"
 
 # 3. Read its mail. Waits up to 30 seconds. Repeat until the email arrives.
-curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-          </div>
+curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
           <p>Each message has the <code>code</code> and the confirmation link, <code>action_url</code>, already picked out.</p>
         </div>
 
         <div class="info-block">
           <h3 id="mcp">With an AI agent</h3>
           <p>Claude Code:</p>
-          <div class="code-block">
-            <div class="code-header">
-              <span class="code-lang">shell</span>
-              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-            </div>
-            <pre><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre>
-          </div>
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
           <p>Cursor and other MCP clients:</p>
-          <div class="code-block">
-            <div class="code-header">
-              <span class="code-lang">json</span>
-              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-            </div>
-            <pre><code>{
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "mcpServers": {
     "emptyinbox": {
       "command": "npx",
       "args": ["-y", "emptyinbox-mcp@latest"]
     }
   }
-}</code></pre>
-          </div>
+}</code></pre></div>
           <p>No key needed: it makes its own account on first use. Without Node, connect to <code>https://emptyinbox.me/api/mcp</code> and send your key in an <code>Authorization: Bearer</code> header. <a href="/agents.html">More for coding agents</a>. Agents that read docs can use <a href="/llms.txt">llms.txt</a>.</p>
         </div>
       </section>
@@ -233,13 +208,7 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" -H "Authoriz
 
         <div class="info-block">
           <p>Send your key with every request:</p>
-          <div class="code-block">
-            <div class="code-header">
-              <span class="code-lang">http</span>
-              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-            </div>
-            <pre><code>Authorization: Bearer YOUR_API_KEY</code></pre>
-          </div>
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>Authorization: Bearer YOUR_API_KEY</code></pre></div>
           <p>Get a key from <a href="#register"><code>POST /auth/register</code></a>. If you use the web inbox, your key is in <a href="/settings.html">Settings</a>.</p>
         </div>
       </section>
@@ -251,15 +220,16 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" -H "Authoriz
         <div class="endpoint" id="register">
           <div class="endpoint-header">
             <span class="endpoint-method method-post">POST</span>
-            <code class="endpoint-path">/auth/register</code>
+            <h3 class="endpoint-path"><code>/auth/register</code></h3>
             <span class="endpoint-tag">No auth required</span>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Creates an account and returns its API key. The key is the account, so keep it and reuse it.</p>
             <p class="endpoint-description">New accounts get 5 free inboxes. They get fewer, or none, when one network or tool registers many accounts, so read <code>inbox_quota</code> in the response. A key with 0 still works, but its free inboxes never refill. Buy more, or use an older key that has some left.</p>
 
             <h4>Headers</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Header</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
                 <tr>
@@ -269,10 +239,10 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" -H "Authoriz
                   <td>Your agent, framework or tool, up to 64 chars, e.g. <code>langchain-agent/0.3</code>. It tells us which integrations to support. A client that registers many accounts in a day gets no free inboxes on new ones.</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
 
             <h4>Request body</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
                 <tr>
@@ -282,16 +252,12 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" -H "Authoriz
                   <td>3–32 chars, letters/numbers/hyphens/underscores. Omit it, or send an empty body, and one is allocated for you.</td>
                 </tr>
               </tbody>
-            </table>
-
+            </table></div>
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code># Simplest form: the server picks the username
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code># Simplest form: the server picks the username
 curl -X POST "https://emptyinbox.me/api/auth/register" \
   -H "Content-Type: application/json" \
   -H "X-Client: my-agent/1.0" -d '{}'
@@ -299,29 +265,22 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
 # Or choose your own
 curl -X POST "https://emptyinbox.me/api/auth/register" \
   -H "Content-Type: application/json" \
-  -d '{"username": "my-agent"}'</code></pre>
-              </div>
+  -d '{"username": "my-agent"}'</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-201">201 Created</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "api_key": "3f9c1a2b...",
   "username": "my-agent",
   "inbox_quota": 5,
   ...
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-400">400 Bad Request</span> — Invalid username</p>
               <p><span class="status-code status-409">409 Conflict</span> — Username already taken</p>
               <p><span class="status-code status-429">429 Too Many Requests</span> — Too many accounts from this network. A key you already hold still works.</p>
               <p class="endpoint-description">With no free inboxes you still get <span class="status-code status-201">201</span>, with <code>inbox_quota</code> 0 and a <code>message</code> saying why.</p>
+            </div>
             </div>
           </div>
         </div>
@@ -329,37 +288,27 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="endpoint" id="auth-me">
           <div class="endpoint-header">
             <span class="endpoint-method method-get">GET</span>
-            <code class="endpoint-path">/auth/me</code>
+            <h3 class="endpoint-path"><code>/auth/me</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Returns your account. <code>inbox_quota</code> is how many inboxes you can still create. The reply includes your API key, so do not log it.</p>
-
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl "https://emptyinbox.me/api/auth/me" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/auth/me" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-200">200 OK</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "username": "my-agent",
   "inbox_quota": 5,
   ...
-}</code></pre>
-              </div>
+}</code></pre></div>
+            </div>
             </div>
           </div>
         </div>
@@ -372,34 +321,24 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="endpoint" id="inbox-create">
           <div class="endpoint-header">
             <span class="endpoint-method method-post">POST</span>
-            <code class="endpoint-path">/inbox</code>
+            <h3 class="endpoint-path"><code>/inbox</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Creates an address and returns it as plain text, or as JSON with <code>?format=json</code>. It receives mail for <strong>30 days</strong>, so do not use it for an account you want to keep.</p>
-
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl -X POST "https://emptyinbox.me/api/inbox" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/inbox" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-201">201 Created</span> — Returns the email address as plain text</p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">text</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>clever.sunny.butterfly@emptyinbox.me</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>clever.sunny.butterfly@emptyinbox.me</code></pre></div>
               <p><span class="status-code status-402">402 Payment Required</span> — No inboxes left; body carries <code>bundles_url</code> and <code>quote_url</code></p>
+            </div>
             </div>
           </div>
         </div>
@@ -407,32 +346,22 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="endpoint" id="inbox-list">
           <div class="endpoint-header">
             <span class="endpoint-method method-get">GET</span>
-            <code class="endpoint-path">/inboxes</code>
+            <h3 class="endpoint-path"><code>/inboxes</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Returns all inboxes on this account, newest first. <code>expires_at</code> is <code>null</code> only for older inboxes that never expire; <code>expired</code> inboxes no longer receive mail.</p>
-
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl "https://emptyinbox.me/api/inboxes" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/inboxes" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-200">200 OK</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>[
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>[
   {
     "inbox": "clever.sunny.butterfly@emptyinbox.me",
     "created_at": "2026-10-01T10:00:00",
@@ -447,8 +376,8 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
     "permanent": true,
     "expired": false
   }
-]</code></pre>
-              </div>
+]</code></pre></div>
+            </div>
             </div>
           </div>
         </div>
@@ -461,13 +390,14 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="endpoint" id="messages-list">
           <div class="endpoint-header">
             <span class="endpoint-method method-get">GET</span>
-            <code class="endpoint-path">/messages</code>
+            <h3 class="endpoint-path"><code>/messages</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Returns messages, newest first. Pass <code>inbox</code> to get one address only. With <code>wait=30</code> it answers when mail arrives, or with an empty list after 30 seconds. Messages are deleted after 7 days.</p>
 
             <h4>Query parameters</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
                 <tr>
@@ -513,46 +443,37 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <td>Include <code>text</code>, <code>text_body</code> and <code>html_body</code>. Default <code>true</code></td>
                 </tr>
               </tbody>
-            </table>
-
-            <div class="response-example">
-              <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl "https://emptyinbox.me/api/messages?inbox=clever.sunny.butterfly@emptyinbox.me&amp;wait=30" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
-            </div>
+            </table></div>
 
             <h4>Response fields (per message)</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
               <tbody>
                 <tr><td><code>id</code></td><td>string</td><td>Unique message identifier</td></tr>
                 <tr><td><code>inbox</code></td><td>string</td><td>Email address that received the message</td></tr>
                 <tr><td><code>subject</code></td><td>string</td><td>Email subject line</td></tr>
-                <tr><td><code>sender</code></td><td>string</td><td>Sender email address</td></tr>
-                <tr><td><code>timestamp</code></td><td>integer</td><td>Unix timestamp</td></tr>
-                <tr><td><code>code</code></td><td>string or null</td><td>One-time code found in the message</td></tr>
+                <tr><td><code>sender</code></td><td>string</td><td>The From header as sent, e.g. <code>Acme &lt;no-reply@acme.dev&gt;</code></td></tr>
+                <tr><td><code>from_email</code></td><td>string</td><td>Sender address on its own. The name is in <code>from_name</code></td></tr>
+                <tr><td><code>timestamp</code></td><td>integer</td><td>Unix timestamp. <code>received_at</code> has the same time as ISO 8601</td></tr>
+                <tr><td><code>type</code></td><td>string</td><td><code>verification</code>, <code>password_reset</code>, <code>login_link</code> or <code>general</code></td></tr>
+                <tr><td><code>code</code></td><td>string or null</td><td>Most likely one-time code. Every candidate is in <code>codes</code></td></tr>
                 <tr><td><code>action_url</code></td><td>string or null</td><td>The link to click, such as a verification link</td></tr>
                 <tr><td><code>links</code></td><td>array</td><td>Links found in the message</td></tr>
                 <tr><td><code>text</code></td><td>string</td><td>Readable text, taken from the HTML when there is no plain text part</td></tr>
                 <tr><td><code>text_body</code></td><td>string</td><td>Plain text body</td></tr>
                 <tr><td><code>html_body</code></td><td>string</td><td>HTML body</td></tr>
               </tbody>
-            </table>
-
+            </table></div>
+            </div>
+            <div class="ep-code">
+            <div class="response-example">
+              <h4>Example request</h4>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/messages?inbox=clever.sunny.butterfly@emptyinbox.me&amp;wait=30" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
+            </div>
             <div class="response-example">
               <h4>Example response</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>[
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>[
   {
     "id": "a1b2c3d4",
     "inbox": "clever.sunny.butterfly@emptyinbox.me",
@@ -566,8 +487,8 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
     "text_body": "Your verification code is 482910",
     "html_body": "&lt;p&gt;Your verification code is &lt;strong&gt;482910&lt;/strong&gt;&lt;/p&gt;"
   }
-]</code></pre>
-              </div>
+]</code></pre></div>
+            </div>
             </div>
           </div>
         </div>
@@ -575,13 +496,14 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="endpoint" id="message-single">
           <div class="endpoint-header">
             <span class="endpoint-method method-get">GET</span>
-            <code class="endpoint-path">/message/{msgid}</code>
+            <h3 class="endpoint-path"><code>/message/{msgid}</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Returns one message with the same fields as <code>GET /messages</code>, plus <code>headers</code>. Add <code>?format=text</code> to get plain text.</p>
 
             <h4>Path parameters</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
                 <tr>
@@ -591,28 +513,17 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <td>Message ID from <code>GET /messages</code></td>
                 </tr>
               </tbody>
-            </table>
-
+            </table></div>
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl "https://emptyinbox.me/api/message/a1b2c3d4" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/message/a1b2c3d4" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Example response</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "id": "a1b2c3d4",
   "inbox": "clever.sunny.butterfly@emptyinbox.me",
   "subject": "Confirm your email address",
@@ -624,9 +535,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
     "Date": "Mon, 1 Jan 2024 10:00:00 +0000"
   },
   ...
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-404">404 Not Found</span> — Message not found</p>
+            </div>
             </div>
           </div>
         </div>
@@ -640,13 +551,15 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="endpoint" id="buy">
           <div class="endpoint-header">
             <span class="endpoint-method method-post">POST</span>
-            <code class="endpoint-path">/buy</code>
+            <h3 class="endpoint-path"><code>/buy</code></h3>
+            <span class="endpoint-tag">API key optional</span>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">A purchase in one exchange, with or without an account. Send <code>usd</code> and get a <code>402</code> with an API key, an <code>order</code>, and where to pay. Pay, then send the request under <code>then</code>: it waits up to 30 seconds and answers <code>200</code> with a receipt, or <code>402</code> again.</p>
+            <div class="ep-main">
+            <p class="endpoint-description">For an agent with its own wallet. Send <code>usd</code> and get a <code>402</code> with an API key, an <code>order</code> and where to pay. Pay, then send the request under <code>then</code>. It waits up to 30 seconds and answers <code>200</code> with a receipt, or <code>402</code> again.</p>
 
             <h4>Body parameters</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
                 <tr><td><code>usd</code></td><td>integer</td><td><span class="param-optional">Optional</span></td><td>Whole dollars, 1 to 100. Default 5. 20 inboxes per dollar</td></tr>
@@ -655,31 +568,58 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                 <tr><td><code>txhash</code></td><td>string</td><td><span class="param-optional">Optional</span></td><td>With <code>order</code>, for USDT: the transaction that paid it</td></tr>
                 <tr><td><code>new</code></td><td>boolean</td><td><span class="param-optional">Optional</span></td><td><code>true</code> places another order while an earlier payment is still on its way. Without it you get the earlier order back</td></tr>
               </tbody>
-            </table>
+            </table></div>
 
-            <div class="response-example">
-              <h4>Payment status in a 402</h4>
-              <table class="parameter-table">
-                <thead><tr><th>Status</th><th>What to do</th></tr></thead>
-                <tbody>
+            <h4><code>payment_status</code> in a 402</h4>
+            <div class="table-wrap"><table class="parameter-table">
+              <thead><tr><th>Status</th><th>What to do</th></tr></thead>
+              <tbody>
                   <tr><td><code>not_seen</code></td><td>Pay the amount in this answer, unless you already did. A Bitcoin price is refreshed when it expires, so always read the latest amount</td></tr>
                   <tr><td><code>submitted</code></td><td>USDT: watching your transaction. Do not pay again, repeat the request</td></tr>
                   <tr><td><code>seen</code></td><td>Bitcoin: on its way, or short of the full amount. Do not pay again, repeat the request</td></tr>
                   <tr><td><code>expired</code></td><td>Do not pay this order. The message says how to go on</td></tr>
                 </tbody>
-              </table>
-              <p><span class="status-code status-409">409 Conflict</span> &mdash; <code>payment_reversed</code>: the payment never confirmed and its inboxes were taken back</p>
+            </table></div>
+            <p><span class="status-code status-409">409 Conflict</span> &mdash; <code>payment_reversed</code>: the payment never confirmed and its inboxes were taken back</p>
               <p><span class="status-code status-429">429 Too Many Requests</span> &mdash; too many unpaid orders on this account or network</p>
-            </div>
 
             <h4 id="x402">With an x402 client</h4>
             <p>The same 402 carries its terms in the <code>PAYMENT-REQUIRED</code> header that <a href="https://www.x402.org/" target="_blank" rel="noopener noreferrer">x402</a> clients read. x402 has no standard Bitcoin method yet, so stock wallets that pay in USDC will not work here. If your agent has a Bitcoin wallet, this adapter connects it:</p>
-            <div class="code-block">
-              <div class="code-header">
-                <span class="code-lang">js</span>
-                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-              </div>
-              <pre><code id="x402-adapter">import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
+            <p>If it fails after the wallet has sent, do not run it again. Send the saved key and order to <code>/buy</code>.</p>
+            </div>
+            <div class="ep-code">
+            <div class="response-example">
+              <h4>Example request</h4>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/buy" \
+  -H "Content-Type: application/json" \
+  -d '{"usd": 5}'</code></pre></div>
+            </div>
+            <div class="response-example">
+              <h4>Response</h4>
+              <p><span class="status-code status-402">402 Payment Required</span></p>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
+  "api_key": "...",
+  "order": "bc1qexampleaddress",
+  "payment_status": "not_seen",
+  "usd": 5,
+  "inboxes": 100,
+  "pay": {
+    "currency": "BTC",
+    "address": "bc1qexampleaddress",
+    "amount": "0.00005300",
+    "expires_at": "2026-09-09T12:05:00Z",
+    ...
+  },
+  "then": {
+    "request": "POST https://emptyinbox.me/api/buy",
+    "body": { "order": "bc1qexampleaddress" },
+    ...
+  }
+}</code></pre></div>
+            </div>
+            <div class="response-example">
+              <h4>x402 adapter</h4>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code id="x402-adapter">import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
 
 // Yours to supply:
 //   wallet.send(address, satoshis) returns the transaction id
@@ -705,40 +645,30 @@ const response = await payingFetch("https://emptyinbox.me/api/buy", {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ usd: 5 }),
 });
-const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ... }</code></pre>
+const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ... }</code></pre></div>
             </div>
-            <p>If this fails after the wallet has sent, do not run it again. Send the saved key and order to <code>/api/buy</code> as above.</p>
+            </div>
           </div>
         </div>
 
         <div class="endpoint" id="payments-bundles">
           <div class="endpoint-header">
             <span class="endpoint-method method-get">GET</span>
-            <code class="endpoint-path">/payments/bundles</code>
+            <h3 class="endpoint-path"><code>/payments/bundles</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">The price: $5 for 100 inboxes. No authentication required.</p>
-
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl "https://emptyinbox.me/api/payments/bundles"</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/payments/bundles"</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-200">200 OK</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "currency": "USD",
   "credits_per_usd": 20,
   "default": "starter",
@@ -747,12 +677,12 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
   ],
   "pricing": "$5 for 100 inboxes",
   "custom": {
-    "min_usd": 5,
+    "min_usd": 1,
     "max_usd": 100,
     "note": "Need more at once? Pass a larger usd, at the same rate."
   }
-}</code></pre>
-              </div>
+}</code></pre></div>
+            </div>
             </div>
           </div>
         </div>
@@ -760,34 +690,24 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
         <div class="endpoint" id="payments-quote">
           <div class="endpoint-header">
             <span class="endpoint-method method-post">POST</span>
-            <code class="endpoint-path">/payments/quote</code>
+            <h3 class="endpoint-path"><code>/payments/quote</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Returns a Bitcoin address and the exact amount to send. <code>usd</code> is a whole number up to 100; 5 buys 100 inboxes. Pay before <code>expires_at</code>, 5 to 15 minutes away, or ask again; that is safe, and you only pay one quote. No wallet of your own? Give the person paying the <code>pay_url</code>, a page with a QR code.</p>
-
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl -X POST "https://emptyinbox.me/api/payments/quote" \
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/payments/quote" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"usd": 5}'</code></pre>
-              </div>
+  -d '{"usd": 5}'</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-201">201 Created</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "how_to_pay": "If you control a Bitcoin wallet and your user has approved the spend, send exactly 0.00005300 BTC to bc1qexampleaddress (or pay the bip21 URI). Otherwise give your user pay_url: a page with a QR code for any wallet. Then poll status_url with the same Authorization header; quota is credited as soon as the payment is seen.",
   "address": "bc1qexampleaddress",
   "bundle": "custom",
@@ -799,9 +719,9 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
   "pay_url": "https://emptyinbox.me/pay.html?address=bc1qexampleaddress",
   "expires_at": "2026-09-09T12:15:00Z",
   "status_url": "https://emptyinbox.me/api/payments/status/bc1qexampleaddress"
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-409">409 Conflict</span> &mdash; a previous payment is still awaiting confirmation</p>
+            </div>
             </div>
           </div>
         </div>
@@ -809,32 +729,22 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
         <div class="endpoint" id="payments-status">
           <div class="endpoint-header">
             <span class="endpoint-method method-get">GET</span>
-            <code class="endpoint-path">/payments/status/{address}</code>
+            <h3 class="endpoint-path"><code>/payments/status/{address}</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Call this until <code>quota_credited</code> is true. Your inboxes are ready then, even if <code>settled</code> is still false. <code>revoked</code> means the payment never confirmed within 6 hours and the inboxes were taken back.</p>
-
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl "https://emptyinbox.me/api/payments/status/bc1qexampleaddress" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/payments/status/bc1qexampleaddress" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-200">200 OK</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "address": "bc1qexampleaddress",
   "status": 0,
   "expected_satoshis": 5300,
@@ -845,9 +755,9 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
   "revoked": false,
   "txid": "aed36253434b90e45ded86ccf1729f5d",
   "expires_at": "2026-09-09T12:15:00Z"
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-404">404 Not Found</span> &mdash; no such quote for this account</p>
+            </div>
             </div>
           </div>
         </div>
@@ -860,13 +770,14 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
         <div class="endpoint" id="feedback">
           <div class="endpoint-header">
             <span class="endpoint-method method-post">POST</span>
-            <code class="endpoint-path">/feedback</code>
+            <h3 class="endpoint-path"><code>/feedback</code></h3>
           </div>
           <div class="endpoint-body">
+            <div class="ep-main">
             <p class="endpoint-description">Tell us about a bug, a stuck payment, unclear docs or a missing feature. A person reads every report, and agents can send them too (MCP: <code>report_issue</code>). The key is optional. Do not include passwords, codes or email contents.</p>
 
             <h4>Request body</h4>
-            <table class="parameter-table">
+            <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
                 <tr>
@@ -906,38 +817,27 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
                   <td>Email for a reply, only if you want one.</td>
                 </tr>
               </tbody>
-            </table>
-
+            </table></div>
+            </div>
+            <div class="ep-code">
             <div class="response-example">
               <h4>Example request</h4>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">curl</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>curl -X POST "https://emptyinbox.me/api/feedback" \
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/feedback" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"category": "payment", "tool": "buy_quota", "message": "User has no Bitcoin wallet and wanted to pay by card"}'</code></pre>
-              </div>
+  -d '{"category": "payment", "tool": "buy_quota", "message": "User has no Bitcoin wallet and wanted to pay by card"}'</code></pre></div>
             </div>
-
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-201">201 Created</span></p>
-              <div class="code-block">
-                <div class="code-header">
-                  <span class="code-lang">json</span>
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-                <pre><code>{
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "id": "fb_3f9c1a2b7d04",
   "status": "received",
   "message": "Thanks. A human reads every report. Include \"contact\" if you want a reply."
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-400">400 Bad Request</span> — Missing or too short <code>message</code></p>
               <p><span class="status-code status-429">429 Too Many Requests</span> — More than 10 reports from one address in an hour</p>
+            </div>
             </div>
           </div>
         </div>
@@ -946,7 +846,7 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
       <!-- Error codes -->
       <section class="docs-section" id="error-codes">
         <h2>Error codes</h2>
-        <table class="parameter-table">
+        <div class="table-wrap"><table class="parameter-table">
           <thead><tr><th>Status</th><th>Description</th><th>Common Causes</th></tr></thead>
           <tbody>
             <tr>
@@ -975,7 +875,7 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
               <td>Extreme registration volume from one network (200 accounts in 24 hours), or too many unpaid orders</td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <!-- Limits -->
@@ -1010,28 +910,35 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
     </main>
   </div>
 
-  <!-- Static footer — JS replaces after load -->
   <footer class="site-footer">
     <div class="footer-container">
       <div class="footer-content">
         <div class="footer-brand">
           <a href="/" class="footer-logo-link">
-            <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+            <svg class="footer-logo" width="150" height="26" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
           </a>
           <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
-          <h3 class="footer-section-title">Product</h3>
-          <nav class="footer-nav">
-            <a href="/pricing.html" class="footer-link">Pricing</a>
+          <h2 class="footer-section-title">Product</h2>
+          <nav class="footer-nav" aria-label="Product">
             <a href="/docs.html" class="footer-link">Docs</a>
-            <a href="/use-cases/" class="footer-link">Guides</a>
+            <a href="/pricing.html" class="footer-link">Pricing</a>
+            <a href="/openapi.yaml" class="footer-link">OpenAPI file</a>
+          </nav>
+        </div>
+        <div class="footer-links">
+          <h2 class="footer-section-title">Guides</h2>
+          <nav class="footer-nav" aria-label="Guides">
+            <a href="/use-cases/playwright-email-testing.html" class="footer-link">Playwright</a>
+            <a href="/use-cases/cypress-email-testing.html" class="footer-link">Cypress</a>
+            <a href="/use-cases/" class="footer-link">All guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>
-        <div class="footer-connect">
-          <h3 class="footer-section-title">Company</h3>
-          <nav class="footer-nav">
+        <div class="footer-links">
+          <h2 class="footer-section-title">Company</h2>
+          <nav class="footer-nav" aria-label="Company">
             <a href="/about.html" class="footer-link">About</a>
             <a href="/blog/" class="footer-link">Blog</a>
             <a href="https://github.com/blockonomics/emptyinbox-me" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1039,7 +946,7 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="footer-copyright">&copy; 2026 EmptyInbox.me. All rights reserved.</p>
+        <p class="footer-copyright">&copy; 2026 EmptyInbox.me</p>
         <div class="footer-meta">
           <a href="/privacy.html" class="footer-meta-link">Privacy</a>
           <a href="/terms.html" class="footer-meta-link">Terms</a>
@@ -1048,53 +955,6 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
     </div>
   </footer>
 
-  <script type="module" src="main.js"></script>
-  <script>
-    function copyCode(btn) {
-      const code = btn.closest('.code-block').querySelector('code');
-      const text = code ? code.innerText.trim() : '';
-      navigator.clipboard.writeText(text).then(() => {
-        btn.textContent = 'Copied!';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
-      }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Copy', 2000);
-      });
-    }
-
-    // Active sidebar link tracking
-    const navLinks = document.querySelectorAll('.sidebar-nav .nav-link[href^="#"]');
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navLinks.forEach(l => l.classList.remove('active'));
-          const active = document.querySelector(`.sidebar-nav [href="#${entry.target.id}"]`);
-          if (active) active.classList.add('active');
-        }
-      });
-    }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
-
-    document.querySelectorAll('.docs-section[id], .endpoint[id]').forEach(el => sectionObserver.observe(el));
-
-    // Mobile sidebar
-    const toggle  = document.getElementById('sidebar-toggle');
-    const sidebar = document.getElementById('docs-sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
-
-    function openSidebar()  { sidebar.classList.add('open');    overlay.classList.add('active');    document.body.style.overflow = 'hidden'; }
-    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('active'); document.body.style.overflow = ''; }
-
-    toggle?.addEventListener('click', openSidebar);
-    overlay?.addEventListener('click', closeSidebar);
-    navLinks.forEach(l => l.addEventListener('click', () => { if (window.innerWidth < 768) closeSidebar(); }));
-  </script>
+  <script type="module" src="main.js?v=2"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
   <title>EmptyInbox: disposable email inboxes with an API</title>
   <meta name="description" content="Create an email address, receive mail, read the code. From a browser, a REST API or an AI agent. 5 inboxes free, then $5 for 100." />
   <link rel="canonical" href="https://emptyinbox.me/" />
@@ -72,161 +72,217 @@
     ]
   }
   </script>
-  <!-- The two subsets actually used above the fold: Figtree for body text,
-       Jost for headings. Latin-ext and Poppins are left to load normally.
-       crossorigin is required even same-origin, or the preload is discarded. -->
-  <link rel="preload" href="/fonts/_Xms-HUzqDCFdgfMm4S9DQ.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="css/navbar.css" />
-  <link rel="stylesheet" href="css/footer.css" />
-  <link rel="stylesheet" href="css/home.css" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/main.css?v=2" />
+  <link rel="stylesheet" href="css/navbar.css?v=2" />
+  <link rel="stylesheet" href="css/footer.css?v=2" />
+  <link rel="stylesheet" href="css/home.css?v=2" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 </head>
 <body>
 
-  <!-- Static navbar — JS replaces after auth check -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-navbar">
     <div class="navbar-container">
       <a href="/" class="logo-link">
-        <svg class="site-logo" width="175" height="36" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+        <svg class="site-logo" width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
       </a>
-      <button class="nav-toggle" aria-label="Toggle navigation menu">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
-        <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="/docs.html" class="nav-link">Docs</a>
+        <a href="/use-cases/" class="nav-link">Guides</a>
+        <a href="/pricing.html" class="nav-link">Pricing</a>
+        <div class="nav-end">
+          <a href="/login.html?signin=1" class="nav-link">Log in</a>
+          <a href="/login.html" class="btn btn-primary btn-sm">Sign up</a>
+        </div>
       </nav>
     </div>
   </header>
 
-  <main class="home">
+  <main id="main">
 
-    <!-- What it is, what it does and what it costs, all on the first screen. -->
-    <section class="home-top">
-      <div class="home-pitch">
-        <h1>Disposable email inboxes with an API</h1>
-        <p class="home-lead">For signup tests, AI agents, and any site that asks you to confirm an email address.</p>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <h1>Disposable email inboxes with an API</h1>
+          <p class="hero-lede">For signup tests, AI agents, and any site that asks you to confirm an email address.</p>
 
-        <table class="home-price">
-          <caption class="visually-hidden">Price</caption>
-          <tbody>
-            <tr><th scope="row">Free</th><td>5 inboxes</td></tr>
-            <tr><th scope="row">$5</th><td>100 inboxes</td></tr>
-          </tbody>
-        </table>
-        <p class="home-terms">Each inbox is one email address that works for 30 days.<br>One payment in Bitcoin or USDT, no subscription.</p>
-
-        <div class="home-cta">
-          <a href="/login.html" class="btn btn-primary">Get 5 free inboxes</a>
-          <a href="/docs.html" class="btn btn-secondary">Read the docs</a>
+          <div id="instant-key-slot" class="key-slot">
+            <div class="hero-actions">
+              <button type="button" id="instant-key" class="btn btn-primary btn-lg">Get an API key</button>
+              <a href="/docs.html" class="btn btn-secondary btn-lg">Read the docs</a>
+            </div>
+            <p class="hero-fine" id="key-fine">The key appears here, no form. To read mail in the browser, <a href="/login.html" class="text-link">create an account</a>.</p>
+          </div>
+          <p class="hero-price"><strong>5 inboxes free, then <a href="/pricing.html" class="text-link">$5 for 100</a>.</strong> Each is one email address that works for 30 days. One payment in Bitcoin or USDT, no subscription.</p>
         </div>
-      </div>
 
-      <ol class="home-steps">
-        <li>
-          <span class="step-label">Create an inbox</span>
-          <span class="step-address">quiet.green.fox@emptyinbox.me</span>
-        </li>
-        <li>
-          <span class="step-label">Get the email</span>
-          <span class="step-mail"><b>Your app</b> Your code is 482910</span>
-        </li>
-        <li>
-          <span class="step-label">Read the code</span>
-          <span class="step-code">482910</span>
-        </li>
-      </ol>
+        <figure class="trace" aria-label="How one signup test reads a verification email">
+          <div class="trace-step">
+            <p class="trace-label">Your app sends</p>
+            <div class="trace-mail">
+              <div class="trace-mail-head">
+                <span><strong>Acme Staging</strong> no-reply@staging.acme.dev</span>
+                <span class="trace-to">to quiet.green.fox@emptyinbox.me</span>
+              </div>
+              <p class="trace-subject">Confirm your email address</p>
+              <p class="trace-body">Hi there, thanks for signing up. Your code is <mark class="swipe">482910</mark> and it expires in 10 minutes.</p>
+            </div>
+          </div>
+          <div class="trace-step">
+            <p class="trace-label">You read</p>
+            <pre class="trace-json">{
+  "subject": "Confirm your email address",
+  "type": "verification",
+  "code": <mark class="swipe swipe--late">"482910"</mark>
+}</pre>
+          </div>
+          <div class="trace-step">
+            <p class="trace-label">Your test</p>
+            <p class="trace-pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>signup sends a working code</span></p>
+          </div>
+        </figure>
+      </div>
     </section>
 
-    <section class="home-ways">
-      <h2>Three ways to use it</h2>
+    <section class="home-section" id="code" aria-labelledby="code-title">
+      <div class="container code-section">
+        <div class="section-head">
+          <h2 id="code-title">Create an inbox, read the code</h2>
+          <p>Two HTTP calls. No SDK, nothing to clean up.</p>
+        </div>
 
-      <div class="way">
-        <h3>Browser</h3>
-        <p><a href="/login.html">Open the web inbox</a> to create inboxes and read mail by hand.</p>
-      </div>
+        <div class="code code--tabs" data-tabs>
+          <div class="code-bar">
+            <div class="code-tabs" role="tablist" aria-label="Choose a tool">
+              <button type="button" role="tab" id="t-pw" aria-controls="p-pw" aria-selected="true">Playwright</button>
+              <button type="button" role="tab" id="t-cy" aria-controls="p-cy" aria-selected="false">Cypress</button>
+              <button type="button" role="tab" id="t-curl" aria-controls="p-curl" aria-selected="false">curl</button>
+              <button type="button" role="tab" id="t-mcp" aria-controls="p-mcp" aria-selected="false">AI agent</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm code-copy-btn" data-copy-code><span data-label>Copy</span></button>
+          </div>
+          <div role="tabpanel" id="p-pw" aria-labelledby="t-pw">
+            <pre tabindex="0"><code data-mark="mail.code">import { test, expect } from '@playwright/test';
 
-      <div class="way">
-        <h3>API</h3>
-        <div class="way-codes">
-          <div class="code" data-copy='curl -X POST https://emptyinbox.me/api/auth/register'>
-            <button class="copy-btn" type="button" aria-label="Copy: get a key"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <pre tabindex="0"><span class="c"># Get a key, once</span>
+const API = 'https://emptyinbox.me/api';
+const headers = { Authorization: `Bearer ${process.env.EMPTYINBOX_API_KEY}` };
+
+test('signup sends a working code', async ({ page, request }) =&gt; {
+  test.setTimeout(60_000); // the default 30s leaves no room to wait for mail
+
+  const res = await request.post(`${API}/inbox`, { headers });
+  if (!res.ok()) throw new Error(await res.text());
+  const address = (await res.text()).trim();
+
+  await page.goto('/signup');
+  await page.getByLabel('Email').fill(address);
+  await page.getByRole('button', { name: 'Sign up' }).click();
+
+  let mail;
+  await expect.poll(async () =&gt; {
+    const res = await request.get(`${API}/messages?inbox=${address}`, { headers });
+    [mail] = await res.json();
+    return mail?.code;
+  }, { timeout: 30_000 }).toBeTruthy();
+
+  await page.getByLabel('Code').fill(mail.code);
+  await expect(page.getByText('Welcome')).toBeVisible();
+});</code></pre>
+            <p class="code-foot"><a href="/use-cases/playwright-email-testing.html" class="text-link">Playwright guide</a>, with a reusable fixture</p>
+          </div>
+          <div role="tabpanel" id="p-cy" aria-labelledby="t-cy" hidden>
+            <pre tabindex="0"><code data-mark="mail.code">// createInbox and waitForEmail are two short custom commands.
+// Copy them from the guide below into cypress/support/commands.js
+
+it('signup sends a working code', () =&gt; {
+  cy.createInbox().then((address) =&gt; {
+    cy.visit('/signup');
+    cy.get('[name=email]').type(address);
+    cy.contains('button', 'Sign up').click();
+
+    cy.waitForEmail(address).then((mail) =&gt; {
+      cy.get('[name=code]').type(mail.code);
+      cy.contains('button', 'Confirm').click();
+    });
+
+    cy.contains('Welcome').should('be.visible');
+  });
+});</code></pre>
+            <p class="code-foot"><a href="/use-cases/cypress-email-testing.html" class="text-link">Cypress guide</a>, with both commands</p>
+          </div>
+          <div role="tabpanel" id="p-curl" aria-labelledby="t-curl" hidden>
+            <pre tabindex="0"><code># 1. Get a key, once
 curl -X POST https://emptyinbox.me/api/auth/register
-<span class="o">{"api_key": "...", "inbox_quota": 5, ...}</span></pre>
-          </div>
-          <div class="code" data-copy='curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"'>
-            <button class="copy-btn" type="button" aria-label="Copy: create an inbox"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <pre tabindex="0"><span class="c"># Create an inbox. $KEY is your api_key</span>
-curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
-<span class="o">quiet.green.fox@emptyinbox.me</span></pre>
-          </div>
-          <div class="code" data-copy='curl "https://emptyinbox.me/api/messages?wait=30" -H "Authorization: Bearer $KEY"'>
-            <button class="copy-btn" type="button" aria-label="Copy: read mail"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <pre tabindex="0"><span class="c"># Read the code. Waits up to 30 seconds</span>
-curl "https://emptyinbox.me/api/messages?wait=30" -H "Authorization: Bearer $KEY"
-<span class="o">[{"subject": "Confirm your email", "code": "482910", ...}]</span></pre>
-          </div>
-        </div>
-      </div>
 
-      <div class="way">
-        <h3>AI agent</h3>
-        <div class="way-codes">
-          <div class="code" data-copy='claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest'>
-            <button class="copy-btn" type="button" aria-label="Copy: Claude Code command"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <pre tabindex="0">claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</pre>
+# 2. Create an inbox. Prints the address
+curl -X POST https://emptyinbox.me/api/inbox \
+  -H "Authorization: Bearer YOUR_API_KEY"
+
+# 3. Read its mail. Waits up to 30 seconds
+curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;wait=30" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
+            <p class="code-foot"><a href="/docs.html" class="text-link">API docs</a></p>
           </div>
-          <p>No key needed. <a href="/docs.html#mcp">Set up Cursor and other MCP clients</a>, or <a href="/agents.html">paste a prompt</a> into any coding agent.</p>
+          <div role="tabpanel" id="p-mcp" aria-labelledby="t-mcp" hidden>
+            <pre tabindex="0"><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre>
+            <p class="code-foot">No key needed. <a href="/agents.html" class="text-link">Coding agent guide</a>, with a prompt to paste</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="home-guides">
-      <h2>Guides</h2>
-      <ul>
-        <li><a href="/agents.html">Coding agents</a></li>
-        <li><a href="/use-cases/playwright-email-testing.html">Playwright</a></li>
-        <li><a href="/use-cases/cypress-email-testing.html">Cypress</a></li>
-        <li><a href="/use-cases/n8n-email-verification.html">n8n</a></li>
-        <li><a href="/use-cases/langchain-agent-email.html">LangChain</a></li>
-        <li><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude</a></li>
-        <li><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html">ChatGPT</a></li>
-        <li><a href="https://github.com/shivaenigma/tmpmail" target="_blank" rel="noopener noreferrer">Terminal client</a></li>
-        <li><a href="/compare/">Compare with others</a></li>
-      </ul>
+    <section class="home-section" aria-labelledby="guides-title">
+      <div class="container">
+        <h2 id="guides-title">Guides</h2>
+        <ul class="link-rows">
+          <li><a href="/use-cases/playwright-email-testing.html"><strong>Playwright</strong><span>One fixture. Every test gets its own address.</span></a></li>
+          <li><a href="/use-cases/cypress-email-testing.html"><strong>Cypress</strong><span>Two custom commands, no plugin.</span></a></li>
+          <li><a href="/agents.html"><strong>Coding agents</strong><span>A prompt to paste, and the MCP server.</span></a></li>
+          <li><a href="/use-cases/n8n-email-verification.html"><strong>n8n</strong><span>Built-in nodes only, no code.</span></a></li>
+          <li><a href="/use-cases/langchain-agent-email.html"><strong>LangChain</strong><span>Three tools in Python.</span></a></li>
+          <li><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html"><strong>Claude</strong><span>One command to add the MCP server.</span></a></li>
+          <li><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html"><strong>ChatGPT</strong><span>Import the OpenAPI file into a custom GPT.</span></a></li>
+          <li><a href="https://github.com/shivaenigma/tmpmail" target="_blank" rel="noopener noreferrer"><strong>Terminal</strong><span>tmpmail, a bash client.</span></a></li>
+          <li><a href="/compare/"><strong>Comparisons</strong><span>Next to MailSlurp, Mailinator, Mailosaur and mail.tm.</span></a></li>
+        </ul>
+        <p class="home-trust"><a href="https://github.com/blockonomics/emptyinbox-me" class="text-link" target="_blank" rel="noopener noreferrer">Source on GitHub</a>. Made by <a href="https://www.blockonomics.co/merchants" class="text-link" target="_blank" rel="noopener noreferrer">Blockonomics</a>.</p>
+      </div>
     </section>
 
   </main>
 
-  <!-- Static footer — JS replaces after load -->
   <footer class="site-footer">
     <div class="footer-container">
       <div class="footer-content">
         <div class="footer-brand">
           <a href="/" class="footer-logo-link">
-            <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+            <svg class="footer-logo" width="150" height="26" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
           </a>
           <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
-          <h3 class="footer-section-title">Product</h3>
-          <nav class="footer-nav">
-            <a href="/pricing.html" class="footer-link">Pricing</a>
+          <h2 class="footer-section-title">Product</h2>
+          <nav class="footer-nav" aria-label="Product">
             <a href="/docs.html" class="footer-link">Docs</a>
-            <a href="/use-cases/" class="footer-link">Guides</a>
+            <a href="/pricing.html" class="footer-link">Pricing</a>
+            <a href="/openapi.yaml" class="footer-link">OpenAPI file</a>
+          </nav>
+        </div>
+        <div class="footer-links">
+          <h2 class="footer-section-title">Guides</h2>
+          <nav class="footer-nav" aria-label="Guides">
+            <a href="/use-cases/playwright-email-testing.html" class="footer-link">Playwright</a>
+            <a href="/use-cases/cypress-email-testing.html" class="footer-link">Cypress</a>
+            <a href="/use-cases/" class="footer-link">All guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>
-        <div class="footer-connect">
-          <h3 class="footer-section-title">Company</h3>
-          <nav class="footer-nav">
+        <div class="footer-links">
+          <h2 class="footer-section-title">Company</h2>
+          <nav class="footer-nav" aria-label="Company">
             <a href="/about.html" class="footer-link">About</a>
             <a href="/blog/" class="footer-link">Blog</a>
             <a href="https://github.com/blockonomics/emptyinbox-me" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -234,7 +290,7 @@ curl "https://emptyinbox.me/api/messages?wait=30" -H "Authorization: Bearer $KEY
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="footer-copyright">&copy; 2026 EmptyInbox.me. All rights reserved.</p>
+        <p class="footer-copyright">&copy; 2026 EmptyInbox.me</p>
         <div class="footer-meta">
           <a href="/privacy.html" class="footer-meta-link">Privacy</a>
           <a href="/terms.html" class="footer-meta-link">Terms</a>
@@ -243,6 +299,6 @@ curl "https://emptyinbox.me/api/messages?wait=30" -H "Authorization: Bearer $KEY
     </div>
   </footer>
 
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="./main.js?v=2"></script>
 </body>
 </html>

@@ -1,25 +1,28 @@
-// The page itself is static HTML; this only makes the copy buttons work.
-export function renderHomePage() {
-  const CHECK_ICON = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+import { fillKey, highlightCode, setupCodeCopy, setupCodeTabs } from "../../molecules/CodeTabs/index.js?v=2";
+import { NEXT_ON_HOME, setupInstantKey } from "../../molecules/InstantKey/index.js?v=2";
+import { getIsLoggedIn } from "../../../utils/storage.js?v=2";
 
-  document.querySelectorAll(".copy-btn").forEach((btn) => {
-    const copyIcon = btn.innerHTML;
-    const label = btn.getAttribute("aria-label");
-    btn.addEventListener("click", async () => {
-      const block = btn.closest("[data-copy]");
-      try {
-        await navigator.clipboard.writeText(block.dataset.copy);
-      } catch {
-        // Clipboard refused or missing: select the text so it can be copied by hand.
-        window.getSelection().selectAllChildren(block.querySelector("pre"));
-        return;
-      }
-      btn.innerHTML = CHECK_ICON;
-      btn.setAttribute("aria-label", "Copied");
-      setTimeout(() => {
-        btn.innerHTML = copyIcon;
-        btn.setAttribute("aria-label", label);
-      }, 2000);
-    });
+// The page itself is static HTML; this only attaches behaviour.
+export function renderHomePage() {
+  highlightCode();
+  setupCodeTabs();
+  setupCodeCopy();
+
+  const button = document.getElementById("instant-key");
+  const slot = document.getElementById("instant-key-slot");
+  if (!button || !slot) return;
+  if (getIsLoggedIn()) {
+    // They have a key already, on the settings page.
+    const link = document.createElement("a");
+    link.className = "btn btn-primary";
+    link.href = "/inboxes.html";
+    link.textContent = "Open your inbox";
+    button.replaceWith(link);
+    document.getElementById("key-fine").innerHTML = 'Your API key is in <a href="/settings.html" class="text-link">Settings</a>.';
+    return;
+  }
+  setupInstantKey(button, slot, {
+    next: NEXT_ON_HOME,
+    onKey: (key) => fillKey(document.getElementById("code"), key),
   });
 }

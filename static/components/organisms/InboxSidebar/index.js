@@ -1,7 +1,7 @@
-import { createElement } from "../../../utils/domHelpers.js";
-import { copyToClipboard } from "../../../utils/clipboard.js";
-import { createInboxButtonWithLogic } from "../../molecules/InboxButtonWithLogic/index.js";
-import { lifetimeLabel } from "../../molecules/InboxDetail/index.js";
+import { createElement } from "../../../utils/domHelpers.js?v=2";
+import { copyToClipboard } from "../../../utils/clipboard.js?v=2";
+import { createInboxButtonWithLogic } from "../../molecules/InboxButtonWithLogic/index.js?v=2";
+import { lifetimeLabel } from "../../molecules/InboxDetail/index.js?v=2";
 
 // Below this the whole list is readable at a glance and a filter is clutter.
 const FILTER_FROM = 9;
@@ -11,7 +11,7 @@ const COPY_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 /**
  * The list of inboxes. Selecting null means every inbox.
  * render() takes: inboxes (null while loading), failed, selected,
- * countFor(address) and unreadFor(address).
+ * total (messages in every inbox), countFor(address) and unreadFor(address).
  */
 export function createInboxSidebar({ onSelect, onCreating, onCreated }) {
   const el = createElement("aside", "inbox-sidebar");
@@ -19,7 +19,7 @@ export function createInboxSidebar({ onSelect, onCreating, onCreated }) {
 
   const createButton = createInboxButtonWithLogic({ onCreating, onCreated });
 
-  const filter = createElement("input", "inbox-filter");
+  const filter = createElement("input", "form-input inbox-filter");
   filter.type = "search";
   filter.placeholder = "Find an inbox";
   filter.setAttribute("aria-label", "Find an inbox");
@@ -33,7 +33,7 @@ export function createInboxSidebar({ onSelect, onCreating, onCreated }) {
 
   function render(state) {
     last = state;
-    const { inboxes, failed, selected, countFor, unreadFor } = state;
+    const { inboxes, failed, selected, total, countFor, unreadFor } = state;
 
     if (!inboxes) {
       const note = createElement("li", "inbox-list-note");
@@ -54,13 +54,13 @@ export function createInboxSidebar({ onSelect, onCreating, onCreated }) {
 
     const rows = [];
     if (inboxes.length && !query) {
-      rows.push(createRow({ title: "All messages", active: selected === null, onClick: () => onSelect(null) }));
+      rows.push(createRow({ title: "All messages", active: selected === null, count: total, onClick: () => onSelect(null) }));
     }
     matches.forEach((inbox) => {
       const address = inbox.inbox;
       rows.push(createRow({
         address,
-        title: address,
+        title: address.split("@")[0],
         life: lifetimeLabel(inbox),
         active: selected === address,
         count: countFor(address),
@@ -70,7 +70,7 @@ export function createInboxSidebar({ onSelect, onCreating, onCreated }) {
     });
     if (query && !matches.length) {
       const note = createElement("li", "inbox-list-note");
-      note.textContent = "No inbox matches";
+      note.textContent = "No inbox matches that name.";
       rows.push(note);
     }
     list.replaceChildren(...rows);
@@ -104,7 +104,7 @@ function createRow({ address, title, life, active, count, unread, onClick }) {
 
   const name = createElement("span", "inbox-name");
   name.textContent = title;
-  name.title = title;
+  name.title = address || title;
   select.appendChild(name);
 
   if (life) {
@@ -112,14 +112,13 @@ function createRow({ address, title, life, active, count, unread, onClick }) {
     sub.textContent = life.short;
     select.appendChild(sub);
   }
-  row.appendChild(select);
-
   if (unread || count) {
     const badge = createElement("span", unread ? "inbox-count is-new" : "inbox-count");
     badge.textContent = unread ? `${unread} new` : String(count);
     if (!unread) badge.setAttribute("aria-label", `${count} ${count === 1 ? "message" : "messages"}`);
-    row.appendChild(badge);
+    select.appendChild(badge);
   }
+  row.appendChild(select);
 
   if (address) {
     const copy = createElement("button", "copy-email", COPY_ICON);

@@ -3,76 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
   <title>Email Inboxes for Coding Agents | EmptyInbox</title>
   <meta name="description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
   <link rel="canonical" href="https://emptyinbox.me/agents.html" />
-  <link rel="alternate" type="text/plain" href="/llms.txt" title="This service, written for agents" />
   <meta property="og:title" content="Email Inboxes for Coding Agents | EmptyInbox" />
   <meta property="og:description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
   <meta property="og:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/agents.html" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="article" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Email Inboxes for Coding Agents | EmptyInbox" />
   <meta name="twitter:description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
-  <!-- The two subsets actually used above the fold: Figtree for body text,
-       Jost for headings. Latin-ext and Poppins are left to load normally.
-       crossorigin is required even same-origin, or the preload is discarded. -->
-  <link rel="preload" href="/fonts/_Xms-HUzqDCFdgfMm4S9DQ.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/main.css" />
-  <link rel="stylesheet" href="/css/navbar.css" />
-  <link rel="stylesheet" href="/css/footer.css" />
-  <link rel="stylesheet" href="/css/blog.css" />
-  <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/main.css?v=2" />
+  <link rel="stylesheet" href="/css/navbar.css?v=2" />
+  <link rel="stylesheet" href="/css/footer.css?v=2" />
+  <link rel="stylesheet" href="/css/blog.css?v=2" />
+  <link rel="stylesheet" href="/css/compare.css?v=2" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-navbar">
     <div class="navbar-container">
       <a href="/" class="logo-link">
-        <svg class="site-logo" width="175" height="36" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+        <svg class="site-logo" width="162" height="28" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
       </a>
-      <button class="nav-toggle" aria-label="Toggle navigation menu">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
-        <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="/docs.html" class="nav-link">Docs</a>
+        <a href="/use-cases/" class="nav-link">Guides</a>
+        <a href="/pricing.html" class="nav-link">Pricing</a>
+        <div class="nav-end">
+          <a href="/login.html?signin=1" class="nav-link">Log in</a>
+          <a href="/login.html" class="btn btn-primary btn-sm">Sign up</a>
+        </div>
       </nav>
     </div>
   </header>
 
-  <main class="blog-article-page compare-page">
+  <main id="main" class="blog-article-page compare-page">
+
+    <nav class="blog-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/use-cases/">Guides</a>
+      <span>&rsaquo;</span>
+      <span>Coding agents</span>
+    </nav>
 
     <header>
       <h1>Email inboxes for coding agents</h1>
-      <p>Your agent gets a real address, waits for the email and reads the code.</p>
+      <p class="guide-lead">Your agent gets a real address, waits for the email and reads the code.</p>
     </header>
 
     <div class="blog-body">
 
       <h2>Paste this into your agent</h2>
-      <div class="copyable"><button type="button">Copy</button><pre><code>Read https://emptyinbox.me/llms.txt, then test this app&#x27;s signup with a real email.
+      <pre><code>Read https://emptyinbox.me/llms.txt, then test this app&#x27;s signup with a real email.
 Register for an API key once and keep it in a git-ignored .env.
-If the email never arrives, find out why.</code></pre></div>
+If the email never arrives, find out why.</code></pre>
 
       <h2>Or add the MCP server</h2>
       <p>Claude Code:</p>
-      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
+      <pre><code>claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre>
       <p>Without Node:</p>
-      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --scope user --transport http emptyinbox https://emptyinbox.me/api/mcp \
-  --header "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
+      <pre><code>claude mcp add --scope user --transport http emptyinbox https://emptyinbox.me/api/mcp \
+  --header "Authorization: Bearer YOUR_API_KEY"</code></pre>
       <p>Other clients: see <a href="/docs.html#mcp">the docs</a>.</p>
 
       <h2>Why a real address</h2>
@@ -94,22 +98,30 @@ If the email never arrives, find out why.</code></pre></div>
       <div class="footer-content">
         <div class="footer-brand">
           <a href="/" class="footer-logo-link">
-            <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+            <svg class="footer-logo" width="150" height="26" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
           </a>
           <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
-          <h3 class="footer-section-title">Product</h3>
-          <nav class="footer-nav">
-            <a href="/pricing.html" class="footer-link">Pricing</a>
+          <h2 class="footer-section-title">Product</h2>
+          <nav class="footer-nav" aria-label="Product">
             <a href="/docs.html" class="footer-link">Docs</a>
-            <a href="/use-cases/" class="footer-link">Guides</a>
+            <a href="/pricing.html" class="footer-link">Pricing</a>
+            <a href="/openapi.yaml" class="footer-link">OpenAPI file</a>
+          </nav>
+        </div>
+        <div class="footer-links">
+          <h2 class="footer-section-title">Guides</h2>
+          <nav class="footer-nav" aria-label="Guides">
+            <a href="/use-cases/playwright-email-testing.html" class="footer-link">Playwright</a>
+            <a href="/use-cases/cypress-email-testing.html" class="footer-link">Cypress</a>
+            <a href="/use-cases/" class="footer-link">All guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>
-        <div class="footer-connect">
-          <h3 class="footer-section-title">Company</h3>
-          <nav class="footer-nav">
+        <div class="footer-links">
+          <h2 class="footer-section-title">Company</h2>
+          <nav class="footer-nav" aria-label="Company">
             <a href="/about.html" class="footer-link">About</a>
             <a href="/blog/" class="footer-link">Blog</a>
             <a href="https://github.com/blockonomics/emptyinbox-me" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -117,7 +129,7 @@ If the email never arrives, find out why.</code></pre></div>
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="footer-copyright">&copy; 2026 EmptyInbox.me. All rights reserved.</p>
+        <p class="footer-copyright">&copy; 2026 EmptyInbox.me</p>
         <div class="footer-meta">
           <a href="/privacy.html" class="footer-meta-link">Privacy</a>
           <a href="/terms.html" class="footer-meta-link">Terms</a>
@@ -126,15 +138,6 @@ If the email never arrives, find out why.</code></pre></div>
     </div>
   </footer>
 
-  <script>
-    document.querySelectorAll('.copyable button').forEach((button) => {
-      button.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(button.nextElementSibling.textContent);
-        button.textContent = 'Copied';
-        setTimeout(() => { button.textContent = 'Copy'; }, 2000);
-      });
-    });
-  </script>
-  <script type="module" src="/main.js"></script>
+  <script type="module" src="/main.js?v=2"></script>
 </body>
 </html>

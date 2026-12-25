@@ -1,37 +1,35 @@
-import { renderSettingsCards } from "../../molecules/SettingsCards/index.js";
-import { fetchUserData } from "../../../services/apiService.js";
-import { LOCAL_STORAGE_KEYS, ROUTES } from "../../../utils/constants.js";
-import { setupSettingsEventListeners } from "../../../events/index.js";
-import { updateUserDisplay } from "./helper.js";
+import { renderSettingsCards } from "../../molecules/SettingsCards/index.js?v=2";
+import { showToast } from "../../atoms/Toast/index.js?v=2";
+import { fetchUserData } from "../../../services/apiService.js?v=2";
+import { ROUTES, TOAST_TYPES } from "../../../utils/constants.js?v=2";
+import { clearAllAuthData, getIsLoggedIn } from "../../../utils/storage.js?v=2";
+import { updateUserDisplay } from "./helper.js?v=2";
 
 export async function renderSettingsPage() {
-  const isLoggedIn = localStorage.getItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN);
-  if (!isLoggedIn) {
-    window.location.href = ROUTES.LOGIN;
+  if (!getIsLoggedIn()) {
+    window.location.href = ROUTES.SIGN_IN;
     return;
   }
 
   const main = document.createElement("main");
-  const container = document.createElement("div");
-  container.classList.add("messages-page");
-
-  const section = document.createElement("section");
-  section.classList.add("messages");
-  section.appendChild(renderSettingsCards());
-
-  container.appendChild(section);
-  main.appendChild(container);
+  main.id = "main";
+  const page = renderSettingsCards();
+  main.appendChild(page.el);
   document.body.appendChild(main);
 
   try {
-    const userData = await fetchUserData();
-    updateUserDisplay(userData); // will now also update username
-    setupSettingsEventListeners();
+    const user = await fetchUserData();
+    page.setKey(user.api_key);
+    updateUserDisplay(user);
   } catch (error) {
-    console.error("User fetch failed:", error);
     if (error.status === 401) {
-      localStorage.removeItem(LOCAL_STORAGE_KEYS.IS_LOGGED_IN);
-      window.location.href = ROUTES.LOGIN;
+      clearAllAuthData();
+      window.location.href = ROUTES.SIGN_IN;
+      return;
     }
+    console.error("User fetch failed:", error);
+    page.setKey(null);
+    document.getElementById("billing-transactions").textContent = "Couldn't load your purchases.";
+    showToast("Couldn't load your settings. Check your connection and reload.", TOAST_TYPES.ERROR);
   }
 }
