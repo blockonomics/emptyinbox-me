@@ -54,7 +54,7 @@
         "name": "Is there an endpoint that waits for a message to arrive?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Not over REST. Poll GET /messages?inbox=...&since=<last timestamp> so each call returns only what has arrived since the previous one. The MCP server exposes wait_for_message, which does that polling for you and blocks until the mail lands."
+          "text": "Yes. GET /messages?inbox=...&wait=30 holds the request open for up to 30 seconds and answers as soon as a message matches, or with an empty list. Call it again to keep waiting. The MCP server exposes the same thing as wait_for_message."
         }
       },
       {
@@ -259,7 +259,7 @@
             <li><span class="workflow-step">1</span>Call <code>POST /auth/register</code> to get an API key (one-time setup)</li>
             <li><span class="workflow-step">2</span>Call <code>POST /inbox</code> to create a disposable address</li>
             <li><span class="workflow-step">3</span>Trigger signup or verification using that address</li>
-            <li><span class="workflow-step">4</span>Poll <code>GET /messages</code> until the email arrives</li>
+            <li><span class="workflow-step">4</span>Call <code>GET /messages?inbox=...&amp;wait=30</code>, which answers when the email arrives</li>
             <li><span class="workflow-step">5</span>Read <code>code</code> or <code>action_url</code> straight off the message — no parsing needed</li>
           </ol>
         </div>
@@ -526,6 +526,18 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <td>integer</td>
                   <td><span class="param-optional">Optional</span></td>
                   <td>Only messages received after this Unix timestamp</td>
+                </tr>
+                <tr>
+                  <td><code>max_age</code></td>
+                  <td>integer</td>
+                  <td><span class="param-optional">Optional</span></td>
+                  <td>Only messages received in the last this many seconds</td>
+                </tr>
+                <tr>
+                  <td><code>wait</code></td>
+                  <td>integer</td>
+                  <td><span class="param-optional">Optional</span></td>
+                  <td>Seconds to hold the request until a message matches, up to 30. Empty list if none does; it can also come back early when many requests are waiting, so pause a second before repeating it.</td>
                 </tr>
                 <tr>
                   <td><code>limit</code></td>
@@ -916,7 +928,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <tr>
               <td><span class="status-code status-402">402</span></td>
               <td>Payment Required</td>
-              <td>No inboxes left &mdash; buy more via POST /payments/quote</td>
+              <td>No inboxes left, or an unpaid order &mdash; see <a href="/agents.html#buy">POST /buy</a></td>
             </tr>
             <tr>
               <td><span class="status-code status-409">409</span></td>
@@ -943,7 +955,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <div class="info-block">
           <ul class="limits-list">
             <li>Accounts start with up to <strong>5 free inboxes</strong>; <code>inbox_quota</code> in responses is how many you can still create</li>
-            <li><strong>$5</strong> buys 100 more — agents pay with Bitcoin via <code>POST /api/payments/quote</code>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
+            <li><strong>$5</strong> buys 100 more — agents pay in Bitcoin or USDT via <a href="/agents.html#buy"><code>POST /api/buy</code></a>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
             <li>Messages are automatically deleted after <strong>7 days</strong></li>
             <li>Inboxes expire <strong>30 days</strong> after creation and stop receiving mail</li>
             <li>Feedback: up to <strong>10 reports per hour</strong> per address</li>
@@ -957,6 +969,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <h2>Integration Guides</h2>
         <div class="info-block">
           <ul class="limits-list">
+            <li><a href="/agents.html">Coding agents: prompt, MCP setup and buying</a></li>
             <li><a href="/use-cases/playwright-email-testing.html">Playwright email verification testing</a></li>
             <li><a href="/use-cases/cypress-email-testing.html">Cypress email verification testing</a></li>
             <li><a href="/use-cases/n8n-email-verification.html">Email verification in an n8n workflow</a></li>
@@ -975,7 +988,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="faq-item">
             <h3>Is there an endpoint that waits for a message to arrive?</h3>
-            <p>Not over REST. Poll <code>GET /messages?inbox=...&amp;since=&lt;last timestamp&gt;</code> so each call returns only what has arrived since the previous one. The MCP server exposes <code>wait_for_message</code>, which does that polling for you and blocks until the mail lands.</p>
+            <p>Yes. <code>GET /messages?inbox=...&amp;wait=30</code> holds the request open for up to 30 seconds and answers as soon as a message matches, or with an empty list. Call it again to keep waiting. The MCP server exposes the same thing as <code>wait_for_message</code>.</p>
           </div>
           <div class="faq-item">
             <h3>How do I get an API key?</h3>

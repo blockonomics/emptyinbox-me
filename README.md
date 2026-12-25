@@ -27,6 +27,10 @@ claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest
 
 Free inboxes to start. More are bought with Bitcoin from inside the agent session: `buy_quota` returns a payment page with a QR code for the user, and payments up to $20 are credited within seconds of being broadcast.
 
+Without Node, connect to the hosted server instead: `https://emptyinbox.me/api/mcp` (streamable HTTP, `Authorization: Bearer <api_key>`).
+
+An agent with its own wallet can also buy over plain HTTP: `POST /api/buy` answers `402` with a payment address and an API key, and the same request with the order returns the receipt. See [agents.html](https://emptyinbox.me/agents.html#buy).
+
 ## REST API
 
 Base URL: `https://emptyinbox.me/api`
@@ -73,7 +77,7 @@ opening. `?format=raw` still returns the untouched MIME parts.
 
 1. `POST /api/inbox` → get a disposable address
 2. Use that address in an external signup or verification flow
-3. `GET /api/messages?inbox=<address>&since=<last timestamp>` → poll until the verification email appears
+3. `GET /api/messages?inbox=<address>&wait=30` → answers when the verification email arrives; repeat on an empty list
 4. Read `code` or `action_url` straight off the message — the API extracts both
 
 ## Local Development
@@ -166,4 +170,4 @@ sudo postfix/setup_postfix.sh YOUR_HOSTNAME YOUR_DOMAIN YOUR_SECRET
 ## Pricing
 
 - Free: 5 inboxes per account
-- $5: 100 more, in Bitcoin or USDT (via Blockonomics — no credit card, no KYC)
+- $5: 100 more, or any whole-dollar amount from $1 to $100 at the same rate over the API, in Bitcoin or USDT (via Blockonomics — no credit card, no KYC)

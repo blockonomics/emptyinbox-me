@@ -11,14 +11,14 @@ info:
     1. `POST /auth/register` — create a free account and get an API key (no passkey, no username, no email)
     2. `POST /inbox` — create a disposable address
     3. Trigger an external signup/verification using that address
-    4. `GET /messages` — poll until the email arrives
+    4. `GET /messages?inbox=...&wait=30` — answers when the email arrives
     5. Read `code` or `action_url` off the message — the API extracts both for you
 
     Or use the [emptyinbox-mcp](https://www.npmjs.com/package/emptyinbox-mcp) package — auto-registers on first run, no setup needed.
 
     Humans who want the web inbox can create a passkey account instead and read the key
     at https://emptyinbox.me/settings.html. That is not required for API use.
-  version: 1.2.0
+  version: 1.3.0
   contact:
     url: https://emptyinbox.me
 
@@ -368,7 +368,7 @@ paths:
         `X-Inbox-Expires-At` header. Accounts normally start with 5
         free inboxes; `inbox_quota` in registration and `GET /auth/me` is how
         many can still be created, so read it rather than assuming. When they
-        run out this returns 402 with a link to POST /payments/quote, which
+        run out this returns 402 with a link to POST /buy, which
         sells 100 more for $5 in Bitcoin. Humans can also buy at https://emptyinbox.me/inboxes.html
       parameters:
         - name: format
@@ -426,6 +426,9 @@ paths:
                     example: https://emptyinbox.me/pricing.html
                   buy_with_api:
                     type: string
+                  buy_url:
+                    type: string
+                    example: https://emptyinbox.me/api/buy
                   bundles_url:
                     type: string
                     example: https://emptyinbox.me/api/payments/bundles
@@ -540,9 +543,9 @@ paths:
         Messages across all inboxes, newest first, each one already parsed into
         `code`, `action_url`, `links` and plain `text`.
 
-        Poll this after triggering a signup or verification flow. Pass `inbox`
-        and `since` so a poll returns only what is new instead of the whole
-        history, and `include_body=false` to leave the raw bodies out.
+        Call it with `inbox` and `wait=30` after triggering a signup or
+        verification flow: it answers as soon as the mail is there, or with an
+        empty list after 30 seconds. Pass `since` to skip mail you have seen, and `include_body=false` to leave the raw bodies out.
         Messages are automatically deleted after 7 days.
       parameters:
         - name: inbox
@@ -557,6 +560,22 @@ paths:
           schema:
             type: integer
           example: 1711234567
+        - name: max_age
+          in: query
+          description: Only messages received in the last this many seconds
+          schema:
+            type: integer
+            minimum: 1
+        - name: wait
+          in: query
+          description: |
+            Hold the request for up to this many seconds until a message
+            matches. May answer early with an empty list when many requests
+            are waiting.
+          schema:
+            type: integer
+            default: 0
+            maximum: 30
         - name: limit
           in: query
           description: Maximum messages to return (default 50, max 200)
@@ -628,6 +647,113 @@ paths:
         "404":
           description: Message not found
 
+  /buy:
+    post:
+      operationId: buy
+      summary: Buy inboxes in one exchange, with or without an account
+      description: |
+        Send `usd` to open an order. The answer is always 402: it carries an
+        API key (a new account's, unless you sent one), where to pay, and the
+        next request under `then`. Save the key before paying.
+
+        After paying, send that key and `order`. The request waits up to 30
+        seconds for the payment and answers 200 with a receipt, or 402 again.
+        Repeating it never charges or credits twice.
+
+        Ask your user before spending their money.
+      security:
+        - {}
+        - ApiKeyAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usd:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  default: 5
+                  description: Whole dollars. 20 inboxes each.
+                currency:
+                  type: string
+                  enum: [BTC, USDT]
+                  default: BTC
+                  description: USDT is on Ethereum mainnet.
+                order:
+                  type: string
+                  description: The order from an earlier 402, to collect it.
+                txhash:
+                  type: string
+                  description: With `order`, for USDT; the transaction that paid it.
+      responses:
+        "200":
+          description: Paid
+          headers:
+            PAYMENT-RESPONSE:
+              description: x402 v2 settlement, base64 JSON
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paid: { type: boolean }
+                  order: { type: string }
+                  usd: { type: integer }
+                  inboxes_added: { type: integer }
+                  inbox_quota: { type: integer }
+                  transaction: { type: string, nullable: true }
+                  api_key: { type: string }
+                  next: { type: string }
+        "400":
+          description: Bad amount or currency
+        "401":
+          description: Unknown API key
+        "402":
+          description: Not paid yet. Says where to pay.
+          headers:
+            PAYMENT-REQUIRED:
+              description: The same terms as an x402 v2 envelope, base64 JSON
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: payment_required }
+                  message: { type: string }
+                  api_key: { type: string }
+                  order: { type: string }
+                  payment_status: { type: string, enum: [not_seen, seen] }
+                  usd: { type: integer, example: 5 }
+                  inboxes: { type: integer, example: 100 }
+                  pay:
+                    type: object
+                    properties:
+                      currency: { type: string }
+                      network: { type: string }
+                      address: { type: string }
+                      amount: { type: string }
+                      uri: { type: string }
+                      pay_url: { type: string, description: Bitcoin only }
+                      expires_at: { type: string }
+                      note: { type: string }
+                  then:
+                    type: object
+                    properties:
+                      request: { type: string }
+                      headers: { type: object }
+                      body: { type: object }
+                      answers: { type: string }
+        "404":
+          description: No such order on this API key
+        "429":
+          description: Too many orders without an account from this network
+        "502":
+          description: The payment provider did not answer. Nothing was ordered.
+
   /payments/bundles:
     get:
       operationId: listBundles
@@ -676,7 +802,7 @@ paths:
                     properties:
                       min_usd:
                         type: integer
-                        example: 5
+                        example: 1
                       max_usd:
                         type: integer
                         example: 100

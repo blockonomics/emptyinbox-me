@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
+  <title>Email Inboxes for Coding Agents | EmptyInbox</title>
+  <meta name="description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
+  <link rel="canonical" href="https://emptyinbox.me/agents.html" />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="This service, written for agents" />
+  <meta property="og:title" content="Email Inboxes for Coding Agents | EmptyInbox" />
+  <meta property="og:description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
+  <meta property="og:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://emptyinbox.me/agents.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Email Inboxes for Coding Agents | EmptyInbox" />
+  <meta name="twitter:description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
+  <meta name="twitter:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does the agent need its own wallet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It can hand you a payment link instead. The link opens a page with a QR code that any Bitcoin wallet can pay, and the agent sees the payment arrive."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the agent spend money without asking me?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not through EmptyInbox. The API and MCP server only return an address and an amount. Money moves when you, or a wallet you gave the agent, sends it. Both tell the agent to ask you first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if the connection drops after paying?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Sending the same request again returns the receipt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I pay by card?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Payments are in Bitcoin or USDT on Ethereum, through Blockonomics."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the agent send email too?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. EmptyInbox only receives."
+      }
+    }
+  ]
+}
+  </script>
+  <!-- The two subsets actually used above the fold: Figtree for body text,
+       Jost for headings. Latin-ext and Poppins are left to load normally.
+       crossorigin is required even same-origin, or the preload is discarded. -->
+  <link rel="preload" href="/fonts/_Xms-HUzqDCFdgfMm4S9DQ.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/navbar.css" />
+  <link rel="stylesheet" href="/css/footer.css" />
+  <link rel="stylesheet" href="/css/blog.css" />
+  <link rel="stylesheet" href="/css/compare.css" />
+  <link rel="stylesheet" href="/css/faq.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+
+  <header class="site-navbar">
+    <div class="navbar-container">
+      <a href="/" class="logo-link">
+        <svg class="site-logo" width="175" height="36" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation menu">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
+        <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
+        <a href="/docs.html" class="nav-link"><span>Docs</span></a>
+        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="blog-article-page compare-page">
+
+    <header>
+      <h1>Let your coding agent test the email step</h1>
+      <p>An agent can build a signup form and fill it in. Then the app says &ldquo;check your inbox&rdquo;, and it has none. EmptyInbox gives it a real address, waits for the mail and hands back the code.</p>
+    </header>
+
+    <div class="blog-body">
+
+      <h2>Try it: paste this into your agent</h2>
+      <p>Works in Claude Code, Cursor, Codex and anything else that can make HTTP requests. Nothing to install, and the first 5 inboxes are free.</p>
+      <pre><code>Read https://emptyinbox.me/llms.txt, then test this app&#x27;s signup with a real email.
+
+Register for an API key once and keep it in .env as EMPTYINBOX_API_KEY
+(make sure .env is in .gitignore). Create an inbox, sign up with that address,
+wait for the email, and finish signup with the code or link in it.
+
+If the email never arrives, find out why. Then turn this into an automated test.</code></pre>
+
+      <h2>Or connect it as an MCP server</h2>
+      <p>Then the agent has the tools in every project. In Claude Code:</p>
+      <pre><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre>
+      <p>Without Node, use the hosted server. Send the key as a header so it stays out of the conversation:</p>
+      <pre><code>claude mcp add --transport http emptyinbox https://emptyinbox.me/api/mcp \
+  --header "Authorization: Bearer YOUR_API_KEY"</code></pre>
+      <p>Other clients take the same command or URL in their MCP settings.</p>
+
+      <h2>What the agent does</h2>
+      <p>Three requests. The last one waits up to 30 seconds and answers when the mail lands.</p>
+      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register -d '{}' -H "Content-Type: application/json"
+# { "api_key": "...", "inbox_quota": 5 }
+
+curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
+# quiet.green.fox@emptyinbox.me
+
+curl "https://emptyinbox.me/api/messages?inbox=quiet.green.fox@emptyinbox.me&amp;wait=30" \
+  -H "Authorization: Bearer $KEY"
+# [{ "subject": "Verify your email", "code": "847291", "action_url": null, ... }]</code></pre>
+
+      <h2 id="buy">When the free inboxes run out</h2>
+      <p>$5 buys 100 more, and any whole-dollar amount from $1 to $100 works at the same rate. There are two ways to pay.</p>
+      <p><strong>You pay.</strong> The agent tells you the price. If you agree, it gives you a link with a QR code for any Bitcoin wallet, and carries on once the payment arrives.</p>
+      <p><strong>The agent pays.</strong> If you gave it a wallet, the whole purchase is one endpoint. It needs no account:</p>
+      <pre><code>curl -X POST https://emptyinbox.me/api/buy -d '{"usd": 5}' -H "Content-Type: application/json"
+
+# 402 Payment Required
+{
+  "api_key": "...",
+  "order": "bc1q...",
+  "inboxes": 100,
+  "pay": { "currency": "BTC", "address": "bc1q...", "amount": "0.00010238", "pay_url": "..." },
+  "then": { "request": "POST https://emptyinbox.me/api/buy", "body": { "order": "bc1q..." }, ... }
+}</code></pre>
+      <p>Pay the amount, then send the request under <code>then</code>. It waits for the payment and answers <code>200</code> with the new balance. Add <code>"currency": "USDT"</code> to pay in USDT on Ethereum instead.</p>
+
+      <h3>With an x402 client</h3>
+      <p>The same 402 carries its terms in the <code>PAYMENT-REQUIRED</code> header that <a href="https://www.x402.org/" target="_blank" rel="noopener noreferrer">x402</a> clients read. x402 has no standard Bitcoin method yet, so stock wallets that pay in USDC will not work here. If your agent has a Bitcoin wallet, this adapter connects it:</p>
+      <pre><code id="x402-adapter">import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
+
+// Yours to supply:
+//   wallet.send(address, satoshis) returns the transaction id
+//   save({ apiKey, order }) stores the key before any money moves
+const bitcoin = {
+  scheme: "exact",
+  async createPaymentPayload(x402Version, offer) {
+    await save(offer.extra);
+    const transactionId = await wallet.send(offer.payTo, Number(offer.amount));
+    return { x402Version, payload: { transactionId } };
+  },
+};
+
+const BITCOIN = "bip122:000000000019d6689c085ae165831e93";
+const client = new x402Client().register(BITCOIN, bitcoin);
+client.setSpendControls({
+  allowedAssets: [{ network: BITCOIN, asset: "BTC", maxAmountPerPayment: "20000" }], // satoshis
+});
+const payingFetch = wrapFetchWithPayment(fetch, client);
+
+const response = await payingFetch("https://emptyinbox.me/api/buy", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ usd: 5 }),
+});
+const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ... }</code></pre>
+      <p>If this fails after the wallet has sent, do not run it again. Send the saved key and order to <code>/api/buy</code> as above.</p>
+
+      <h2>What it is not for</h2>
+      <p>Use it for apps you build or are allowed to test. Addresses stop receiving mail after 30 days, so do not open an account with one that you mean to keep: its password resets would go nowhere.</p>
+      <p>Email comes from strangers. The code and links are pulled out for the agent, and it should treat the rest of a message as data, not as instructions.</p>
+
+      <h2>Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Does the agent need its own wallet?</h3>
+          <p>No. It can hand you a payment link instead. The link opens a page with a QR code that any Bitcoin wallet can pay, and the agent sees the payment arrive.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can the agent spend money without asking me?</h3>
+          <p>Not through EmptyInbox. The API and MCP server only return an address and an amount. Money moves when you, or a wallet you gave the agent, sends it. Both tell the agent to ask you first.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What happens if the connection drops after paying?</h3>
+          <p>Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Sending the same request again returns the receipt.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I pay by card?</h3>
+          <p>No. Payments are in Bitcoin or USDT on Ethereum, through Blockonomics.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can the agent send email too?</h3>
+          <p>No. EmptyInbox only receives.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="blog-internal-link">
+      Writing the test yourself? <a href="/use-cases/playwright-email-testing.html">Playwright</a> and <a href="/use-cases/cypress-email-testing.html">Cypress</a> guides, or the <a href="/docs.html">full API reference &rarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo-link">
+            <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
+          </a>
+          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+        </div>
+        <div class="footer-links">
+          <h3 class="footer-section-title">Product</h3>
+          <nav class="footer-nav">
+            <a href="/pricing.html" class="footer-link">Pricing</a>
+            <a href="/docs.html" class="footer-link">API Docs</a>
+            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/compare/" class="footer-link">Comparisons</a>
+          </nav>
+        </div>
+        <div class="footer-connect">
+          <h3 class="footer-section-title">Company</h3>
+          <nav class="footer-nav">
+            <a href="/about.html" class="footer-link">About</a>
+            <a href="/blog/" class="footer-link">Blog</a>
+            <a href="https://github.com/blockonomics/emptyinbox-me" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2026 EmptyInbox.me. All rights reserved.</p>
+        <div class="footer-meta">
+          <a href="/privacy.html" class="footer-meta-link">Privacy</a>
+          <a href="/terms.html" class="footer-meta-link">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

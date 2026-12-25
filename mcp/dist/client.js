@@ -83,6 +83,10 @@ export class EmptyInboxClient {
             params.set("limit", String(options.limit));
         if (options.since !== undefined)
             params.set("since", String(options.since));
+        if (options.maxAge !== undefined)
+            params.set("max_age", String(options.maxAge));
+        if (options.wait)
+            params.set("wait", String(options.wait));
         if (options.includeBody === false)
             params.set("include_body", "false");
         const query = params.toString();

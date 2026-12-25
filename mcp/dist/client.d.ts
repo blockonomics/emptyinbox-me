@@ -38,6 +38,10 @@ export interface ListMessagesOptions {
     limit?: number;
     /** Unix seconds; only messages received after this are returned. */
     since?: number;
+    /** Only messages received within this many seconds, by the server's clock. */
+    maxAge?: number;
+    /** Seconds the server may hold the request until something matches (max 30). */
+    wait?: number;
     includeBody?: boolean;
 }
 export interface Inbox {

@@ -120,21 +120,32 @@
         <div class="hero-content">
           <div class="hero-eyebrow">
             <span class="hero-eyebrow-dot"></span>
-            <span>For Playwright, Cypress and CI</span>
+            <span>For coding agents, Playwright, Cypress and CI</span>
           </div>
           <h1>Email inboxes for<br><span class="hero-accent">automated tests</span></h1>
-          <p>Give every signup and password reset test its own address, then read the code back over a REST API.</p>
+          <p>Give every signup and password reset test its own address, then read the code back. Works from your test suite or your coding agent.</p>
           <!-- The fastest path to a key sits above the buttons, because it is
                the one the page is claiming exists: no browser, no passwords.
                Sending a developer to a passkey prompt to try a headless
                product was the contradiction this replaces. -->
           <div class="hero-snippet">
             <div class="snippet-tabs" role="tablist" aria-label="Get started">
-              <button class="snippet-tab is-active" role="tab" aria-selected="true" aria-controls="snippet-curl" id="tab-curl" type="button">curl</button>
+              <button class="snippet-tab is-active" role="tab" aria-selected="true" aria-controls="snippet-agent" id="tab-agent" type="button">Agent prompt</button>
+              <button class="snippet-tab" role="tab" aria-selected="false" aria-controls="snippet-curl" id="tab-curl" type="button">curl</button>
               <button class="snippet-tab" role="tab" aria-selected="false" aria-controls="snippet-mcp" id="tab-mcp" type="button">MCP</button>
             </div>
 
-            <div class="snippet-panel" role="tabpanel" id="snippet-curl" aria-labelledby="tab-curl"
+            <div class="snippet-panel" role="tabpanel" id="snippet-agent" aria-labelledby="tab-agent"
+                 data-copy="Read https://emptyinbox.me/llms.txt, then test this app's signup with a real email.">
+              <button class="copy-btn" title="Copy" aria-label="Copy prompt">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <pre class="snippet-code"><span class="snippet-prompt">&gt;</span> Read https://emptyinbox.me/llms.txt, then test
+  this app's signup with a real email.
+<span class="snippet-out">Paste into Claude Code, Cursor or Codex. Nothing to install.</span></pre>
+            </div>
+
+            <div class="snippet-panel" role="tabpanel" id="snippet-curl" aria-labelledby="tab-curl" hidden
                  data-copy="curl -sX POST https://emptyinbox.me/api/auth/register -H 'Content-Type: application/json' -d '{}'">
               <button class="copy-btn" title="Copy" aria-label="Copy command">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -145,12 +156,13 @@
             </div>
 
             <div class="snippet-panel" role="tabpanel" id="snippet-mcp" aria-labelledby="tab-mcp" hidden
-                 data-copy="npx emptyinbox-mcp">
+                 data-copy="claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest">
               <button class="copy-btn" title="Copy" aria-label="Copy command">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </button>
-              <pre class="snippet-code"><span class="snippet-prompt">$</span> npx emptyinbox-mcp
-<span class="snippet-out">Registers on first run. No API key to paste.</span></pre>
+              <pre class="snippet-code"><span class="snippet-prompt">$</span> claude mcp add emptyinbox -- \
+    npx -y emptyinbox-mcp@latest
+<span class="snippet-out">Registers on first use. No API key to paste.</span></pre>
             </div>
           </div>
 
@@ -264,8 +276,8 @@
           <p>tmpmail, an open-source bash CLI built on the same API.</p>
         </li>
         <li class="guide-card">
-          <a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">AI agents</a>
-          <p>An MCP server for Claude, Cursor and other agents.</p>
+          <a href="/agents.html">Coding agents</a>
+          <p>A prompt and MCP setup for Claude Code, Cursor and Codex.</p>
         </li>
         <li class="guide-card">
           <a href="/compare/">Comparisons</a>
