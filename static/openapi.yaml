@@ -292,7 +292,8 @@ paths:
           required: false
           description: |
             Optional. Your agent, framework or tool, e.g. `langchain-agent/0.3`.
-            No effect on quota; it tells us which integrations to support.
+            It tells us which integrations to support. A client that registers
+            many accounts in a day gets no free credits on new ones.
           schema:
             type: string
             maxLength: 64

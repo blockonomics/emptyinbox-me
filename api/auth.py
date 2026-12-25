@@ -16,7 +16,7 @@ from db_models import (AuthChallenge, UserSession, User, PaymentIntent, PaymentS
                        RegistrationAttempt)
 from constants import (USER_STARTING_QUOTA, AGENT_STARTING_QUOTA, QUOTA_PER_USDT, USDT_DECIMALS,
                        REGISTER_WINDOW, REGISTER_GRADES, REGISTER_HARD_CAP,
-                       REGISTER_ZERO_STICKY,
+                       REGISTER_ZERO_STICKY, REGISTER_CLIENT_FREE, REGISTER_SHARED_CLIENTS,
                        REGISTER_V4_PREFIX, REGISTER_V6_PREFIX, purchase_block)
 
 # Add these imports for passkey functionality
@@ -839,6 +839,11 @@ def is_identifiable(ip: str) -> bool:
         return False
 
 
+# Ledger outcomes that created an account. 'client_zero' is kept apart from
+# 'zero' because only the latter marks a whole network (see recently_zeroed).
+CREATED_OUTCOMES = ('granted', 'reduced', 'zero', 'client_zero')
+
+
 def recent_registration_count(subnet: str) -> int:
     """Accounts actually created from this network inside the window.
 
@@ -849,8 +854,27 @@ def recent_registration_count(subnet: str) -> int:
     return db.session.query(RegistrationAttempt).filter(
         RegistrationAttempt.subnet == subnet,
         RegistrationAttempt.created_at >= cutoff,
-        RegistrationAttempt.outcome.in_(('granted', 'reduced', 'zero')),
+        RegistrationAttempt.outcome.in_(CREATED_OUTCOMES),
     ).count()
+
+
+def client_name(client: str) -> str:
+    """The X-Client name without its version: 'bot/1.0' and 'bot/1.1' are one."""
+    return client.split('/', 1)[0].strip().lower()
+
+
+def client_over_free_limit(client: str) -> bool:
+    """Whether this client already took its free accounts today, on any network."""
+    name = client_name(client)
+    if name in REGISTER_SHARED_CLIENTS:
+        return False
+    cutoff = datetime.utcnow() - timedelta(seconds=REGISTER_WINDOW)
+    # Compared in Python so the stored names go through the same normalising.
+    rows = db.session.query(RegistrationAttempt.client, func.count()).filter(
+        RegistrationAttempt.created_at >= cutoff,
+        RegistrationAttempt.outcome.in_(CREATED_OUTCOMES),
+    ).group_by(RegistrationAttempt.client)
+    return sum(n for c, n in rows if client_name(c or '') == name) >= REGISTER_CLIENT_FREE
 
 
 def recently_zeroed(subnet: str) -> bool:
@@ -1004,6 +1028,8 @@ def agent_register():
             quota, outcome = AGENT_STARTING_QUOTA, 'granted'
         elif recently_zeroed(subnet):
             quota, outcome = 0, 'zero'
+        elif client_over_free_limit(client_id):
+            quota, outcome = 0, 'client_zero'
         else:
             quota, outcome = grade_registration(recent)
 
@@ -1044,10 +1070,11 @@ def agent_register():
             # purchase block is the same one the 402 carries, so a developer
             # reading either in a log sees one story: reuse a key, or here is
             # the price and the link.
+            who = 'client' if outcome == 'client_zero' else 'network'
             body['message'] = (
-                'Account created without free credits: this network has already '
+                f'Account created without free credits: this {who} has already '
                 'used its free allowance. The key works. Reuse an earlier '
-                'key from this network, or buy credits to create inboxes.'
+                f'key from this {who}, or buy credits to create inboxes.'
             )
             body.update(purchase_block(unused_credits_nearby(subnet)))
         return jsonify(body), 201

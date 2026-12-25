@@ -208,6 +208,19 @@ REGISTER_HARD_CAP = 200
 REGISTER_V4_PREFIX = 24
 REGISTER_V6_PREFIX = 64
 
+# The subnet count misses a client that rotates proxies: every registration
+# arrives from a network that has never been seen. So accounts are also counted
+# per X-Client name (version ignored) across all networks, and past this many
+# in REGISTER_WINDOW a new one gets no free credits. The header is easy to
+# change; this stops clients that do not bother, and shows which ones do.
+REGISTER_CLIENT_FREE = 3
+
+# Names many unrelated users share, so a count of them says nothing about any
+# one of them: no header at all, our own MCP server, and the example names in
+# the docs.
+REGISTER_SHARED_CLIENTS = frozenset(
+    ('', 'unknown', 'emptyinbox-mcp', 'my-agent', 'langchain-agent'))
+
 # --- Inbox lifetime ---
 #
 # Creating an inbox costs one credit and the inbox expires after
