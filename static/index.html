@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>EmptyInbox — Disposable Email API for AI Agents &amp; Developers</title>
-  <meta name="description" content="Create disposable email inboxes via REST API or MCP. No browser required. Perfect for AI agents, automation, and testing." />
+  <title>EmptyInbox — Test Email Inboxes for Automated Testing</title>
+  <meta name="description" content="Give every signup, login and password reset test its own email address. Create inboxes and read codes back over a REST API. 5 free." />
   <link rel="canonical" href="https://emptyinbox.me/" />
-  <meta property="og:title" content="EmptyInbox — Disposable Email for AI Agents" />
-  <meta property="og:description" content="Create inboxes and read email via REST API or MCP. No browser. No passwords. Just an API key." />
+  <meta property="og:title" content="EmptyInbox — Test Email Inboxes for Automated Testing" />
+  <meta property="og:description" content="Give every signup, login and password reset test its own email address. Create inboxes and read codes back over a REST API. 5 free." />
   <meta property="og:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="EmptyInbox — Disposable Email API for AI Agents" />
-  <meta name="twitter:description" content="Create inboxes and read email via REST API or MCP. No browser. No passwords. Just an API key." />
+  <meta name="twitter:title" content="EmptyInbox — Test Email Inboxes for Automated Testing" />
+  <meta name="twitter:description" content="Give every signup, login and password reset test its own email address. Create inboxes and read codes back over a REST API. 5 free." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <script type="application/ld+json">
   {
@@ -48,13 +48,13 @@
         "@type": "SoftwareApplication",
         "name": "EmptyInbox",
         "url": "https://emptyinbox.me",
-        "description": "Disposable email inbox API for AI agents and developers. Create temporary addresses, receive messages, and read content via REST API or MCP server. No browser required.",
+        "description": "Disposable email inboxes for automated tests. Create an address per test, receive the message, and read the code or link over a REST API or MCP server.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any",
         "featureList": [
-          "MCP Server for Claude and Claude Code",
           "REST API with OpenAPI spec",
-          "Email polling via wait_for_message tool",
+          "Verification codes and links extracted from each message",
+          "MCP server for AI agents",
           "API key authentication — works headlessly",
           "Auto-delete messages after 7 days",
           "Crypto payments in Bitcoin or USDT — no credit card"
@@ -120,10 +120,10 @@
         <div class="hero-content">
           <div class="hero-eyebrow">
             <span class="hero-eyebrow-dot"></span>
-            <span>REST API &amp; MCP Server</span>
+            <span>For Playwright, Cypress and CI</span>
           </div>
-          <h1>Disposable Email<br>for <span class="hero-accent">AI Agents</span></h1>
-          <p>Create inboxes and read email via REST API or MCP.<br>No browser. No passwords. Just an API key.</p>
+          <h1>Email inboxes for<br><span class="hero-accent">automated tests</span></h1>
+          <p>Give every signup and password reset test its own address, then read the code back over a REST API.</p>
           <!-- The fastest path to a key sits above the buttons, because it is
                the one the page is claiming exists: no browser, no passwords.
                Sending a developer to a passkey prompt to try a headless
@@ -179,21 +179,21 @@
               <span class="chrome-dot chrome-red"></span>
               <span class="chrome-dot chrome-yellow"></span>
               <span class="chrome-dot chrome-green"></span>
-              <span class="demo-chrome-title">terminal</span>
+              <span class="demo-chrome-title">signup test</span>
             </div>
             <div class="demo-body">
-              <div class="demo-line demo-comment" style="--delay:0.3s"># 1. Create a disposable inbox</div>
+              <div class="demo-line demo-comment" style="--delay:0.3s"># 1. New address for this test</div>
               <div class="demo-line" style="--delay:0.6s"><span class="demo-method">POST</span> <span class="demo-path">/api/inbox</span></div>
               <div class="demo-line demo-response" style="--delay:1.1s">→ <span class="demo-key">"address"</span>: <span class="demo-string">"quiet.green.fox@emptyinbox.me"</span></div>
               <div class="demo-spacer"></div>
-              <div class="demo-line demo-comment" style="--delay:1.8s"># 2. Poll until email arrives</div>
+              <div class="demo-line demo-comment" style="--delay:1.8s"># 2. Your app sends the email, read it</div>
               <div class="demo-line" style="--delay:2.1s"><span class="demo-method">GET</span>  <span class="demo-path">/api/messages</span></div>
-              <div class="demo-line demo-response" style="--delay:2.7s">→ <span class="demo-key">"from"</span>: <span class="demo-string">"noreply@github.com"</span></div>
+              <div class="demo-line demo-response" style="--delay:2.7s">→ <span class="demo-key">"from"</span>: <span class="demo-string">"hello@yourapp.com"</span></div>
               <div class="demo-line demo-response" style="--delay:3.0s">   <span class="demo-key">"subject"</span>: <span class="demo-string">"Verify your email"</span></div>
               <div class="demo-line demo-response" style="--delay:3.3s">   <span class="demo-key">"code"</span>: <span class="demo-string">"847291"</span></div>
               <div class="demo-badge" style="--delay:3.9s">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                Done in 3.9s
+                Signup test passed
               </div>
             </div>
           </div>
@@ -204,167 +204,68 @@
     <!-- Features -->
     <section class="features-section">
       <div class="features-header">
-        <h2 class="features-title">Built for headless automation</h2>
-        <p class="features-subtitle">Six capabilities your agent needs to handle email — from inbox creation to OTP extraction — without touching a browser.</p>
+        <h2 class="features-title">Stop skipping the email step</h2>
+        <p class="features-subtitle">Test the real path, from the form to the delivered message, instead of stubbing it out.</p>
       </div>
       <div class="features-container">
         <div class="features-carousel">
-
           <div class="feature-card" style="animation-delay:0s">
             <span class="feature-num">01</span>
             <div class="feature-content">
-              <h3 class="feature-title">MCP Server</h3>
-              <p class="feature-description">One line installs it in Claude, Claude Code, or any MCP-compatible agent: <code>npx emptyinbox-mcp</code>. No config file. <a href="https://www.npmjs.com/package/emptyinbox-mcp" rel="noopener">npm</a> · <a href="https://github.com/blockonomics/emptyinbox-me/tree/main/mcp" rel="noopener">source</a></p>
+              <h3 class="feature-title">One address per test</h3>
+              <p class="feature-description">A fresh inbox for each test, so parallel workers never read each other's mail and there is nothing to reset.</p>
             </div>
           </div>
-
           <div class="feature-card" style="animation-delay:0.1s">
             <span class="feature-num">02</span>
             <div class="feature-content">
-              <h3 class="feature-title">OpenAPI &amp; GPT Actions</h3>
-              <p class="feature-description">Import the spec directly into OpenAI GPTs, LangChain, CrewAI, or any OpenAPI-compatible framework — instant integration.</p>
+              <h3 class="feature-title">Codes already extracted</h3>
+              <p class="feature-description">Each message comes with its <code>code</code> and <code>action_url</code> pulled out. No regex over HTML.</p>
             </div>
           </div>
-
           <div class="feature-card" style="animation-delay:0.2s">
             <span class="feature-num">03</span>
             <div class="feature-content">
-              <h3 class="feature-title">Email Polling</h3>
-              <p class="feature-description">Wait for a verification email, then extract the code — one MCP call handles the full OTP flow. Your agent stays unblocked.</p>
+              <h3 class="feature-title">Made for CI</h3>
+              <p class="feature-description">One API key in your CI secrets. Inboxes last 30 days and messages 7, so there is no cleanup job.</p>
             </div>
           </div>
-
-          <div class="feature-card" style="animation-delay:0.3s">
-            <span class="feature-num">04</span>
-            <div class="feature-content">
-              <h3 class="feature-title">API Key Auth</h3>
-              <p class="feature-description">One static key works from CI, containers, and cloud functions — no browser session, no OAuth dance.</p>
-            </div>
-          </div>
-
-          <div class="feature-card" style="animation-delay:0.4s">
-            <span class="feature-num">05</span>
-            <div class="feature-content">
-              <h3 class="feature-title">Crypto Payments</h3>
-              <p class="feature-description">$5 buys 100 inboxes, in Bitcoin or USDT via Blockonomics. When you run out, the API answers 402 with a pay link your agent can hand you. No card, no KYC.</p>
-            </div>
-          </div>
-
-          <div class="feature-card" style="animation-delay:0.5s">
-            <span class="feature-num">06</span>
-            <div class="feature-content">
-              <h3 class="feature-title">Temporary by Default</h3>
-              <p class="feature-description">Inboxes last 30 days and messages 7, so nothing piles up and there is nothing to clean up.</p>
-            </div>
-          </div>
-
         </div>
       </div>
-    </section>
-
-    <!-- Out of inboxes. The 402 is the moment a free account turns into a
-         paying one, and it is the thing no other disposable-mail API does for
-         an agent, so the landing page walks through it rather than leaving
-         it to the pricing page. -->
-    <section class="paywall-section" aria-labelledby="paywall-title">
-      <div class="paywall-header">
-        <h2 class="paywall-title" id="paywall-title">When the free inboxes run out, your agent asks you to pay</h2>
-        <p class="paywall-subtitle">No dashboard, no card form, no dead run. The API answers <code>402</code> with the price and a pay link, the agent passes it on, and it carries on once you've paid.</p>
-      </div>
-      <ol class="paywall-steps">
-        <li class="paywall-step">
-          <span class="feature-num">01</span>
-          <h3>The API says why</h3>
-          <p>An empty key gets a <code>402</code>, not a vague error. The price and the next call are in the body, so whoever reads the log knows what to do.</p>
-          <pre class="paywall-code"><span class="demo-method">POST</span> /api/inbox
-<span class="paywall-status">402 Payment Required</span>
-{ <span class="demo-key">"error"</span>: <span class="demo-string">"insufficient_quota"</span>,
-  <span class="demo-key">"pricing"</span>: <span class="demo-string">"$5 for 100 inboxes"</span>,
-  <span class="demo-key">"quote_url"</span>: <span class="demo-string">".../api/payments/quote"</span> }</pre>
-        </li>
-        <li class="paywall-step">
-          <span class="feature-num">02</span>
-          <h3>The agent asks you</h3>
-          <p>Over MCP, the agent shows the price, you say yes, and it hands you a pay link with a QR code for any Bitcoin wallet.</p>
-          <div class="paywall-chat">
-            <p class="chat-msg chat-agent">Out of free inboxes. $5 buys 100 more. Pay here and I'll carry on:<br><span class="chat-link">emptyinbox.me/pay.html?address=bc1q&hellip;</span></p>
-            <p class="chat-msg chat-user">Paid.</p>
-          </div>
-        </li>
-        <li class="paywall-step">
-          <span class="feature-num">03</span>
-          <h3>You pay, the run continues</h3>
-          <p>Payments up to $20 count as soon as they appear on the network, before they confirm. <code>check_payment</code> waits for them in one call.</p>
-          <pre class="paywall-code"><span class="demo-method">check_payment</span>(wait_seconds=120)
-&rarr; <span class="demo-key">"quota_credited"</span>: <span class="demo-string">true</span>
-<span class="demo-method">create_inbox</span>()
-&rarr; <span class="demo-string">"quiet.green.harbor@emptyinbox.me"</span></pre>
-        </li>
-      </ol>
       <div class="price-strip">
         <ul class="price-list">
           <li><strong>Free</strong> 5 inboxes</li>
           <li><strong>$5</strong> 100 inboxes</li>
         </ul>
-        <p class="price-note">Each inbox receives mail for 30 days. Bitcoin or USDT, no card, no KYC. <a href="/pricing.html">Full pricing</a></p>
-      </div>
-    </section>
-
-    <!-- Integrations. bash.png is a real tmpmail session, run against a
-         seeded local API so the addresses and dates are presentable. -->
-    <section class="integrations-section">
-      <h2 class="integrations-title">Use it your way</h2>
-      <span class="integrations-subtitle">One API key works everywhere: from your terminal, inside an agent, or in the browser when you'd rather click.</span>
-      <div class="integrations-grid">
-        <div class="integration">
-          <h3 class="integration-title">Terminal: tmpmail</h3>
-          <p class="integration-desc">An open-source bash CLI built on the same API. It generates inboxes, reads mail in the terminal and copies the activation code to your clipboard. No browser needed.</p>
-          <a href="https://github.com/shivaenigma/tmpmail" class="integration-link" target="_blank" rel="noopener noreferrer">Get tmpmail on GitHub</a>
-          <img src="/assets/bash.png" alt="tmpmail in bash: -g generates blue.clean.picture@emptyinbox.me, tmpmail lists a 'Verify your email' message, -a copies activation code 847291 to the clipboard, -l lists the inboxes" class="integration-img integration-shot" loading="lazy" width="690" height="424">
-        </div>
-        <div class="integration">
-          <h3 class="integration-title">Web inbox</h3>
-          <p class="integration-desc">Prefer a UI? Sign in with a passkey to see every inbox, with codes and links pulled out of each message and a copy button next to them.</p>
-          <a href="/login.html" class="integration-link">Open the web inbox</a>
-          <div class="integration-images">
-            <picture>
-              <source srcset="/assets/web1-dark.jpg" media="(prefers-color-scheme: dark)">
-              <img src="/assets/web1.jpg" alt="Message list with a verification code and a reset link pulled out" class="integration-img" loading="lazy" width="411" height="856">
-            </picture>
-            <picture>
-              <source srcset="/assets/web2-dark.jpg" media="(prefers-color-scheme: dark)">
-              <img src="/assets/web2.jpg" alt="Inbox list with inboxes left and a create button" class="integration-img" loading="lazy" width="411" height="856">
-            </picture>
-          </div>
-        </div>
+        <p class="price-note">No subscription. Bitcoin or USDT. <a href="/pricing.html">Pricing</a></p>
       </div>
     </section>
 
     <!-- Guides. The hub pages and framework walkthroughs need a link from the
          strongest page on the site, not only from the footer. -->
     <section class="guides-section">
-      <h2 class="guides-title">Guides</h2>
-      <span class="guides-subtitle">Working setups for the places people actually need an inbox.</span>
+      <h2 class="guides-title">Set it up</h2>
+      <span class="guides-subtitle">Working code to copy into your suite.</span>
       <ul class="guides-grid">
         <li class="guide-card">
-          <a href="/use-cases/playwright-email-testing.html">Playwright email testing</a>
+          <a href="/use-cases/playwright-email-testing.html">Playwright</a>
           <p>A fixture per test, no fixed sleeps, safe under parallel workers.</p>
         </li>
         <li class="guide-card">
-          <a href="/use-cases/cypress-email-testing.html">Cypress email testing</a>
+          <a href="/use-cases/cypress-email-testing.html">Cypress</a>
           <p>Two custom commands on cy.request. No plugin required.</p>
         </li>
         <li class="guide-card">
-          <a href="/use-cases/n8n-email-verification.html">n8n verification codes</a>
+          <a href="/use-cases/n8n-email-verification.html">n8n</a>
           <p>Three HTTP Request nodes and a Wait node, no code node.</p>
         </li>
         <li class="guide-card">
-          <a href="/use-cases/langchain-agent-email.html">LangChain agent inbox</a>
-          <p>Three Python tools, with the polling loop inside the tool.</p>
+          <a href="https://github.com/shivaenigma/tmpmail" target="_blank" rel="noopener noreferrer">Terminal</a>
+          <p>tmpmail, an open-source bash CLI built on the same API.</p>
         </li>
         <li class="guide-card">
-          <a href="/use-cases/">All use cases</a>
-          <p>Every setup guide, including Claude via MCP and ChatGPT Actions.</p>
+          <a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">AI agents</a>
+          <p>An MCP server for Claude, Cursor and other agents.</p>
         </li>
         <li class="guide-card">
           <a href="/compare/">Comparisons</a>
@@ -383,7 +284,7 @@
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email infrastructure for AI agents and developers.</p>
+          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>

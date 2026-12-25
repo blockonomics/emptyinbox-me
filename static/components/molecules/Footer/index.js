@@ -26,7 +26,7 @@ export function createFooter() {
 
   const brandText = document.createElement("p");
   brandText.className = "footer-brand-text";
-  brandText.textContent = "Disposable email infrastructure for AI agents and developers.";
+  brandText.textContent = "Disposable email inboxes for automated tests.";
 
   logoLink.appendChild(logo);
   brandSection.appendChild(logoLink);

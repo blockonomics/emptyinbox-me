@@ -18,7 +18,7 @@ export const ROUTES = {
 
 export const TEXT = {
   SITE_NAME: "EmptyInbox.me",
-  TAGLINE: "Disposable email infrastructure for AI agents and developers.",
+  TAGLINE: "Disposable email inboxes for automated tests.",
 };
 
 export const NAV_LINKS = [
