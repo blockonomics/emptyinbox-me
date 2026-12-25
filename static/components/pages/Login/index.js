@@ -47,9 +47,9 @@ export function renderLoginPage() {
 
       <aside class="login-aside" aria-labelledby="key-title">
         <h2 id="key-title">Only need a key for CI?</h2>
-        <p>Skip the account. You get a key with up to 5 free inboxes, and everything works over the API. The web inbox needs an account.</p>
+        <p>No account needed. The key works over the API, not in the web inbox.</p>
         <div id="instant-key-slot">
-          <button type="button" id="instant-key" class="btn btn-secondary">Get a key without an account</button>
+          <button type="button" id="instant-key" class="btn btn-secondary">Get an API key</button>
         </div>
       </aside>
     </div>
@@ -69,19 +69,19 @@ function initializeLogin(main) {
   setupInstantKey($("instant-key"), $("instant-key-slot"));
 
   function setMode(signingIn) {
-    $("login-title").textContent = signingIn ? "Log in" : "Create your account";
+    $("login-title").textContent = signingIn ? "Log in" : "Create an account";
     $("login-lede").textContent = wantsToBuy
       ? signingIn
         ? "Log in and we'll take you to the purchase."
         : "Inboxes you buy are kept on an account. It takes a username and a passkey."
       : signingIn
         ? "Use the passkey you created with your account."
-        : "5 inboxes free. No password or email address, just a username and a passkey.";
+        : "5 inboxes free. Pick a username and save a passkey on this device. No email or password.";
     form.hidden = signingIn;
     $("sign-in").hidden = !signingIn;
     $("switch-text").textContent = signingIn ? "New here?" : "Already have an account?";
     $("switch-btn").textContent = signingIn ? "Create an account" : "Log in";
-    document.title = `${signingIn ? "Log in" : "Create your account"} - EmptyInbox.me`;
+    document.title = `${signingIn ? "Log in" : "Create an account"} - EmptyInbox.me`;
     showError("");
   }
 

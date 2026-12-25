@@ -15,8 +15,8 @@
 
 .hero h1 {
   margin: 0;
-  max-width: 11ch;
-  font-size: clamp(2.6rem, 6.2vw, 4.4rem);
+  max-width: 12ch;
+  font-size: clamp(2.5rem, 5.6vw, 4.1rem);
   font-weight: 750;
   line-height: 1.02;
   letter-spacing: -0.042em;
@@ -51,6 +51,8 @@
   font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }
+.hero-price { margin: var(--space-8) 0 0; padding-top: var(--space-5); max-width: 46ch; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); }
+.hero-price strong { color: var(--color-text-primary); }
 .key-note { margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
 .key-error { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--color-danger); max-width: 46ch; }
 
@@ -143,14 +145,6 @@
 .code--tabs pre { min-height: 200px; }
 .code-foot { margin: 0; padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-code-border); font-size: var(--text-sm); color: var(--color-text-secondary); }
 @media (max-width: 639px) { .code-tabs button { padding: 0 var(--space-2); } }
-
-.why-list { display: grid; gap: var(--space-8); margin: var(--space-10) 0 0; }
-@media (min-width: 760px) { .why-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); } }
-.why-list dt { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.012em; }
-.why-list dd { margin: var(--space-2) 0 0; color: var(--color-text-secondary); }
-.why-list code { font-size: 0.9em; color: var(--color-text-primary); }
-
-.price-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6) var(--space-12); }
 
 .link-rows { list-style: none; margin: var(--space-8) 0 0; padding: 0; border-top: 1px solid var(--color-border); }
 .link-rows a {

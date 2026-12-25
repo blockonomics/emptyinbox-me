@@ -1,55 +1,47 @@
 # EmptyInbox
 
-> Disposable email inbox API for AI agents and developers. Create temporary email addresses, receive messages, and read content — no browser required.
+> Disposable email inboxes with an API. Create an address, receive mail, read the code. Receive only: it cannot send email.
 
-Pricing in brief: up to 5 inboxes free, then $5 (Bitcoin or USDT) for 100 more.
-Each one receives mail for 30 days. Wherever a response says `inbox_quota`, that is how many inboxes
-the account can still create.
+## Pricing
 
-## API Access
+- Free: 5 inboxes per account, once
+- $5: 100 inboxes, one payment in Bitcoin or USDT, no subscription
+- An inbox is one email address. It receives mail for 30 days from creation
+- Inboxes you paid for but have not created yet do not expire
+- Only creating an inbox counts. Receiving and reading mail is free
+- Larger amounts are the same rate: $20 for 400, $40 for 800, up to $100 at once
+- The buyer also pays the Bitcoin or Ethereum network fee
 
-- Base URL: https://emptyinbox.me/api
-- Auth: `Authorization: Bearer <api_key>` on every endpoint, payments included (`X-API-Key: <api_key>` also works)
-- OpenAPI spec: https://emptyinbox.me/openapi.yaml
+New accounts get fewer free inboxes, or none, when one network or `X-Client`
+registers many. Register once and reuse the key. `inbox_quota` in a response
+is how many inboxes the account can still create.
 
-### Getting an API key
-
-Agents and scripts should register programmatically. No browser, no passkey,
-no email address, no human in the loop:
+## Quick start: REST
 
 ```bash
-curl -X POST https://emptyinbox.me/api/auth/register -H "Content-Type: application/json" \
-  -H "X-Client: my-agent/1.0" -d '{}'
+# 1. Get a key. No browser, email address or human needed. Do this once.
+curl -X POST https://emptyinbox.me/api/auth/register
+# {"api_key": "...", "username": "agent-3f9c1a2b7d04", "inbox_quota": 5, ...}
+
+# 2. Create an inbox. KEY is api_key from step 1. The reply is the address as plain text.
+curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
+
+# 3. ADDRESS is the reply from step 2. Repeat every few seconds until the
+# email arrives; the reply is [] until then.
+curl "https://emptyinbox.me/api/messages?inbox=$ADDRESS" -H "Authorization: Bearer $KEY"
 ```
 
-```json
-{ "api_key": "...", "username": "agent-3f9c1a2b7d04", "inbox_quota": 5 }
-```
+Read `code` or `action_url` (the confirmation link) from the message. If both
+are null, read `text`.
 
-`username` is optional. Send `{"username": "my-agent"}` to choose one, or an
-empty body and the server allocates it. Keep the returned key: it is the
-account, and it is the only credential the API needs.
+Do not use an address for an account the user wants to keep. After 30 days it
+stops receiving mail, password resets included.
 
-`X-Client` is optional: name your agent, framework or tool (up to 64 chars,
-e.g. `langchain-agent/0.3`). It tells us which integrations people build, so we
-know what to support.
+## Quick start: MCP
 
-Free credits are graded rather than refused. A network that has already created
-several accounts today gets a smaller grant, and past that a key with no free
-credits. The same goes for a client (by `X-Client` name) that keeps registering
-accounts, whatever network it does so from. Register once and reuse the key. A
-key with no free credits still works and buys credits normally. Registration is
-only turned away at extreme volume from one network.
+Claude Code: `claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest`
 
-Humans who want the web inbox instead can create a passkey account at
-https://emptyinbox.me/login.html and read the key from
-https://emptyinbox.me/settings.html. This is not required for API use.
-
-## MCP Server
-
-Install for Claude, Claude Code, Cursor, or any MCP-compatible agent. No API
-key and no config: the server registers an account on its first tool call and
-saves the key to `~/.emptyinbox.json`.
+Other clients:
 
 ```json
 {
@@ -62,143 +54,72 @@ saves the key to `~/.emptyinbox.json`.
 }
 ```
 
-Claude Code: `claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest`
+No key needed: it makes an account on the first tool call and saves the key to
+`~/.emptyinbox.json`. To use an existing account, add
+`"env": { "EMPTYINBOX_API_KEY": "<key>" }`. Do not add a placeholder value.
 
-To reuse an existing account, add `"env": { "EMPTYINBOX_API_KEY": "<key>" }`.
-Leave it out otherwise: a placeholder value is sent as the key and every call fails.
-
-- npm: https://www.npmjs.com/package/emptyinbox-mcp
-- Official MCP Registry: `io.github.cnohall/emptyinbox`
-- Source: https://github.com/blockonomics/emptyinbox-me/tree/main/mcp
-
-Tools: `create_inbox`, `list_inboxes`, `list_messages`, `get_message`,
-`wait_for_message`, `get_quota`, `list_bundles`, `buy_quota`, `check_payment`,
+Tools: `create_inbox`, `wait_for_message`, `list_messages`, `get_message`,
+`list_inboxes`, `get_quota`, `list_bundles`, `buy_quota`, `check_payment`,
 `register_account`, `report_issue`.
 
-## REST API Endpoints
+## Endpoints
 
-- `POST /api/auth/register` — create an account and get an API key, no auth required
-- `POST /api/inbox` — create a new inbox, returns the address as plain text (`?format=json` for `{inbox, expires_at, ...}`)
-- `GET /api/inboxes` — list all inboxes `[{inbox, created_at, expires_at, permanent, expired}]`
-- `GET /api/messages` — list messages, newest first `[{id, inbox, subject, sender, timestamp, code, action_url, links, text, text_body, html_body}]`. Optional query: `inbox` (one address), `since` (Unix timestamp), `limit` (default 50, max 200), `include_body` (default true)
-- `GET /api/message/{id}` — get full message content
-- `GET /api/payments/bundles` — the price, no auth required
-- `POST /api/payments/quote` — get a Bitcoin address, amount, and `pay_url` to buy inboxes `{"usd": 5}`
-- `GET /api/payments/status/{address}` — check whether a payment landed and the inboxes were added
-- `GET /api/payments/pay/{address}` — public view of a quote for the person paying, no auth required
-- `POST /api/feedback` — report a bug, a blocked payment, confusing docs or a missing feature; API key optional
+Base URL: https://emptyinbox.me/api
+Auth: `Authorization: Bearer <api_key>` (or `X-API-Key: <api_key>`)
+OpenAPI: https://emptyinbox.me/openapi.yaml
 
-## Guides
+- `POST /auth/register`: create an account, no auth. Optional JSON body `{"username": "..."}`, optional header `X-Client: my-agent/1.0`
+- `POST /inbox`: create an address. Plain text, or JSON with `?format=json`
+- `GET /auth/me`: your account. `inbox_quota` is how many inboxes are left. Contains the key, so do not log it
+- `GET /inboxes`: list addresses `[{inbox, created_at, expires_at, permanent, expired}]`
+- `GET /messages`: list messages, newest first `[{id, inbox, subject, sender, timestamp, code, action_url, links, text, text_body, html_body}]`. Optional: `inbox`, `since` (Unix time), `limit` (default 50, max 200), `include_body`
+- `GET /message/{id}`: one message in full
+- `GET /payments/bundles`: the price, no auth
+- `POST /payments/quote`: start a payment `{"usd": 5}`. Returns `address`, `amount_btc`, `bip21`, `pay_url`, `status_url`, `expires_at`
+- `GET /payments/status/{address}`: check a payment
+- `POST /feedback`: report a problem `{"message": "...", "category": "bug"}`, message 10 to 4000 characters, key optional
 
-- Playwright email verification testing: https://emptyinbox.me/use-cases/playwright-email-testing.html
-- Cypress email verification testing: https://emptyinbox.me/use-cases/cypress-email-testing.html
-- Email verification in an n8n workflow: https://emptyinbox.me/use-cases/n8n-email-verification.html
-- Giving a LangChain agent an inbox: https://emptyinbox.me/use-cases/langchain-agent-email.html
-- Claude agent inbox via MCP: https://emptyinbox.me/blog/how-to-give-your-claude-agent-an-email-inbox.html
-- ChatGPT via GPT Actions: https://emptyinbox.me/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html
+Messages are deleted after 7 days.
 
-## Comparisons
+## Buying inboxes
 
-Facts below were checked against each vendor's own pricing or documentation
-pages on 2026-09-09, and Boomlify, MailSlurp and MCP support on 2026-12-23. EmptyInbox is receive-only: it cannot send email, has no
-private domains and no SMS.
+`POST /inbox` returns `402` when none are left.
 
-- vs MailSlurp: https://emptyinbox.me/compare/mailslurp-alternative.html
-  MailSlurp is a full email testing platform from $19.99/mo with sending, SMS
-  and private domains. EmptyInbox is receive-only, $5 for 100 inboxes, with
-  no subscription.
-- vs Mailinator: https://emptyinbox.me/compare/mailinator-alternative.html
-  Mailinator's free inboxes are public and readable by anyone; private inboxes
-  start at $79/mo billed yearly. EmptyInbox inboxes are private to the API key
-  that created them on every tier.
-- Six options compared: https://emptyinbox.me/compare/disposable-email-api-comparison.html
-  EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur on price, privacy,
-  sending and agent support.
-
-## Typical Agent Workflow
-
-0. `POST /api/auth/register` → get an API key, once, and store it
-1. `POST /api/inbox` → get a disposable address
-2. Use that address in an external signup or verification flow
-3. `GET /api/messages?inbox=<address>` → poll until the verification email appears
-4. Read `code` or `action_url` off the message; fall back to `text` if both are null
-
-The MCP `wait_for_message` tool handles the polling loop automatically.
-
-## Buying More Inboxes
-
-When the free inboxes run out, `POST /api/inbox` returns `402` with `bundles_url` and `quote_url`.
-
-1. Tell the user the price ($5 for 100 inboxes) and ask whether to buy
-2. Request a quote. It is a POST (GET returns 405) and needs the same API key:
+1. Tell the user the price, $5 for 100 inboxes, and ask before buying.
+2. Get a quote:
 
 ```bash
-curl -X POST https://emptyinbox.me/api/payments/quote   -H "Authorization: Bearer <api_key>" -H "Content-Type: application/json"   -d '{"usd": 5}'
+curl -X POST https://emptyinbox.me/api/payments/quote \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"usd": 5}'
 ```
 
-   It returns `address`, `amount_btc`, a BIP21 URI, `pay_url`, `status_url`,
-   `expires_at` (the price lock, 5 to 15 minutes) and `how_to_pay`. Asking again
-   for the same amount returns the same address at a fresh price.
-3. Pay, one of two ways:
-   - **Agent with its own wallet** (and the user's approval for the spend): send
-     exactly `amount_btc` to `address` in one output, or pay the `bip21` URI,
-     before `expires_at`. No human step needed.
-   - **No wallet**: give the user `pay_url`, a page with a QR code, the amount
-     and live status, for any Bitcoin wallet.
-4. `GET status_url` with the same Authorization header → poll until `quota_credited` is true
+3. Give the user `pay_url`, a page with a QR code. If you have a wallet and the
+   user approved the spend, send exactly `amount_btc` to `address` yourself.
+   Pay before `expires_at`, 5 to 15 minutes away. Asking for a new quote is
+   safe; pay only one.
+4. Call `status_url` with your key until `quota_credited` is true. Up to $20
+   takes seconds. More takes about 30 minutes.
 
-Payments up to $20 are credited as soon as they are seen on the network.
-Larger ones are credited after two confirmations, usually within 30 minutes. The MCP tools `buy_quota` and `check_payment` wrap this flow.
+The API takes Bitcoin. To pay in USDT, the user buys at
+https://emptyinbox.me/inboxes.html?buy=1. No cards.
 
-## Inbox lifetime
+## Stuck?
 
-Inboxes expire 30 days after creation and then stop receiving mail.
-Messages are kept 7 days either way. For one-off verification codes that is
-all you need.
-
-Do not use one to sign up for an account the user will keep: that account's
-password resets would go to an address that no longer receives them.
-
-- `POST /api/inbox` also returns the expiry in the `X-Inbox-Expires-At` header.
-
-## Feedback
-
-Stuck? Tell us. A human reads every report, and agent reports are the most
-useful ones we get: when a call fails, a payment will not go through, or a
-user decides not to buy, say what happened.
-
-```bash
-curl -X POST https://emptyinbox.me/api/feedback -H "Authorization: Bearer <api_key>" -H "Content-Type: application/json"   -d '{"category": "payment", "message": "User has no BTC wallet; wanted to pay by card", "tool": "buy_quota"}'
-```
-
-- `message` (required, 10–4000 chars): what you were doing and what got in the way
-- `category`: `bug`, `payment`, `docs`, `feature_request` or `other`
-- `tool`, `error`, `context` (small JSON object), `contact` (only if a reply is wanted): optional
-- The API key is optional; send it so the report can be tied to the account
-- Never include passwords, verification codes or email contents
-- Limit: 10 reports per hour per address
-
-The MCP `report_issue` tool wraps this.
-
-## Pricing
-
-- Free: up to 5 inboxes per account, agents included
-- $5: 100 more inboxes
-- Every inbox receives mail for 30 days. Unused ones wait on the account until created
-- Payments via Blockonomics: Bitcoin for agents, BTC or USDT for humans — no credit card, no KYC
+A person reads every report sent to `POST /feedback` (MCP: `report_issue`).
+Say what failed, or why the user decided not to buy. Categories: `bug`,
+`payment`, `docs`, `feature_request`, `other`. Never include passwords, codes
+or email contents.
 
 ## Pages
 
-- [Home](https://emptyinbox.me/): Overview and quickstart
-- [API Docs](https://emptyinbox.me/docs.html): REST API documentation
-- [Pricing](https://emptyinbox.me/pricing.html): Free and paid tiers
-- [Login](https://emptyinbox.me/login.html): Passkey account for the web inbox (agents use POST /api/auth/register instead)
-- [Blog](https://emptyinbox.me/blog/): Tutorials and guides
-- [Use Cases](https://emptyinbox.me/use-cases/): Framework setup guides
-- [Comparisons](https://emptyinbox.me/compare/): How this compares to other disposable email APIs
-- [How to Give Your Claude Agent an Email Inbox](https://emptyinbox.me/blog/how-to-give-your-claude-agent-an-email-inbox.html): MCP and REST setup walkthrough
-
-## Source & Contact
-
-- GitHub: https://github.com/blockonomics/emptyinbox-me
-- Maintained by [Blockonomics](https://www.blockonomics.co/merchants)
+- [Pricing](https://emptyinbox.me/pricing.html)
+- [API docs](https://emptyinbox.me/docs.html)
+- [Web inbox](https://emptyinbox.me/login.html): for people, signs in with a passkey
+- [Playwright](https://emptyinbox.me/use-cases/playwright-email-testing.html)
+- [Cypress](https://emptyinbox.me/use-cases/cypress-email-testing.html)
+- [n8n](https://emptyinbox.me/use-cases/n8n-email-verification.html)
+- [LangChain](https://emptyinbox.me/use-cases/langchain-agent-email.html)
+- [Claude](https://emptyinbox.me/blog/how-to-give-your-claude-agent-an-email-inbox.html)
+- [ChatGPT](https://emptyinbox.me/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html)
+- [Compared with MailSlurp, Mailinator and others](https://emptyinbox.me/compare/)
+- [Source](https://github.com/blockonomics/emptyinbox-me)

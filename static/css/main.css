@@ -536,3 +536,6 @@ main { flex: 1; min-width: 0; }
    brand.svg comes in through <svg><use>, so the wordmark reads its colour
    from this property and follows the page theme. */
 .site-logo, .footer-logo { --brand-ink: var(--color-text-primary); display: block; }
+
+/* Under a new API key: what to do with it */
+.key-next { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--text-sm); }

@@ -158,7 +158,12 @@ export function renderInboxesPage() {
   }
 
   function openFromUrl() {
-    const hash = decodeURIComponent(location.hash.slice(1));
+    let hash = "";
+    try {
+      hash = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      // A mangled link opens the plain list.
+    }
     const known = inboxes?.some((i) => i.inbox === hash);
     page.classList.toggle("is-reading", hash === "all" || Boolean(known));
     select(known ? hash : null);

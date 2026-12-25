@@ -19,7 +19,7 @@ export const ROUTES = {
 
 export const TEXT = {
   SITE_NAME: "EmptyInbox.me",
-  TAGLINE: "Disposable email inboxes for automated tests.",
+  TAGLINE: "Disposable email inboxes with an API.",
 };
 
 // The full footer lives in each page's HTML; only the slim one is built here.

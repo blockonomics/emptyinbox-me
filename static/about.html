@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
-  <title>About — EmptyInbox Disposable Email API</title>
-  <meta name="description" content="EmptyInbox is a disposable email API built by developers for developers. Create an inbox per test run, send to it and read the code back over REST or MCP." />
+  <title>About EmptyInbox</title>
+  <meta name="description" content="EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub." />
   <link rel="canonical" href="https://emptyinbox.me/about.html" />
-  <meta property="og:title" content="About — EmptyInbox Disposable Email API" />
-  <meta property="og:description" content="EmptyInbox is a disposable email API built by developers for developers. Temporary inboxes via REST API or MCP." />
+  <meta property="og:title" content="About EmptyInbox" />
+  <meta property="og:description" content="EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub." />
   <meta property="og:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <meta property="og:url" content="https://emptyinbox.me/about.html" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="About — EmptyInbox Disposable Email API" />
-  <meta name="twitter:description" content="EmptyInbox is a disposable email API built by developers for developers." />
+  <meta name="twitter:title" content="About EmptyInbox" />
+  <meta name="twitter:description" content="EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": "About EmptyInbox",
-    "description": "EmptyInbox is a disposable email API built by developers for developers. Create an inbox per test run, send to it and read the code back over REST or MCP.",
+    "description": "EmptyInbox gives you disposable email inboxes with an API. Made by Blockonomics, source on GitHub.",
     "url": "https://emptyinbox.me/about.html",
     "publisher": {
       "@type": "Organization",
@@ -56,10 +56,9 @@
         <a href="/docs.html" class="nav-link">Docs</a>
         <a href="/use-cases/" class="nav-link">Guides</a>
         <a href="/pricing.html" class="nav-link">Pricing</a>
-        <a href="/blog/" class="nav-link">Blog</a>
         <div class="nav-end">
           <a href="/login.html?signin=1" class="nav-link">Log in</a>
-          <a href="/login.html" class="btn btn-primary btn-sm">Get API key</a>
+          <a href="/login.html" class="btn btn-primary btn-sm">Sign up</a>
         </div>
       </nav>
     </div>
@@ -67,21 +66,11 @@
 
   <main id="main" class="about-page container">
 
-    <h1>Built because our own signup tests needed an inbox</h1>
+    <h1>About EmptyInbox</h1>
 
-    <p>Signup, login and password reset all end in an email. Point a test at a real mailbox and runs start reading each other's messages. Stub the email out and the step most likely to break is the one nobody tests.</p>
-    <p>We build payment tools at <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>, and we wanted every automated run to have its own throwaway address, created and read over an API with no browser and no person in the loop. EmptyInbox is what we built.</p>
-
-    <h2>How it works</h2>
-    <ol>
-      <li>Get an API key and add it to your CI secrets or your agent's environment.</li>
-      <li>Call <code>POST /api/inbox</code> for a fresh address in each test or run.</li>
-      <li>Poll <code>GET /api/messages</code>, or use <code>wait_for_message</code> over MCP, and take the code from the message.</li>
-    </ol>
-
-    <h2>Who is behind it</h2>
-    <p>EmptyInbox is supported and maintained by <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>, crypto payment infrastructure for e-commerce, trusted by thousands of merchants worldwide.</p>
-    <p>The code is open source under the MIT license. Report a problem or contribute on <a href="https://github.com/blockonomics/emptyinbox-me/" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>EmptyInbox gives you disposable email inboxes with an API. Create an address, receive mail, read the code. It does not send email.</p>
+    <p>We make <a href="https://www.blockonomics.co/merchants" target="_blank" rel="noopener">Blockonomics</a>, a Bitcoin payment service. We needed throwaway inboxes for our own AI agents, so we built this.</p>
+    <p>The <a href="https://github.com/blockonomics/emptyinbox-me" target="_blank" rel="noopener">source is on GitHub</a>. To report a problem, <a href="https://github.com/blockonomics/emptyinbox-me/issues" target="_blank" rel="noopener">open an issue</a> there.</p>
 
   </main>
 
@@ -92,14 +81,14 @@
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="26" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h2 class="footer-section-title">Product</h2>
           <nav class="footer-nav" aria-label="Product">
-            <a href="/docs.html" class="footer-link">API docs</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/openapi.yaml" class="footer-link">OpenAPI spec</a>
+            <a href="/openapi.yaml" class="footer-link">OpenAPI file</a>
           </nav>
         </div>
         <div class="footer-links">
@@ -107,7 +96,7 @@
           <nav class="footer-nav" aria-label="Guides">
             <a href="/use-cases/playwright-email-testing.html" class="footer-link">Playwright</a>
             <a href="/use-cases/cypress-email-testing.html" class="footer-link">Cypress</a>
-            <a href="/use-cases/" class="footer-link">All use cases</a>
+            <a href="/use-cases/" class="footer-link">All guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

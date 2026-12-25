@@ -1,9 +1,7 @@
 import { fetchUserData } from "../../../services/apiService.js?v=2";
 import { getIsLoggedIn } from "../../../utils/storage.js?v=2";
-import { highlightCode, setupCodeCopy } from "../../molecules/CodeTabs/index.js?v=2";
-import { setupInstantKey } from "../../molecules/InstantKey/index.js?v=2";
-
-const PLACEHOLDER = "YOUR_API_KEY";
+import { fillKey, highlightCode, setupCodeCopy } from "../../molecules/CodeTabs/index.js?v=2";
+import { NEXT_ON_DOCS, setupInstantKey } from "../../molecules/InstantKey/index.js?v=2";
 
 // The reference itself is static HTML; this only attaches behaviour.
 export function renderApiDocsPage() {
@@ -22,22 +20,18 @@ function setupKey() {
   if (!button) return;
 
   const fill = (key) => {
-    document.querySelectorAll(".docs-content pre code").forEach((code) => {
-      if (!code.textContent.includes(PLACEHOLDER)) return;
-      code.textContent = code.textContent.replaceAll(PLACEHOLDER, key);
-    });
-    highlightCode(document.querySelector(".docs-content"));
+    fillKey(document.querySelector(".docs-content"), key);
     title.textContent = "Your key is in the samples";
-    text.textContent = "Every sample below now runs as it is. Reload the page to take the key out again.";
+    text.textContent = "Copy any of them and run it. Reload the page to take the key out.";
   };
 
   if (!getIsLoggedIn()) {
-    setupInstantKey(button, slot, { onKey: fill });
+    setupInstantKey(button, slot, { next: NEXT_ON_DOCS, onKey: fill });
     return;
   }
 
   // Only on request: a page of samples is easy to screenshot by accident.
-  text.innerHTML = `Every sample on this page says <code>${PLACEHOLDER}</code>. Fill in yours and they are ready to paste.`;
+  text.innerHTML = `Every sample on this page says <code>YOUR_API_KEY</code>. Fill in yours and they are ready to paste.`;
   button.textContent = "Use my key";
   button.addEventListener("click", async () => {
     button.disabled = true;

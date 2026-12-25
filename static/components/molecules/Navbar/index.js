@@ -8,7 +8,6 @@ const LINKS = [
   { label: "Docs", href: ROUTES.API_DOCS },
   { label: "Guides", href: ROUTES.USE_CASES },
   { label: "Pricing", href: ROUTES.PRICING },
-  { label: "Blog", href: ROUTES.BLOG },
 ];
 
 /**
@@ -72,7 +71,7 @@ function renderLinks(nav, signedIn) {
   if (signedIn) {
     end.append(createLink({ label: "Settings", href: ROUTES.SETTINGS }), renderLogoutButton("btn btn-secondary btn-sm"));
   } else {
-    const cta = createLink({ label: "Get API key", href: ROUTES.LOGIN });
+    const cta = createLink({ label: "Sign up", href: ROUTES.LOGIN });
     cta.className = "btn btn-primary btn-sm";
     end.append(createLink({ label: "Log in", href: ROUTES.SIGN_IN }), cta);
   }

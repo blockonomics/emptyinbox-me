@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
-  <title>API Documentation — Disposable Email REST API | EmptyInbox</title>
-  <meta name="description" content="Full REST API reference for EmptyInbox. Create disposable inboxes, poll for messages, and read email programmatically. Includes MCP server setup, curl examples, and OpenAPI spec." />
+  <title>API docs | EmptyInbox</title>
+  <meta name="description" content="Create an email address, receive mail and read the code over a REST API or MCP. Every endpoint, with curl examples." />
   <link rel="canonical" href="https://emptyinbox.me/docs.html" />
-  <meta property="og:title" content="API Documentation — Disposable Email REST API | EmptyInbox" />
-  <meta property="og:description" content="Full REST API reference for EmptyInbox. Create disposable inboxes, poll for messages, and read email programmatically." />
+  <meta property="og:title" content="API docs | EmptyInbox" />
+  <meta property="og:description" content="Create an email address, receive mail and read the code over a REST API or MCP. Every endpoint, with curl examples." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/docs.png" />
   <meta property="og:url" content="https://emptyinbox.me/docs.html" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="API Documentation — Disposable Email REST API | EmptyInbox" />
-  <meta name="twitter:description" content="Full REST API reference for EmptyInbox. Create disposable inboxes, poll for messages, and read email programmatically." />
+  <meta name="twitter:title" content="API docs | EmptyInbox" />
+  <meta name="twitter:description" content="Create an email address, receive mail and read the code over a REST API or MCP. Every endpoint, with curl examples." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/docs.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "EmptyInbox REST API Documentation",
-    "description": "Full REST API reference for EmptyInbox. Create disposable inboxes, poll for messages, and read email programmatically. Includes MCP server setup, curl examples, and OpenAPI spec.",
+    "headline": "EmptyInbox API docs",
+    "description": "Create an email address, receive mail and read the code over a REST API or MCP. Every endpoint, with curl examples.",
     "url": "https://emptyinbox.me/docs.html",
     "publisher": {
       "@type": "Organization",
@@ -34,62 +34,6 @@
       "name": "EmptyInbox API",
       "applicationCategory": "DeveloperApplication"
     }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Why does POST /inbox return plain text instead of JSON?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The response body is the new address itself. Clients that assume JSON will fail to parse it, so read the body as text and trim it before use."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is there an endpoint that waits for a message to arrive?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Not over REST. Poll GET /messages?inbox=...&since=<last timestamp> so each call returns only what has arrived since the previous one. The MCP server exposes wait_for_message, which does that polling for you and blocks until the mail lands."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I get an EmptyInbox API key?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Call POST /auth/register once and keep the key it returns, or install the MCP server, which registers on its first tool call. No passkey, browser or email address is involved, and a username is optional. Free starting quota is reduced for networks that have already created several accounts in the last 24 hours, so read inbox_quota off the response rather than assuming 5."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does listing messages return mail from every inbox?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "By default yes, with each message carrying the inbox it arrived at. Pass ?inbox=<address> to narrow the listing server-side when a test or agent owns several inboxes at once."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can EmptyInbox send email?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. It receives only. There is no send endpoint and no SMTP credential, so testing your own outbound mail needs a different tool."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How long are messages retained?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Seven days, then they are deleted automatically. Read anything you need to keep, and store it on your side."
-        }
-      }
-    ]
   }
   </script>
   <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -114,10 +58,9 @@
         <a href="/docs.html" class="nav-link">Docs</a>
         <a href="/use-cases/" class="nav-link">Guides</a>
         <a href="/pricing.html" class="nav-link">Pricing</a>
-        <a href="/blog/" class="nav-link">Blog</a>
         <div class="nav-end">
           <a href="/login.html?signin=1" class="nav-link">Log in</a>
-          <a href="/login.html" class="btn btn-primary btn-sm">Get API key</a>
+          <a href="/login.html" class="btn btn-primary btn-sm">Sign up</a>
         </div>
       </nav>
     </div>
@@ -187,7 +130,6 @@
             <a href="#error-codes" class="side-link">Error codes</a>
             <a href="#limits" class="side-link">Limits</a>
             <a href="#guides" class="side-link">Guides</a>
-            <a href="#faq" class="side-link">FAQ</a>
           </div>
         </nav>
 
@@ -196,7 +138,7 @@
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
-            OpenAPI 3.1 Spec
+            OpenAPI file
           </a>
         </div>
       </div>
@@ -208,9 +150,10 @@
     <!-- Main content -->
     <main id="main" class="docs-content">
 
+      <!-- Hero -->
       <header class="docs-hero" id="top">
-        <h1>API reference</h1>
-        <p>Create email addresses, receive messages and read them as JSON. Plain HTTP, no SDK.</p>
+        <h1>API docs</h1>
+        <p>Create an address, receive mail, read the code. It does not send email.</p>
         <p class="docs-base">Base URL <code>https://emptyinbox.me/api</code></p>
 
         <div class="docs-key" id="docs-key">
@@ -225,27 +168,25 @@
       <!-- Quick Start -->
       <section class="docs-section" id="quick-start">
         <h2>Quick start</h2>
-        <ol class="steps">
-          <li>
-            <h3>Create an inbox</h3>
-            <p>The response is the address itself, as plain text.</p>
-            <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/inbox" &#92;&#10;  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
-          </li>
-          <li>
-            <h3>Send something to it</h3>
-            <p>Use the address in the signup, login or password reset you are testing.</p>
-          </li>
-          <li>
-            <h3>Read the code</h3>
-            <p>Poll until the message is there, then take <code>code</code> or <code>action_url</code> from it. No parsing needed.</p>
-            <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/messages?inbox=ADDRESS&amp;limit=1" &#92;&#10;  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
-          </li>
-        </ol>
-        <p>Working code for <a href="/use-cases/playwright-email-testing.html">Playwright</a>, <a href="/use-cases/cypress-email-testing.html">Cypress</a>, <a href="/use-cases/n8n-email-verification.html">n8n</a> and <a href="/use-cases/langchain-agent-email.html">LangChain</a> is in the guides.</p>
 
         <div class="info-block">
-          <h3>Or let an agent do it, over MCP</h3>
-          <p>Add to your MCP config and the server registers itself on its first tool call, so there is no key to set up. Package: <a href="https://www.npmjs.com/package/emptyinbox-mcp" rel="noopener"><code>emptyinbox-mcp</code> on npm</a>, listed in the official MCP Registry as <code>io.github.cnohall/emptyinbox</code> (<a href="https://github.com/blockonomics/emptyinbox-me/tree/main/mcp" rel="noopener">source</a>).</p>
+          <h3>With curl</h3>
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code># 1. Get a key. Do this once and keep it.
+curl -X POST https://emptyinbox.me/api/auth/register
+
+# 2. Create an address
+curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer YOUR_API_KEY"
+
+# 3. Read its mail. Repeat until the email arrives.
+curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
+          <p>Each message has the <code>code</code> and the confirmation link, <code>action_url</code>, already picked out.</p>
+        </div>
+
+        <div class="info-block">
+          <h3 id="mcp">With an AI agent</h3>
+          <p>Claude Code:</p>
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
+          <p>Cursor and other MCP clients:</p>
           <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "mcpServers": {
     "emptyinbox": {
@@ -253,13 +194,8 @@
       "args": ["-y", "emptyinbox-mcp@latest"]
     }
   }
-}</code></pre>
-          </div>
-        </div>
-
-        <div class="info-block">
-          <h3>Stuck? Tell us</h3>
-          <p>If a call fails in a way retrying won't fix, a payment won't go through, or something is missing, send <a href="#feedback"><code>POST /feedback</code></a> (MCP: <code>report_issue</code>). No API key needed. A human reads every report.</p>
+}</code></pre></div>
+          <p>No key needed: it makes its own account on first use. Agents that read docs can use <a href="/llms.txt">llms.txt</a>.</p>
         </div>
       </section>
 
@@ -268,12 +204,9 @@
         <h2>Authentication</h2>
 
         <div class="info-block">
-          <h3>API Key</h3>
-          <p>All endpoints except <code>POST /auth/register</code> require an API key in the Authorization header:</p>
-          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>Authorization: Bearer YOUR_API_KEY</code></pre>
-          </div>
-          <p><strong>Agents and scripts:</strong> call <code>POST /auth/register</code> below to get a key programmatically. No browser, no passkey, no email address.<br>
-          <strong>Humans who want the web inbox:</strong> create a passkey account and read the key at <a href="/settings.html">Settings</a>. Not required for API use.</p>
+          <p>Send your key with every request:</p>
+          <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>Authorization: Bearer YOUR_API_KEY</code></pre></div>
+          <p>Get a key from <a href="#register"><code>POST /auth/register</code></a>. If you use the web inbox, your key is in <a href="/settings.html">Settings</a>.</p>
         </div>
       </section>
 
@@ -289,8 +222,8 @@
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Create a new account and get an API key. The key is the account: keep it and no other credential is needed.</p>
-            <p class="endpoint-description">Accounts normally start with 5 inbox credits. Rather than refusing frequent registrations, the free grant is graded down: a network that has already taken several accounts in the last 24 hours gets fewer credits, and past that gets a working key with none, where <code>POST /inbox</code> answers <span class="status-code status-402">402</span> with purchase links. A network graded to none stays there until it has registered nothing for 7 days. Only extreme volume from one network is refused. Always read <code>inbox_quota</code> from the response.</p>
+            <p class="endpoint-description">Creates an account and returns its API key. The key is the account, so keep it and reuse it.</p>
+            <p class="endpoint-description">New accounts get 5 free inboxes. They get fewer, or none, when one network or tool registers many accounts, so read <code>inbox_quota</code> in the response. A key with 0 still works, but its free inboxes never refill. Buy more, or use an older key that has some left.</p>
 
             <h4>Headers</h4>
             <div class="table-wrap"><table class="parameter-table">
@@ -300,12 +233,12 @@
                   <td><code>X-Client</code></td>
                   <td>string</td>
                   <td><span class="param-optional">Optional</span></td>
-                  <td>Your agent, framework or tool, up to 64 chars, e.g. <code>langchain-agent/0.3</code>. It tells us which integrations to support. A client that registers many accounts in a day gets no free credits on new ones, so register once and reuse the key.</td>
+                  <td>Your agent, framework or tool, up to 64 chars, e.g. <code>langchain-agent/0.3</code>. It tells us which integrations to support. A client that registers many accounts in a day gets no free inboxes on new ones.</td>
                 </tr>
               </tbody>
             </table></div>
 
-            <h4>Request Body</h4>
+            <h4>Request body</h4>
             <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -320,7 +253,7 @@
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code># Simplest form: the server picks the username
 curl -X POST "https://emptyinbox.me/api/auth/register" \
   -H "Content-Type: application/json" \
@@ -329,24 +262,21 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
 # Or choose your own
 curl -X POST "https://emptyinbox.me/api/auth/register" \
   -H "Content-Type: application/json" \
-  -d '{"username": "my-agent"}'</code></pre>
-              </div>
+  -d '{"username": "my-agent"}'</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-201">201 Created</span></p>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
-  "api_key": "eiXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "api_key": "3f9c1a2b...",
   "username": "my-agent",
-  "inbox_quota": 5
-}</code></pre>
-              </div>
+  "inbox_quota": 5,
+  ...
+}</code></pre></div>
               <p><span class="status-code status-400">400 Bad Request</span> — Invalid username</p>
               <p><span class="status-code status-409">409 Conflict</span> — Username already taken</p>
               <p><span class="status-code status-429">429 Too Many Requests</span> — Too many accounts from this network. A key you already hold still works.</p>
-              <p class="endpoint-description">A registration granted no free credits still returns
-              <span class="status-code status-201">201</span>, with <code>inbox_quota</code> set to 0 and a
-              <code>message</code> explaining why.</p>
+              <p class="endpoint-description">With no free inboxes you still get <span class="status-code status-201">201</span>, with <code>inbox_quota</code> 0 and a <code>message</code> saying why.</p>
             </div>
             </div>
           </div>
@@ -359,30 +289,29 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Returns the authenticated account's username and how many inboxes it can still create (<code>inbox_quota</code>).</p>
+            <p class="endpoint-description">Returns your account. <code>inbox_quota</code> is how many inboxes you can still create. The reply includes your API key, so do not log it.</p>
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/auth/me" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-200">200 OK</span></p>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
   "username": "my-agent",
-  "inbox_quota": 5
-}</code></pre>
-              </div>
+  "inbox_quota": 5,
+  ...
+}</code></pre></div>
             </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Inbox Management -->
+      <!-- Inboxes -->
       <section class="docs-section" id="inboxes">
         <h2>Inboxes</h2>
 
@@ -393,20 +322,18 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Creates a new email inbox. Returns the email address as plain text, or JSON with <code>?format=json</code>. The inbox expires <strong>30 days</strong> after creation and then stops receiving mail, password resets included; the expiry is also in the <code>X-Inbox-Expires-At</code> header. Accounts start with up to 5 free inboxes. When they run out this returns <strong>402</strong> with links for buying more with Bitcoin. Humans can also buy at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a>.</p>
+            <p class="endpoint-description">Creates an address and returns it as plain text, or as JSON with <code>?format=json</code>. It receives mail for <strong>30 days</strong>, so do not use it for an account you want to keep.</p>
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/inbox" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
               <p><span class="status-code status-201">201 Created</span> — Returns the email address as plain text</p>
-              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>clever.sunny.butterfly@emptyinbox.me</code></pre>
-              </div>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>clever.sunny.butterfly@emptyinbox.me</code></pre></div>
               <p><span class="status-code status-402">402 Payment Required</span> — No inboxes left; body carries <code>bundles_url</code> and <code>quote_url</code></p>
             </div>
             </div>
@@ -424,10 +351,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/inboxes" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
@@ -447,15 +373,14 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
     "permanent": true,
     "expired": false
   }
-]</code></pre>
-              </div>
+]</code></pre></div>
             </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Message Management -->
+      <!-- Messages -->
       <section class="docs-section" id="messages">
         <h2>Messages</h2>
 
@@ -466,9 +391,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Returns messages across all inboxes, newest first, each already parsed into <code>code</code>, <code>action_url</code>, <code>links</code> and plain <code>text</code>. Messages are automatically deleted after 7 days. Poll this endpoint after triggering a signup or verification flow, and pass <code>inbox</code> so other mail on the account cannot push yours past the limit.</p>
+            <p class="endpoint-description">Returns messages, newest first. Pass <code>inbox</code> to get one address only. There is no endpoint that waits, so call this every few seconds; the MCP tool <code>wait_for_message</code> does that for you. Messages are deleted after 7 days.</p>
 
-            <h4>Query Parameters</h4>
+            <h4>Query parameters</h4>
             <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -499,16 +424,18 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
               </tbody>
             </table></div>
 
-            <h4>Response Fields (per message)</h4>
+            <h4>Response fields (per message)</h4>
             <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
               <tbody>
                 <tr><td><code>id</code></td><td>string</td><td>Unique message identifier</td></tr>
                 <tr><td><code>inbox</code></td><td>string</td><td>Email address that received the message</td></tr>
                 <tr><td><code>subject</code></td><td>string</td><td>Email subject line</td></tr>
-                <tr><td><code>sender</code></td><td>string</td><td>Sender email address</td></tr>
-                <tr><td><code>timestamp</code></td><td>integer</td><td>Unix timestamp</td></tr>
-                <tr><td><code>code</code></td><td>string or null</td><td>One-time code found in the message</td></tr>
+                <tr><td><code>sender</code></td><td>string</td><td>The From header as sent, e.g. <code>Acme &lt;no-reply@acme.dev&gt;</code></td></tr>
+                <tr><td><code>from_email</code></td><td>string</td><td>Sender address on its own. The name is in <code>from_name</code></td></tr>
+                <tr><td><code>timestamp</code></td><td>integer</td><td>Unix timestamp. <code>received_at</code> has the same time as ISO 8601</td></tr>
+                <tr><td><code>type</code></td><td>string</td><td><code>verification</code>, <code>password_reset</code>, <code>login_link</code> or <code>general</code></td></tr>
+                <tr><td><code>code</code></td><td>string or null</td><td>Most likely one-time code. Every candidate is in <code>codes</code></td></tr>
                 <tr><td><code>action_url</code></td><td>string or null</td><td>The link to click, such as a verification link</td></tr>
                 <tr><td><code>links</code></td><td>array</td><td>Links found in the message</td></tr>
                 <tr><td><code>text</code></td><td>string</td><td>Readable text, taken from the HTML when there is no plain text part</td></tr>
@@ -519,13 +446,12 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/messages?inbox=clever.sunny.butterfly@emptyinbox.me&amp;since=1711234000" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
             <div class="response-example">
-              <h4>Example Response</h4>
+              <h4>Example response</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>[
   {
     "id": "a1b2c3d4",
@@ -540,8 +466,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
     "text_body": "Your verification code is 482910",
     "html_body": "&lt;p&gt;Your verification code is &lt;strong&gt;482910&lt;/strong&gt;&lt;/p&gt;"
   }
-]</code></pre>
-              </div>
+]</code></pre></div>
             </div>
             </div>
           </div>
@@ -554,9 +479,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Returns the full content of a specific message including all headers.</p>
+            <p class="endpoint-description">Returns one message with the same fields as <code>GET /messages</code>, plus <code>headers</code>. Add <code>?format=text</code> to get plain text.</p>
 
-            <h4>Path Parameters</h4>
+            <h4>Path parameters</h4>
             <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -568,40 +493,28 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                 </tr>
               </tbody>
             </table></div>
-
-            <h4>Response Fields</h4>
-            <div class="table-wrap"><table class="parameter-table">
-              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
-              <tbody>
-                <tr><td><code>recipients</code></td><td>array</td><td>Recipient email addresses</td></tr>
-                <tr><td><code>headers</code></td><td>object</td><td>Raw email headers (Subject, From, Date, etc.)</td></tr>
-                <tr><td><code>text_body</code></td><td>string</td><td>Plain text body</td></tr>
-                <tr><td><code>html_body</code></td><td>string</td><td>HTML body</td></tr>
-                <tr><td><code>sender</code></td><td>string</td><td>Sender email address</td></tr>
-              </tbody>
-            </table></div>
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/message/a1b2c3d4" \
-  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
             <div class="response-example">
-              <h4>Example Response</h4>
+              <h4>Example response</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>{
-  "recipients": ["clever.sunny.butterfly@emptyinbox.me"],
+  "id": "a1b2c3d4",
+  "inbox": "clever.sunny.butterfly@emptyinbox.me",
+  "subject": "Confirm your email address",
+  "code": "482910",
+  "action_url": null,
+  "text": "Your verification code is 482910",
   "headers": {
-    "Subject": "Confirm your email address",
     "From": "noreply@example.com",
     "Date": "Mon, 1 Jan 2024 10:00:00 +0000"
   },
-  "text_body": "Your verification code is 482910",
-  "html_body": "&lt;p&gt;Your verification code is &lt;strong&gt;482910&lt;/strong&gt;&lt;/p&gt;",
-  "sender": "noreply@example.com"
-}</code></pre>
-              </div>
+  ...
+}</code></pre></div>
               <p><span class="status-code status-404">404 Not Found</span> — Message not found</p>
             </div>
             </div>
@@ -612,7 +525,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
       <!-- Payments -->
       <section class="docs-section" id="payments">
         <h2>Payments</h2>
-        <p>$5 buys 100 inboxes. Agents pay with Bitcoin without leaving the API. Payments up to $20 are credited as soon as they are seen on the network. Larger ones are credited after two confirmations, usually within 30 minutes.</p>
+        <p>$5 buys 100 inboxes. Get a quote, send the Bitcoin, check the status. Up to $20 counts within seconds; more takes two confirmations, about 30 minutes. To pay in USDT, use the <a href="/inboxes.html?buy=1">web inbox</a>.</p>
 
         <div class="endpoint" id="payments-bundles">
           <div class="endpoint-header">
@@ -625,9 +538,8 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
-              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/payments/bundles"</code></pre>
-              </div>
+              <h4>Example request</h4>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/payments/bundles"</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
@@ -645,8 +557,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
     "max_usd": 100,
     "note": "Need more at once? Pass a larger usd, at the same rate."
   }
-}</code></pre>
-              </div>
+}</code></pre></div>
             </div>
             </div>
           </div>
@@ -659,13 +570,15 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>usd</code>: 5 buys 100 inboxes. For more at once pass a larger whole-dollar amount up to 100, at the same rate. Idempotent per purchase: calling it again while a quote for the same amount is open returns the same address rather than issuing a new one. The price is locked until <code>expires_at</code>, 5 to 15 minutes; after that, request the quote again before paying.</p>
+            <p class="endpoint-description">Returns a Bitcoin address and the exact amount to send. <code>usd</code> is a whole number up to 100; 5 buys 100 inboxes. Pay before <code>expires_at</code>, 5 to 15 minutes away, or ask again; that is safe, and you only pay one quote. No wallet of your own? Give the person paying the <code>pay_url</code>, a page with a QR code.</p>
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
-              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/payments/quote"   -H "Authorization: Bearer YOUR_API_KEY"   -H "Content-Type: application/json"   -d '{"usd": 5}'</code></pre>
-              </div>
+              <h4>Example request</h4>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/payments/quote" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"usd": 5}'</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
@@ -682,8 +595,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
   "pay_url": "https://emptyinbox.me/pay.html?address=bc1qexampleaddress",
   "expires_at": "2026-09-09T12:15:00Z",
   "status_url": "https://emptyinbox.me/api/payments/status/bc1qexampleaddress"
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-409">409 Conflict</span> &mdash; a previous payment is still awaiting confirmation</p>
             </div>
             </div>
@@ -697,13 +609,13 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description"><code>quota_credited</code> is what matters for creating inboxes &mdash; it can be true while <code>settled</code> is still false, because payments up to $20 are credited at zero confirmations. <code>revoked</code> means a provisional credit was reversed after the transaction failed to confirm within 6 hours.</p>
+            <p class="endpoint-description">Call this until <code>quota_credited</code> is true. Your inboxes are ready then, even if <code>settled</code> is still false. <code>revoked</code> means the payment never confirmed within 6 hours and the inboxes were taken back.</p>
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
-              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/payments/status/bc1qexampleaddress"   -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
-              </div>
+              <h4>Example request</h4>
+              <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl "https://emptyinbox.me/api/payments/status/bc1qexampleaddress" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
@@ -719,8 +631,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
   "revoked": false,
   "txid": "aed36253434b90e45ded86ccf1729f5d",
   "expires_at": "2026-09-09T12:15:00Z"
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-404">404 Not Found</span> &mdash; no such quote for this account</p>
             </div>
             </div>
@@ -739,9 +650,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           </div>
           <div class="endpoint-body">
             <div class="ep-main">
-            <p class="endpoint-description">Report a bug, a payment that won't go through, confusing docs or a missing feature. A human reads every report. Agents are welcome to call this themselves when they get stuck, or when a user decides not to buy and says why. The API key is optional; send it so the report is tied to your account. Never include passwords, verification codes or email contents.</p>
+            <p class="endpoint-description">Tell us about a bug, a stuck payment, unclear docs or a missing feature. A person reads every report, and agents can send them too (MCP: <code>report_issue</code>). The key is optional. Do not include passwords, codes or email contents.</p>
 
-            <h4>Request Body</h4>
+            <h4>Request body</h4>
             <div class="table-wrap"><table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -786,12 +697,11 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </div>
             <div class="ep-code">
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code"><button type="button" class="code-copy" aria-label="Copy code" data-copy-code><span data-label>Copy</span></button><pre tabindex="0"><code>curl -X POST "https://emptyinbox.me/api/feedback" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"category": "payment", "tool": "buy_quota", "message": "User has no Bitcoin wallet and wanted to pay by card"}'</code></pre>
-              </div>
+  -d '{"category": "payment", "tool": "buy_quota", "message": "User has no Bitcoin wallet and wanted to pay by card"}'</code></pre></div>
             </div>
             <div class="response-example">
               <h4>Response</h4>
@@ -800,8 +710,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
   "id": "fb_3f9c1a2b7d04",
   "status": "received",
   "message": "Thanks. A human reads every report. Include \"contact\" if you want a reply."
-}</code></pre>
-              </div>
+}</code></pre></div>
               <p><span class="status-code status-400">400 Bad Request</span> — Missing or too short <code>message</code></p>
               <p><span class="status-code status-429">429 Too Many Requests</span> — More than 10 reports from one address in an hour</p>
             </div>
@@ -810,7 +719,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         </div>
       </section>
 
-      <!-- Error Codes -->
+      <!-- Error codes -->
       <section class="docs-section" id="error-codes">
         <h2>Error codes</h2>
         <div class="table-wrap"><table class="parameter-table">
@@ -845,18 +754,16 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         </table></div>
       </section>
 
-      <!-- Limits & Notes -->
+      <!-- Limits -->
       <section class="docs-section" id="limits">
         <h2>Limits</h2>
         <div class="info-block">
           <ul class="limits-list">
-            <li>Accounts start with up to <strong>5 free inboxes</strong>; <code>inbox_quota</code> in responses is how many you can still create</li>
-            <li><strong>$5</strong> buys 100 more — agents pay with Bitcoin via <code>POST /api/payments/quote</code>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
-            <li>Messages are automatically deleted after <strong>7 days</strong></li>
-            <li>Inboxes expire <strong>30 days</strong> after creation and stop receiving mail</li>
-            <li>Feedback: up to <strong>10 reports per hour</strong> per address</li>
-            <li>Free starting quota is graded down per network after <strong>3 accounts in 24 hours</strong>, and drops to none for <strong>7 days</strong> after that — reuse your key</li>
-            <li>Full OpenAPI 3.1 spec available at <a href="/openapi.yaml">/openapi.yaml</a></li>
+            <li>Free: <strong>5 inboxes</strong> per account. After 3 new accounts from one network in 24 hours, new ones get fewer</li>
+            <li>Paid: <strong>$5</strong> for 100 inboxes. <a href="/pricing.html">Pricing</a></li>
+            <li>Inboxes receive mail for <strong>30 days</strong></li>
+            <li>Messages are deleted after <strong>7 days</strong></li>
+            <li>Feedback: <strong>10 reports</strong> an hour</li>
           </ul>
         </div>
       </section>
@@ -865,42 +772,13 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <h2>Guides</h2>
         <div class="info-block">
           <ul class="limits-list">
-            <li><a href="/use-cases/playwright-email-testing.html">Playwright email verification testing</a></li>
-            <li><a href="/use-cases/cypress-email-testing.html">Cypress email verification testing</a></li>
-            <li><a href="/use-cases/n8n-email-verification.html">Email verification in an n8n workflow</a></li>
-            <li><a href="/use-cases/langchain-agent-email.html">Giving a LangChain agent an email inbox</a></li>
-            <li><a href="/compare/">How EmptyInbox compares to other disposable email APIs</a></li>
+            <li><a href="/use-cases/playwright-email-testing.html">Playwright</a></li>
+            <li><a href="/use-cases/cypress-email-testing.html">Cypress</a></li>
+            <li><a href="/use-cases/n8n-email-verification.html">n8n</a></li>
+            <li><a href="/use-cases/langchain-agent-email.html">LangChain</a></li>
+            <li><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude</a></li>
+            <li><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html">ChatGPT</a></li>
           </ul>
-        </div>
-      </section>
-
-      <section class="docs-section" id="faq">
-        <h2>FAQ</h2>
-        <div class="faq-list">
-          <div class="faq-item">
-            <h3>Why does POST /inbox return plain text instead of JSON?</h3>
-            <p>The response body is the new address itself. Clients that assume JSON will fail to parse it, so read the body as text and trim it before use.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Is there an endpoint that waits for a message to arrive?</h3>
-            <p>Not over REST. Poll <code>GET /messages?inbox=...&amp;since=&lt;last timestamp&gt;</code> so each call returns only what has arrived since the previous one. The MCP server exposes <code>wait_for_message</code>, which does that polling for you and blocks until the mail lands.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How do I get an API key?</h3>
-            <p>Call <code>POST /auth/register</code> once and keep the key it returns, or install the MCP server, which registers on its first tool call. No passkey, browser or email address is involved, and a username is optional. Free starting quota is reduced for networks that have already created several accounts in the last 24 hours, so read <code>inbox_quota</code> off the response rather than assuming 5.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Does listing messages return mail from every inbox?</h3>
-            <p>By default yes, with each message carrying the <code>inbox</code> it arrived at. Pass <code>?inbox=&lt;address&gt;</code> to narrow the listing server-side when a test or agent owns several inboxes at once.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Can EmptyInbox send email?</h3>
-            <p>No. It receives only. There is no send endpoint and no SMTP credential, so testing your own outbound mail needs a different tool.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How long are messages retained?</h3>
-            <p>Seven days, then they are deleted automatically. Read anything you need to keep, and store it on your side.</p>
-          </div>
         </div>
       </section>
 
@@ -914,14 +792,14 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="26" viewBox="0 0 185 32" role="img" aria-label="EmptyInbox home"><use href="/assets/brand.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h2 class="footer-section-title">Product</h2>
           <nav class="footer-nav" aria-label="Product">
-            <a href="/docs.html" class="footer-link">API docs</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/openapi.yaml" class="footer-link">OpenAPI spec</a>
+            <a href="/openapi.yaml" class="footer-link">OpenAPI file</a>
           </nav>
         </div>
         <div class="footer-links">
@@ -929,7 +807,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           <nav class="footer-nav" aria-label="Guides">
             <a href="/use-cases/playwright-email-testing.html" class="footer-link">Playwright</a>
             <a href="/use-cases/cypress-email-testing.html" class="footer-link">Cypress</a>
-            <a href="/use-cases/" class="footer-link">All use cases</a>
+            <a href="/use-cases/" class="footer-link">All guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

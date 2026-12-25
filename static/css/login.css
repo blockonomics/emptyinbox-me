@@ -1,6 +1,7 @@
 /* === Log in and create account === */
 .login-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
   padding-block: clamp(2.5rem, 7vw, 6rem);
 }

@@ -44,8 +44,9 @@ export function createMessagePreview(message) {
   // The API extracts the code and the link to click. A response without those
   // fields is from before it did, so fall back to picking them apart here.
   const parsed = "code" in message;
-  const code = parsed ? message.code || message.action_url : legacyCode(message);
-  const link = message.code ? message.action_url : null;
+  const isCode = Boolean(message.code) && looksLikeCode(message, subject);
+  const code = parsed ? (isCode ? message.code : message.action_url) : legacyCode(message);
+  const link = isCode ? message.action_url : null;
   const contentType =
     (message.type && message.type !== "general" && message.type) ||
     (code ? getContentType(message.html_body, message.text_body, subject) : null);
@@ -111,6 +112,19 @@ export function createMessagePreview(message) {
   });
 
   return container;
+}
+
+/**
+ * The API returns its best guess, which can be a year in the footer or an order
+ * number. Only a value the email itself calls a code earns the highlighter.
+ */
+function looksLikeCode(message, subject) {
+  const text = `${subject}\n${message.text || message.text_body || message.preview || ""}`;
+  const near = /\b(code|passcode|otp|pin|token|verification|verify|einmalcode|c[oó]digo)\b/i;
+  for (let at = text.indexOf(message.code); at !== -1; at = text.indexOf(message.code, at + 1)) {
+    if (near.test(text.slice(Math.max(0, at - 80), at + message.code.length + 40))) return true;
+  }
+  return false;
 }
 
 function legacyCode(message) {

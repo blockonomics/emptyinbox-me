@@ -39,6 +39,17 @@ export function setupCodeCopy(root = document) {
   });
 }
 
+const PLACEHOLDER = "YOUR_API_KEY";
+
+/** Swap the placeholder for a real key, so samples can be pasted and run. */
+export function fillKey(root, key) {
+  root.querySelectorAll("pre code").forEach((code) => {
+    if (!code.textContent.includes(PLACEHOLDER)) return;
+    code.textContent = code.textContent.replaceAll(PLACEHOLDER, key);
+  });
+  highlightCode(root);
+}
+
 const TOKENS = /("(?:[^"\\\n]|\\.)*"(?=\s*:))|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|((?:^|(?<=\s))(?:#|\/\/)[^\n]*)/gm;
 
 /** Colour strings, JSON keys and comments. Enough to scan by, with no library. */
@@ -58,5 +69,21 @@ export function highlightCode(root = document) {
     }
     out.append(text.slice(at));
     code.replaceChildren(out);
+    markFound(code);
+  });
+}
+
+/** data-mark names the expression that holds the code from the email. */
+function markFound(code) {
+  const wanted = code.dataset.mark;
+  if (!wanted) return;
+  [...code.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).forEach((node) => {
+    const at = node.data.lastIndexOf(`${wanted})`);
+    if (at === -1) return;
+    const found = node.splitText(at);
+    found.splitText(wanted.length);
+    const mark = document.createElement("mark");
+    found.replaceWith(mark);
+    mark.textContent = wanted;
   });
 }

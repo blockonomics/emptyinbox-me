@@ -64,8 +64,8 @@ function setupPaymentModal() {
             <div class="qm-field">
               <span class="qm-label">Pay with</span>
               <div class="qm-methods" role="group" aria-label="Payment method">
-                <button type="button" class="qm-method active" data-method="btc" aria-pressed="true">Bitcoin</button>
-                <button type="button" class="qm-method" data-method="usdt" aria-pressed="false">USDT</button>
+                <button type="button" class="qm-method active" data-method="btc" aria-pressed="true">Bitcoin<small>Any wallet</small></button>
+                <button type="button" class="qm-method" data-method="usdt" aria-pressed="false">USDT<small>Browser wallet only</small></button>
               </div>
             </div>
 

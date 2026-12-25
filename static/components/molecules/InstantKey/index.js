@@ -2,11 +2,16 @@ import { API_BASE_URL } from "../../../utils/constants.js?v=2";
 import { copyToClipboard } from "../../../utils/clipboard.js?v=2";
 import { formatInboxes } from "../../../utils/credits.js?v=2";
 
+const TOP_UP = `<a href="/pricing.html#topup-title" class="text-link">Buy more inboxes for it</a>`;
+const NEXT = `<a href="/docs.html" class="text-link">Read the docs</a> ${TOP_UP}`;
+export const NEXT_ON_HOME = `<a href="#code" class="text-link">Use it in a test</a> ${NEXT}`;
+export const NEXT_ON_DOCS = TOP_UP;
+
 /**
  * Turn a button into "get a key right here": the same POST /auth/register a
  * script would make. The key replaces the button's container on success.
  */
-export function setupInstantKey(button, slot, { onKey } = {}) {
+export function setupInstantKey(button, slot, { onKey, next = NEXT } = {}) {
   const label = button.innerHTML;
 
   button.addEventListener("click", async () => {
@@ -26,7 +31,7 @@ export function setupInstantKey(button, slot, { onKey } = {}) {
         throw error;
       }
       // Shown, never stored: closing the page loses it, and the card says so.
-      showKey(slot, data, onKey);
+      showKey(slot, data, next, onKey);
       slot.querySelector("[data-copy-key]")?.focus({ preventScroll: true });
     } catch (error) {
       const note = document.createElement("p");
@@ -43,7 +48,7 @@ export function setupInstantKey(button, slot, { onKey } = {}) {
   });
 }
 
-function showKey(slot, { api_key: key, inbox_quota: quota }, onKey) {
+function showKey(slot, { api_key: key, inbox_quota: quota }, next, onKey) {
   const card = document.createElement("div");
   card.className = "key-card";
   card.setAttribute("role", "group");
@@ -57,13 +62,14 @@ function showKey(slot, { api_key: key, inbox_quota: quota }, onKey) {
       <code class="key-value"></code>
       <button type="button" class="btn btn-primary btn-sm" data-copy-key><span data-label>Copy</span></button>
     </div>
-    <p class="key-note"></p>`;
+    <p class="key-note"></p>
+    <p class="key-next">${next}</p>`;
   card.querySelector(".key-value").textContent = key;
   const known = typeof quota === "number";
   card.querySelector("[data-quota]").textContent = known ? `${formatInboxes(quota)} left` : "";
   card.querySelector(".key-note").textContent = quota === 0
     ? "This key works but has no free inboxes, because several accounts were made from your network today. Save it: we can't show it again."
-    : "Save it now, in a password manager or your CI secrets. We can't show it again, and it doesn't open the web inbox.";
+    : "Save it now, for example as the CI secret EMPTYINBOX_API_KEY. We can't show it again.";
   const copy = card.querySelector("[data-copy-key]");
   copy.addEventListener("click", () => copyToClipboard(key, copy));
   slot.replaceChildren(card);

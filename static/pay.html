@@ -154,7 +154,14 @@
       ready: 'The inboxes are on your account. You can create them now.',
       fine: 'Keep this page open to watch for the payment.',
       renew: 'Go back to your inboxes and start a new payment.',
+      missing: 'Go back to your inboxes and start a new payment.',
+    } : params.get('from') === 'key' ? {
+      ready: 'The inboxes are on your API key. You can create them now.',
+      fine: 'Keep this page open to watch for the payment.',
+      renew: 'Go back to the pricing page and start a new payment.',
+      missing: 'Go back to the pricing page and start a new payment.',
     } : {
+      missing: 'Check the link, or ask your agent for a new payment link.',
       ready: 'The inboxes are on the account and your agent can create them now.',
       fine: 'Keep this page open or close it: your agent can check the payment itself.',
       renew: 'Ask your agent for a new one.',
@@ -319,7 +326,7 @@
     async function load() {
       try {
         const res = await fetch(`/api/payments/pay/${encodeURIComponent(address)}`);
-        if (res.status === 404) return fail('Quote not found', 'Check the link, or ask your agent for a new payment link.'), stop();
+        if (res.status === 404) return fail('Quote not found', COPY.missing), stop();
         if (!res.ok) throw new Error(res.status);
         render(await res.json());
       } catch {

@@ -2,22 +2,13 @@ openapi: 3.1.0
 info:
   title: EmptyInbox API
   description: |
-    Disposable email inbox API for AI agents and developers.
+    Disposable email inboxes with an API. Receive only.
 
-    Create temporary email addresses, receive messages, and read content — all via REST.
-    No browser required. Authenticate with a static API key.
+    1. `POST /auth/register`: get an API key, once. No auth, no body needed.
+    2. `POST /inbox`: create an address. It receives mail for 30 days.
+    3. `GET /messages`: call until the email arrives, then read `code` or `action_url`.
 
-    **Zero-config agent workflow:**
-    1. `POST /auth/register` — create a free account and get an API key (no passkey, no username, no email)
-    2. `POST /inbox` — create a disposable address
-    3. Trigger an external signup/verification using that address
-    4. `GET /messages` — poll until the email arrives
-    5. Read `code` or `action_url` off the message — the API extracts both for you
-
-    Or use the [emptyinbox-mcp](https://www.npmjs.com/package/emptyinbox-mcp) package — auto-registers on first run, no setup needed.
-
-    Humans who want the web inbox can create a passkey account instead and read the key
-    at https://emptyinbox.me/settings.html. That is not required for API use.
+    5 inboxes free, then $5 for 100.
   version: 1.2.0
   contact:
     url: https://emptyinbox.me
@@ -205,14 +196,14 @@ components:
       properties:
         api_key:
           type: string
-          example: "eiXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+          example: "3f9c1a2b7d04e85f3f9c1a2b7d04e85f"
         username:
           type: string
           example: "agent-k3j9f2ab"
         inbox_quota:
           type: integer
           description: |
-            Free credits on the new account. Usually 5, but lower, or 0, when the
+            Inboxes the new account can create. Usually 5, but lower, or 0, when the
             network has already registered several accounts today. Read it rather
             than assuming.
           example: 5
@@ -229,7 +220,7 @@ components:
           type: string
           description: >-
             Present only when inbox_quota is 0. Names how many unused free
-            credits still sit on accounts this network registered today, if any.
+            inboxes are left on accounts this network registered today, if any.
         unused_credits_nearby:
           type: integer
           description: Present only when inbox_quota is 0 and the figure is above zero.
@@ -278,9 +269,9 @@ paths:
         allocates one.
 
         Free quota is graded rather than refused. An account normally starts with
-        5 inbox credits. A network that has already registered several accounts in
+        5 free inboxes. A network that has already registered several accounts in
         the last 24 hours gets fewer, and past that gets an account with no free
-        credits, which is still a working key: `POST /inbox` returns 402 with
+        inboxes, which is still a working key: `POST /inbox` returns 402 with
         purchase links instead of creating an inbox. Only extreme volume from a
         single network is refused with 429.
 
@@ -293,7 +284,7 @@ paths:
           description: |
             Optional. Your agent, framework or tool, e.g. `langchain-agent/0.3`.
             It tells us which integrations to support. A client that registers
-            many accounts in a day gets no free credits on new ones.
+            many accounts in a day gets no free inboxes on new ones.
           schema:
             type: string
             maxLength: 64

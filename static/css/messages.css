@@ -194,3 +194,4 @@
   .cd-actions .btn { flex: 1; }
 }
 .qm-title:focus { outline: none; }
+.qm-method small { display: block; font-size: var(--text-xs); font-weight: 400; color: var(--color-text-secondary); }
