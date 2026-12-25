@@ -26,7 +26,7 @@ const AMOUNTS = [5, 20, 40];
 
 const METHOD_HINTS = {
   btc: "Works from any Bitcoin wallet. Payments up to $20 count within seconds, larger ones in about 30 minutes.",
-  usdt: "USDT on Ethereum. You need a browser wallet such as MetaMask.",
+  usdt: "USDT on Ethereum. You need a browser wallet such as MetaMask, with some ETH for the network fee.",
 };
 
 function setupPaymentModal() {
@@ -124,6 +124,8 @@ function setupPaymentModal() {
           </div>
 
           <div class="qm-body">
+            <h2 class="qm-title" id="pay-title"></h2>
+            <p class="qm-subtitle">30 days each. Your wallet adds a network fee, paid in ETH.</p>
             <web3-payment
               id="web3-payment-widget"
               order_amount="5"
@@ -316,6 +318,7 @@ function setupPaymentModal() {
     // Step 2 → Step 3
     modal.querySelector("#pay-now-btn").addEventListener("click", () => {
       if (!usdtOrder) return;
+      modal.querySelector("#pay-title").textContent = `Buy ${usdtOrder.quota} inboxes`;
       paymentWidget.setAttribute("order_amount", usdtOrder.amount);
       paymentWidget.setAttribute("redirect_url", `/inboxes.html?payment=success&quota=${usdtOrder.quota}`);
       stepConfirm.classList.add("hidden");

@@ -21,7 +21,8 @@ web3-payment #web3-payment {
   --connection-status-bg-color: var(--color-primary-alpha);
   --connection-status-dot-color: var(--color-success);
   color: var(--color-text-primary);
-  margin: 0 auto;
+  max-width: none;
+  margin: var(--space-5) auto 0;
 }
 
 /* Steps: inactive labels and circles were a fixed #666. */
@@ -52,6 +53,16 @@ web3-payment .wallet-address {
   font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
 }
 
+/* The network cannot be changed here, so it should not look like a field. */
+web3-payment .network-address {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 1;
+}
+
 web3-payment .input-label {
   color: var(--color-text-primary);
   font-size: var(--text-sm);
@@ -62,6 +73,10 @@ web3-payment .input-field button {
 }
 
 web3-payment #web3-payment .input-field #disconnectWallet {
+  color: var(--color-text-secondary);
+}
+
+web3-payment #web3-payment .input-field #disconnectWallet:hover {
   color: var(--color-danger);
 }
 

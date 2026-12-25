@@ -54,10 +54,48 @@
       --bk-border: var(--color-border);
       --bk-width: 100%;
     }
-    /* Scanners need dark on light in both themes. */
-    #widget .blockonomics_qr_col { background: oklch(1 0 0); padding: 0.4rem; border-radius: 0.4rem; }
+    /* The page is already a card, so the widget does not draw a second one. */
+    #widget .blockonomics_message { padding: 0; border: 0; background: none; }
+
+    /* QR code above the fields: side by side, neither has room in this card.
+       Scanners need dark on light in both themes. */
+    #widget .blockonomics_payment_layout { flex-direction: column; gap: var(--space-5); }
+    #widget .blockonomics_qr_col { max-width: none; padding: 0.75rem; background: oklch(1 0 0); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+    #widget .blockonomics_qr_col a { display: block; }
+    #widget .blockonomics_qr_col canvas { display: block; width: 12.5rem; image-rendering: pixelated; }
+    #widget .blockonomics_pay_col { width: 100%; }
+
+    #widget .blockonomics_copy_row { gap: var(--space-2); margin: var(--space-1) 0 var(--space-4); }
+    #widget .blockonomics_copy_row input { height: 44px; padding: 0 var(--space-3); font-family: var(--font-mono); font-size: 0.9375rem; }
+    #widget .blockonomics_copy_row blockonomics-copy-button { display: flex; }
+    #widget .blockonomics_copy_row .blockonomics_copy_btn { width: 44px; height: 44px; }
+
+    /* A one-line input cuts the address off, and buyers check its last
+       characters. The copy button carries the full address, so show that,
+       wrapped, in the input's place. If the widget ever drops the attribute
+       these rules stop matching and its input is back. */
+    #widget .blockonomics_copy_row:has(> [label="Copy address"][value^="bc1"]) > input { display: none; }
+    #widget .blockonomics_copy_row > [label="Copy address"][value^="bc1"] { flex: 1; min-width: 0; align-items: center; gap: var(--space-2); }
+    #widget .blockonomics_copy_row > [label="Copy address"][value^="bc1"]::before {
+      content: attr(value);
+      flex: 1;
+      min-width: 0;
+      padding: var(--space-2) var(--space-3);
+      background: var(--bk-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--bk-radius);
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
     /* This page is nothing but the payment, so there is nothing to close to. */
     #widget .blockonomics_close { display: none; }
+
+    @media (max-width: 420px) {
+      #widget .blockonomics_timer_row { padding: 8px 32px 8px 8px; }
+      #widget .time_remaining { font-size: 0.75rem; }
+    }
 
     .wallet { display: flex; }
     /* A phone cannot scan its own screen. Elsewhere the QR code is enough. */
@@ -139,7 +177,7 @@
       <span id="fine-who">Keep this page open or close it: your agent can check the payment itself.</span>
     </p>
 
-    <a class="btn btn-secondary btn-full" id="back" href="/inboxes.html" hidden>Back to your inboxes</a>
+    <a class="btn btn-quiet btn-full" id="back" href="/inboxes.html" hidden>Back to your inboxes</a>
   </main>
 
   <script src="/utils/qrcode.js"></script>
@@ -152,7 +190,7 @@
     const fromWeb = params.get('from') === 'web';
     const COPY = fromWeb ? {
       ready: 'The inboxes are on your account. You can create them now.',
-      fine: 'Keep this page open to watch for the payment.',
+      fine: 'You can leave this page: they are added either way.',
       renew: 'Go back to your inboxes and start a new payment.',
       missing: 'Go back to your inboxes and start a new payment.',
     } : params.get('from') === 'key' ? {
@@ -181,7 +219,9 @@
       const el = $('status');
       el.hidden = false;
       el.dataset.state = state;
-      el.textContent = text;
+      // Called every second: rewriting the same text would make a screen
+      // reader announce it again.
+      if (el.textContent !== text) el.textContent = text;
     }
 
     function fail(title, text) {
@@ -298,9 +338,19 @@
       }
       if (fallback) return renderFallback(q);
       if (q.intent_id) {
-        // The widget shows the countdown and any shortfall itself.
+        // The widget shows the countdown and any shortfall itself. Once it has
+        // moved on to a receipt, "send the exact amount" would invite a second
+        // payment.
+        const paying = !!$('widget').querySelector('blockonomics-checkout-btc-payment-screen');
+        $('fine').hidden = !paying;
         if (q.received_satoshis > 0) {
           setStatus('waiting', 'Payment seen. Inboxes are added once the full amount confirms, usually within 30 minutes.');
+        } else if (paying) {
+          setStatus('waiting', 'Waiting for payment…');
+        } else {
+          // Loading, an error, or a receipt the server has not caught up with:
+          // the widget says which.
+          $('status').hidden = true;
         }
         return;
       }
