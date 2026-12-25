@@ -81,7 +81,7 @@ def notify(ticket: Feedback) -> None:
         return
     who = 'anonymous' if not ticket.api_key else f'key …{ticket.api_key[-6:]}'
     lines = [
-        f'*New feedback* `{ticket.id}` · {ticket.category} · {who} · {ticket.client or "unknown client"}',
+        f'*New feedback* `{ticket.id}` · {ticket.category} · {who} · {slack_escape(ticket.client or "unknown client")}',
     ]
     if ticket.tool:
         lines.append(f'tool: `{slack_escape(ticket.tool)}`')
