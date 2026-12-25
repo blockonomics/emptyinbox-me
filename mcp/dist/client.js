@@ -11,7 +11,7 @@ export const CLIENT_ID = `emptyinbox-mcp/${VERSION}`;
 export class QuotaExhaustedError extends Error {
     detail;
     constructor(detail) {
-        super("Inbox quota exhausted. Use buy_quota to purchase more with Bitcoin.");
+        super("Inbox quota exhausted. Give the user the pay_link to add more in Bitcoin or USDT.");
         this.detail = detail;
         this.name = "QuotaExhaustedError";
     }

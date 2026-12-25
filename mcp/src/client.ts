@@ -115,7 +115,7 @@ export interface FeedbackReport {
 /** Thrown when the account is out of inbox quota and must pay to continue. */
 export class QuotaExhaustedError extends Error {
   constructor(public readonly detail: Record<string, unknown>) {
-    super("Inbox quota exhausted. Use buy_quota to purchase more with Bitcoin.");
+    super("Inbox quota exhausted. Give the user the pay_link to add more in Bitcoin or USDT.");
     this.name = "QuotaExhaustedError";
   }
 }

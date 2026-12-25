@@ -260,7 +260,7 @@ function setupPaymentModal() {
           body: JSON.stringify({ usd: selected.usd }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.pay_url) throw new Error(data.error || data.message || "");
+        if (!res.ok || !data.pay_url) throw new Error(data.message || data.error || "");
         // The pay page polls for the credit itself and links back here.
         window.location.href = `${data.pay_url}&from=web`;
       } catch (e) {
@@ -281,7 +281,7 @@ function setupPaymentModal() {
         body: JSON.stringify({ usd: selected.usd }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.amount) throw new Error(data.error || data.message || "");
+      if (!res.ok || !data.amount) throw new Error(data.message || data.error || "");
       return data;
     }
 

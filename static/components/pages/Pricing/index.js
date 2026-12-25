@@ -81,7 +81,7 @@ function setupTopUp() {
         error.textContent =
           res.status === 401
             ? "We don't know that key. Check that all of it was copied."
-            : data.error || data.message || "Couldn't create the payment. Try again in a moment.";
+            : data.message || data.error || "Couldn't create the payment. Try again in a moment.";
         return;
       }
       window.location.href = `${data.pay_url}&from=key`;

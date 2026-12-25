@@ -64,9 +64,12 @@ No key needed: it makes an account on the first tool call and saves the key to
 with an `Authorization: Bearer <api_key>` header. To use an existing account, add
 `"env": { "EMPTYINBOX_API_KEY": "<key>" }`. Do not add a placeholder value.
 
-Tools: `create_inbox`, `wait_for_message`, `list_messages`, `get_message`,
+Tools (npm): `create_inbox`, `wait_for_message`, `list_messages`, `get_message`,
 `list_inboxes`, `get_quota`, `list_bundles`, `buy_quota`, `check_payment`,
 `register_account`, `report_issue`.
+
+Tools (HTTP): `create_inbox`, `wait_for_message`, `list_messages`, `account`,
+`buy_inboxes`, `check_order`.
 
 ## Endpoints
 
@@ -87,6 +90,8 @@ OpenAPI: https://emptyinbox.me/openapi.yaml
 - `POST /feedback`: report a problem `{"message": "...", "category": "bug"}`, message 10 to 4000 characters, key optional
 
 Messages are deleted after 7 days.
+
+Errors are JSON. Read `message`, or `error` where there is no `message`.
 
 ## Buying inboxes
 
