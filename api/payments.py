@@ -11,11 +11,13 @@ from config import db, app
 
 from constants import (
     USDT_DECIMALS, CREDITS_PER_USD, BTC_DECIMALS, QUOTA_BUNDLES, DEFAULT_BUNDLE,
+    PACK_USD, PACK_INBOXES, PRICE_TEXT,
     QUOTE_TTL_MINUTES, UNDERPAYMENT_TOLERANCE, MAX_PROVISIONAL_INTENTS,
     MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS, SITE_URL,
     USDT_ORDER_TTL_MINUTES, USDT_MATCH_DAYS, USDT_OFFSET_MAX,
     MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS,
 )
+from lifetime import keep_all_inboxes
 from db_models import (
     User, UserSession, PaymentStatus, BtcPaymentIntent, PaymentCallback, UsdtOrder,
 )
@@ -222,14 +224,13 @@ def get_bundles():
         'credits_per_usd': CREDITS_PER_USD,
         'default': DEFAULT_BUNDLE,
         'bundles': [
-            {'id': name, 'quota': b['quota'], 'usd': b['usd']}
-            for name, b in sorted(QUOTA_BUNDLES.items(), key=lambda kv: kv[1]['usd'])
+            {'id': DEFAULT_BUNDLE, 'quota': PACK_INBOXES, 'usd': PACK_USD},
         ],
+        'pricing': PRICE_TEXT,
         'custom': {
-            'min_usd': MIN_CUSTOM_USD,
+            'min_usd': PACK_USD,
             'max_usd': MAX_CUSTOM_USD,
-            'note': 'Pass usd instead of bundle to buy any whole-dollar amount. '
-                    'The rate is the same for every amount.',
+            'note': 'Need more at once? Pass a larger usd, at the same rate.',
         },
     })
 
@@ -242,8 +243,7 @@ def quote_wrong_method():
         'error': 'Method not allowed',
         'message': ('Quotes are created with POST, not GET. Send '
                     '"Authorization: Bearer <api_key>" and a JSON body '
-                    '{"usd": <whole dollars>}. Prices: '
-                    f'GET {SITE_URL}/api/payments/bundles.'),
+                    f'{{"usd": {PACK_USD}}}. Price: {PRICE_TEXT}.'),
     }), 405
 
 
@@ -577,11 +577,13 @@ def record_callback(txid, addr, status, value, crypto):
 
 
 def credit(user_id, quota):
+    """Add what a payment bought: inboxes, and no expiry on any of them."""
     user = db.session.query(User).filter_by(user_id=user_id).first()
     if not user:
         app.logger.error(f'Cannot credit unknown user {user_id}')
         return False
     user.inbox_quota += quota
+    keep_all_inboxes(user)
     return True
 
 

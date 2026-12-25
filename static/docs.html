@@ -381,7 +381,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/auth/me</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns the authenticated account's username and remaining credits (<code>inbox_quota</code>).</p>
+            <p class="endpoint-description">Returns the authenticated account's username and how many inboxes it can still create (<code>inbox_quota</code>).</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -423,7 +423,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/inbox</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Creates a new email inbox. Returns the email address as plain text, or JSON with <code>?format=json</code>. The inbox expires <strong>30 days</strong> after creation and then stops receiving mail; <a href="#inbox-keep">keep it</a> if it will receive password resets. The expiry is also in the <code>X-Inbox-Expires-At</code> header. Each inbox consumes 1 from your quota. All accounts start with 5 inboxes. When quota runs out this returns <strong>402</strong> with links for buying more with Bitcoin. Humans can also buy at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a>.</p>
+            <p class="endpoint-description">Creates a new email inbox. Returns the email address as plain text, or JSON with <code>?format=json</code>. On a free account the inbox expires <strong>30 days</strong> after creation and then stops receiving mail, password resets included; the expiry is also in the <code>X-Inbox-Expires-At</code> header. On an account that has paid, inboxes never expire. Accounts start with up to 5 free inboxes. When they run out this returns <strong>402</strong> with links for buying more with Bitcoin. Humans can also buy at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a>.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -447,7 +447,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                 </div>
                 <pre><code>clever.sunny.butterfly@emptyinbox.me</code></pre>
               </div>
-              <p><span class="status-code status-402">402 Payment Required</span> — Out of credits; body carries <code>bundles_url</code> and <code>quote_url</code></p>
+              <p><span class="status-code status-402">402 Payment Required</span> — No inboxes left; body carries <code>bundles_url</code> and <code>quote_url</code></p>
             </div>
           </div>
         </div>
@@ -507,7 +507,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/inbox/{address}/keep</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Makes an inbox permanent for <strong>30 credits</strong>, once. Use it when the address signed up for an account the user will keep: that account's password resets go there. Works on an expired inbox too, because an address is never given to anyone else. Calling it on an inbox that is already permanent costs nothing.</p>
+            <p class="endpoint-description">Rarely needed: any payment makes every inbox on the account permanent, expired ones included. This keeps a single inbox on an account that has not paid but holds at least 30 unused inboxes, and spends 30 of them. Calling it on an inbox that is already permanent costs nothing.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -539,7 +539,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
   "message": "Inbox is now permanent."
 }</code></pre>
               </div>
-              <p><span class="status-code status-402">402 Payment Required</span> — Not enough credits; body carries <code>credits_needed</code>, <code>credits_available</code> and <code>suggested_purchase.usd</code>, the smallest amount to pass to <code>POST /payments/quote</code></p>
+              <p><span class="status-code status-402">402 Payment Required</span> — Not enough inboxes left; body carries <code>suggested_purchase.usd</code>, the amount to pass to <code>POST /payments/quote</code></p>
               <p><span class="status-code status-404">404 Not Found</span> — No such inbox on this account</p>
             </div>
           </div>
@@ -719,7 +719,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
       <!-- Payments -->
       <section class="docs-section" id="payments">
         <h2>Payments</h2>
-        <p>Agents buy credits with Bitcoin without leaving the API. Payments up to $20 are credited as soon as they are seen on the network. Larger ones are credited after two confirmations, usually within 30 minutes.</p>
+        <p>$5 buys 100 inboxes that never expire, and makes the ones already on the account permanent. Agents pay with Bitcoin without leaving the API. Payments up to $20 are credited as soon as they are seen on the network. Larger ones are credited after two confirmations, usually within 30 minutes.</p>
 
         <div class="endpoint" id="payments-bundles">
           <div class="endpoint-header">
@@ -727,7 +727,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/bundles</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Public price list. $1 buys 20 credits, at any amount. No authentication required.</p>
+            <p class="endpoint-description">The price: $5 for 100 inboxes. No authentication required.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -753,15 +753,13 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
   "credits_per_usd": 20,
   "default": "starter",
   "bundles": [
-    { "id": "micro",    "quota": 20,  "usd": 1 },
-    { "id": "starter",  "quota": 100, "usd": 5 },
-    { "id": "standard", "quota": 300, "usd": 15 },
-    { "id": "bulk",     "quota": 800, "usd": 40 }
+    { "id": "starter", "quota": 100, "usd": 5 }
   ],
+  "pricing": "$5 for 100 inboxes that never expire",
   "custom": {
-    "min_usd": 1,
+    "min_usd": 5,
     "max_usd": 100,
-    "note": "Pass usd instead of bundle to buy any whole-dollar amount. The rate is the same for every amount."
+    "note": "Need more at once? Pass a larger usd, at the same rate."
   }
 }</code></pre>
               </div>
@@ -775,7 +773,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/quote</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>usd</code>, a whole-dollar amount from 1 to 100. A <code>bundle</code> id also works; <code>usd</code> takes precedence. Idempotent per purchase: calling it again while a quote for the same amount is open returns the same address rather than issuing a new one. The price is locked until <code>expires_at</code>, 5 to 15 minutes; after that, request the quote again before paying.</p>
+            <p class="endpoint-description">Returns a Bitcoin address, the exact amount to send, and a BIP21 URI. Pass <code>usd</code>: 5 buys 100 inboxes. For more at once pass a larger whole-dollar amount up to 100, at the same rate. Idempotent per purchase: calling it again while a quote for the same amount is open returns the same address rather than issuing a new one. The price is locked until <code>expires_at</code>, 5 to 15 minutes; after that, request the quote again before paying.</p>
 
             <div class="response-example">
               <h4>Example Request</h4>
@@ -965,7 +963,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <tr>
               <td><span class="status-code status-402">402</span></td>
               <td>Payment Required</td>
-              <td>Out of credits &mdash; buy more via POST /payments/quote</td>
+              <td>No inboxes left &mdash; buy more via POST /payments/quote</td>
             </tr>
             <tr>
               <td><span class="status-code status-409">409</span></td>
@@ -991,10 +989,10 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         <h2>Limits &amp; Notes</h2>
         <div class="info-block">
           <ul class="limits-list">
-            <li>Accounts start with up to <strong>5 free credits</strong>; <code>inbox_quota</code> in responses is your credit balance</li>
-            <li>Creating an inbox costs 1 credit — agents buy more with Bitcoin via <code>POST /api/payments/quote</code>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
+            <li>Accounts start with up to <strong>5 free inboxes</strong>; <code>inbox_quota</code> in responses is how many you can still create</li>
+            <li><strong>$5</strong> buys 100 more that never expire — agents pay with Bitcoin via <code>POST /api/payments/quote</code>; humans at <a href="/inboxes.html">emptyinbox.me/inboxes.html</a></li>
             <li>Messages are automatically deleted after <strong>7 days</strong></li>
-            <li>Inboxes expire <strong>30 days</strong> after creation and stop receiving mail; <a href="#inbox-keep">keeping one</a> costs 30 credits, once</li>
+            <li>Free inboxes expire <strong>30 days</strong> after creation and stop receiving mail; once an account has paid, none of its inboxes expire</li>
             <li>Feedback: up to <strong>10 reports per hour</strong> per address</li>
             <li>Free starting quota is graded down per network after <strong>3 accounts in 24 hours</strong>, and drops to none for <strong>7 days</strong> after that — reuse your key</li>
             <li>Full OpenAPI 3.1 spec available at <a href="/openapi.yaml">/openapi.yaml</a></li>

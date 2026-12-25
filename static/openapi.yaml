@@ -344,8 +344,8 @@ paths:
   /auth/me:
     get:
       operationId: getQuota
-      summary: Get account info and remaining credits
-      description: Returns the authenticated account's username and remaining credits (`inbox_quota`).
+      summary: Get account info and remaining inboxes
+      description: Returns the authenticated account's username and how many inboxes it can still create (`inbox_quota`).
       responses:
         "200":
           description: Account info
@@ -362,13 +362,14 @@ paths:
       summary: Create a new disposable email inbox
       description: |
         Creates a new inbox and returns its email address as plain text, or
-        JSON with `?format=json`. The inbox expires 30 days after creation and
-        then stops receiving mail; `POST /inbox/{address}/keep` makes it
-        permanent. The expiry is also in the `X-Inbox-Expires-At` header.
-        Each inbox costs 1 credit. Accounts normally start with 5; `inbox_quota`
-        in registration and `GET /auth/me` is the credit balance, so read it rather
-        than assuming. When credits run out this returns 402 with a link to
-        POST /payments/quote, which sells more credits for Bitcoin. Humans can also buy at https://emptyinbox.me/inboxes.html
+        JSON with `?format=json`. On a free account the inbox expires 30 days
+        after creation and then stops receiving mail; the expiry is also in
+        the `X-Inbox-Expires-At` header. Once an account has paid, none of its
+        inboxes expire, earlier ones included. Accounts normally start with 5
+        free inboxes; `inbox_quota` in registration and `GET /auth/me` is how
+        many can still be created, so read it rather than assuming. When they
+        run out this returns 402 with a link to POST /payments/quote, which
+        sells 100 more for $5 in Bitcoin. Humans can also buy at https://emptyinbox.me/inboxes.html
       parameters:
         - name: format
           in: query
@@ -410,9 +411,9 @@ paths:
           description: Missing or invalid API key
         "402":
           description: |
-            Out of credits. The body carries prices inline, absolute
+            No inboxes left. The body carries the price inline, absolute
             URLs for buying more, and a note to reuse any other key you hold
-            that still has credits.
+            that still has some.
           content:
             application/json:
               schema:
@@ -427,7 +428,7 @@ paths:
                     type: string
                   pricing:
                     type: string
-                    example: "$0.05 per inbox at any amount: $1 = 20 inboxes, $5 = 100 inboxes, $20 = 400 inboxes, $40 = 800 inboxes"
+                    example: "$5 for 100 inboxes that never expire"
                   pricing_url:
                     type: string
                     example: https://emptyinbox.me/pricing.html
@@ -448,11 +449,10 @@ paths:
       operationId: keepInbox
       summary: Make an inbox permanent
       description: |
-        Charges 30 credits once and removes the inbox's expiry, so it keeps
-        receiving mail. Use it for an address that signed up for an account the
-        user will keep: password resets go there. Works on an expired inbox
-        too, since addresses are never reissued. Free and idempotent on an inbox
-        that is already permanent.
+        Rarely needed: any payment makes every inbox on the account permanent,
+        expired ones included. This keeps a single inbox on an account that has
+        not paid but holds at least 30 unused inboxes, and spends 30 of them.
+        Free and idempotent on an inbox that is already permanent.
       parameters:
         - name: address
           in: path
@@ -481,7 +481,7 @@ paths:
           description: Missing or invalid API key
         "402":
           description: |
-            Not enough credits. Carries `credits_needed`, `credits_available`,
+            Not enough inboxes left. Carries `credits_needed`, `credits_available`,
             `suggested_purchase` (`usd` for `POST /payments/quote`) and the
             usual purchase links.
           content:
@@ -703,14 +703,14 @@ paths:
   /payments/bundles:
     get:
       operationId: listBundles
-      summary: List credit bundles for sale
+      summary: Get the price
       description: |
-        Public price list. $1 buys 20 credits at any amount. Priced in USD and
+        $5 buys 100 inboxes that never expire. Priced in USD and
         quoted in BTC at purchase time. No authentication required.
       security: []
       responses:
         "200":
-          description: Available bundles
+          description: The price
           content:
             application/json:
               schema:
@@ -748,7 +748,7 @@ paths:
                     properties:
                       min_usd:
                         type: integer
-                        example: 1
+                        example: 5
                       max_usd:
                         type: integer
                         example: 100
@@ -758,7 +758,7 @@ paths:
   /payments/quote:
     post:
       operationId: createQuote
-      summary: Quote a Bitcoin price for a credit bundle
+      summary: Quote a Bitcoin price for more inboxes
       description: |
         Returns a payment address, the exact amount to send, a BIP21 URI, and a
         `pay_url`. An agent that controls a Bitcoin wallet can pay directly,
@@ -790,9 +790,9 @@ paths:
                 usd:
                   type: integer
                   description: |
-                    Custom whole-dollar amount to spend, between min_usd and
-                    max_usd from /payments/bundles. Takes precedence over
-                    `bundle`. The rate is the same for every amount.
+                    Whole-dollar amount to spend. 5 buys 100 inboxes; a larger
+                    amount, up to 100, buys more at the same rate. Takes
+                    precedence over `bundle`.
                   example: 5
       responses:
         "201":

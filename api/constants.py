@@ -6,14 +6,19 @@ QUOTA_PER_USDT = 10
 
 BTC_DECIMALS = 100_000_000  # satoshis per BTC
 
-# The price: one flat rate for every amount and both coins. $0.05 an inbox.
+# The price as sold: $5 for 100 inboxes. CREDITS_PER_USD is the same rate per
+# dollar, for callers that ask for another amount.
 # Static pages carry it as text, so grep static/ for it when it moves.
 CREDITS_PER_USD = 20
+PACK_USD = 5
+PACK_INBOXES = PACK_USD * CREDITS_PER_USD
+PRICE_TEXT = f'${PACK_USD} for {PACK_INBOXES} inboxes that never expire'
 
 USER_STARTING_QUOTA = 5
 AGENT_STARTING_QUOTA = 5
 
 # Named amounts, kept so API and MCP callers that pass a bundle id keep working.
+# Only DEFAULT_BUNDLE is listed for sale.
 # They carry no discount: every one is priced at the flat rate.
 QUOTA_BUNDLES = {
     name: {'quota': usd * CREDITS_PER_USD, 'usd': usd}
@@ -54,24 +59,17 @@ SITE_URL = 'https://emptyinbox.me'
 def purchase_block(unused_credits_nearby: int = 0) -> dict:
     """Machine-readable and human-readable at once. Returned inline rather than
     built at import so the flat rate stays the single source of prices."""
-    prices = (
-        f'${1 / CREDITS_PER_USD:.2f} per inbox at any amount: '
-        + ', '.join(f'${usd} = {usd * CREDITS_PER_USD} inboxes' for usd in (1, 5, 20, 40))
-    )
     block = {
-        # The unit before the price list, so "50 inboxes" is not misread as
-        # 50 permanent addresses.
-        'how_credits_work': (
-            f'1 credit creates 1 inbox that lives {FREE_INBOX_DAYS} days. '
-            f'{KEEP_INBOX_CREDITS} credits make an inbox permanent. '
-            'Credits never expire.'
+        'pricing': PRICE_TEXT,
+        'what_you_get': (
+            f'{PACK_INBOXES} more inboxes, and every inbox already on the account '
+            f'becomes permanent (free ones last {FREE_INBOX_DAYS} days). One payment, no subscription.'
         ),
-        'pricing': prices,
         'pricing_url': f'{SITE_URL}/pricing.html',
         'buy_with_api': (
             f'POST {SITE_URL}/api/payments/quote with header '
             '"Authorization: Bearer <api_key>" and '
-            f'{{"usd": 5}} (any whole amount from ${MIN_CUSTOM_USD} to ${MAX_CUSTOM_USD}) to get a BTC address; '
+            f'{{"usd": {PACK_USD}}} to get a BTC address; '
             f'open {SITE_URL}/pay.html?address=<address> to pay from a browser.'
         ),
         'bundles_url': f'{SITE_URL}/api/payments/bundles',
@@ -210,16 +208,13 @@ REGISTER_V6_PREFIX = 64
 
 # --- Inbox lifetime ---
 #
-# Creating an inbox costs one credit and the inbox expires after
-# FREE_INBOX_DAYS. Most agent use is a one-off verification code, for which a
-# month is plenty. An address used to sign up for something the user keeps is
-# different: it is where that account's password resets go, so keeping it
-# permanently costs KEEP_INBOX_CREDITS more. Creation stays paid on purpose:
-# it is the paywall almost every purchase starts from, and free creation would
-# leave nothing to stop a network from minting addresses without limit.
-# Credits rather than a separate product, so the purchase reuses the quote and
-# pay_url flow agents already know, and an agent holding spare credits can
-# keep an address without a human or a payment at all.
+# Creating an inbox costs one credit. On a free account it expires after
+# FREE_INBOX_DAYS, which is plenty for a one-off verification code. Any payment
+# makes every inbox on the account permanent, past and future: see lifetime.py.
+#
+# KEEP_INBOX_CREDITS is the older way to keep a single inbox. It is no longer
+# advertised, but still works for an account that was given credits without
+# paying, and for callers written against it.
 #
 # Inboxes created before expiry existed have no expires_at and stay permanent.
 # An expired address is never handed to anyone else: its row is kept, which

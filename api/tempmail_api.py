@@ -16,7 +16,8 @@ import logging
 from words import adjectives, nouns
 from auth_utils import auth_required, get_api_key_from_token
 from constants import (purchase_block, FREE_INBOX_DAYS, KEEP_INBOX_CREDITS, SITE_URL,
-                       CREDITS_PER_USD, QUOTA_BLOCK_WINDOW)
+                       PACK_USD, PACK_INBOXES, PRICE_TEXT, QUOTA_BLOCK_WINDOW)
+from lifetime import new_inbox_dates
 from sqlalchemy import or_
 import message_parse
 
@@ -41,7 +42,7 @@ if __name__ != '__main__':
 
 # Import blueprints
 from auth import auth_bp, client_ip, subnet_key, unused_credits_nearby
-from payments import payments_bp, quota_for_usd
+from payments import payments_bp
 from feedback import feedback_bp
 
 DOMAIN = os.getenv('DOMAIN')
@@ -291,8 +292,8 @@ def create_mailbox(token):
         body = {
             'error': 'insufficient_quota',
             'message': (
-                'Out of inbox credits on this API key. Reuse another key you '
-                'hold with credits left, or buy more with Bitcoin.'
+                'No inboxes left on this API key. Reuse another key you hold '
+                f'with inboxes left, or buy more with Bitcoin: {PRICE_TEXT}.'
             ),
         }
         # Same lookup the zero-grant registration does, so a key that ran dry
@@ -309,8 +310,8 @@ def create_mailbox(token):
                         'message': 'Could not allocate a free address. Retry.'}), 503
     # The credit was spent above and is committed with the inbox it paid for,
     # so a failed insert takes the decrement down with it.
-    inbox = Inbox(api_key=api_key, inbox=email_address,
-                  expires_at=datetime.utcnow() + timedelta(days=FREE_INBOX_DAYS))
+    user_id = db.session.query(User.user_id).filter(User.api_key == api_key).scalar()
+    inbox = Inbox(api_key=api_key, inbox=email_address, **new_inbox_dates(user_id))
     db.session.add(inbox)
     db.session.commit()
 
@@ -319,13 +320,18 @@ def create_mailbox(token):
     # full under format=json for clients that want to tell their user.
     if (request.args.get('format') or '').lower() == 'json':
         body = inbox.to_dict()
+        if inbox.expires_at is None:
+            body['note'] = 'Never expires.'
+            return jsonify(body), 201
         body.update(keep_info(email_address))
         body['note'] = (
-            f'Expires in {FREE_INBOX_DAYS} days and then stops receiving mail. '
-            f'If this address is used for an account the user will keep, keep it '
-            f'permanently for {KEEP_INBOX_CREDITS} credits so password resets keep working.'
+            f'Expires in {FREE_INBOX_DAYS} days and then stops receiving mail, password '
+            f'resets included. Inboxes on a paid account never expire: {PRICE_TEXT}, '
+            f'and the ones already on this account become permanent too.'
         )
         return jsonify(body), 201
+    if inbox.expires_at is None:
+        return email_address, 201
     return email_address, 201, {
         'X-Inbox-Expires-At': inbox.to_dict()['expires_at'],
         'X-Keep-Cost-Credits': str(KEEP_INBOX_CREDITS),
@@ -363,21 +369,17 @@ def keep_mailbox(token, address):
         body = {
             'error': 'insufficient_quota',
             'message': (
-                f'Keeping an inbox costs {KEEP_INBOX_CREDITS} credits; this key has {have}. '
-                'Buy credits with Bitcoin, then call this again.'
+                'Inboxes on a free account expire. Any payment makes every inbox on '
+                f'the account permanent: {PRICE_TEXT}. No need to call this again after paying.'
             ),
             'credits_needed': KEEP_INBOX_CREDITS,
             'credits_available': have,
         }
         body.update(purchase_block())
-        # The price list leads with $1, which does not cover a keep. Name
-        # the smallest purchase that does, so the agent does not buy short.
-        short_by = KEEP_INBOX_CREDITS - have
-        usd = -(-short_by // CREDITS_PER_USD)
         body['suggested_purchase'] = {
-            'usd': usd,
-            'credits': quota_for_usd(usd),
-            'how': f'POST {SITE_URL}/api/payments/quote with {{"usd": {usd}}}',
+            'usd': PACK_USD,
+            'credits': PACK_INBOXES,
+            'how': f'POST {SITE_URL}/api/payments/quote with {{"usd": {PACK_USD}}}',
         }
         return jsonify(body), 402
 

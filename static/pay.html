@@ -193,7 +193,7 @@
     <p class="status" id="status" data-state="waiting" role="status" aria-live="polite" hidden></p>
 
     <p class="fine" id="fine" hidden>
-      Send the exact amount. <span id="fine-when">Credits are added as soon as the payment is seen
+      Send the exact amount. <span id="fine-when">Inboxes are added as soon as the payment is seen
       on the network, usually within seconds, before it confirms.</span>
       <span id="fine-who">Keep this page open or close it: your agent can check the payment itself.</span>
     </p>
@@ -210,11 +210,11 @@
     // agent. Only the wording changes; the quote and polling are the same.
     const fromWeb = params.get('from') === 'web';
     const COPY = fromWeb ? {
-      ready: 'The credits are on your account. You can create inboxes now.',
+      ready: 'The inboxes are on your account. You can create them now.',
       fine: 'Keep this page open to watch for the payment.',
       renew: 'Go back to your inboxes and start a new payment.',
     } : {
-      ready: 'The credits are on the account and your agent can create inboxes now.',
+      ready: 'The inboxes are on the account and your agent can create them now.',
       fine: 'Keep this page open or close it: your agent can check the payment itself.',
       renew: 'Ask your agent for a new one.',
     };
@@ -282,7 +282,7 @@
         const short = q.amount_satoshis - q.received_satoshis;
         setStatus('waiting', short > q.amount_satoshis * UNDERPAYMENT_TOLERANCE
           ? `Received ${q.received_satoshis} sats, which looks about ${short} sats short. To see and pay what is left, allow blockonomics.co in your ad blocker and reload this page.`
-          : 'Payment seen. Credits are added once the full amount confirms, usually within 30 minutes.');
+          : 'Payment seen. Inboxes are added once the full amount confirms, usually within 30 minutes.');
         return;
       }
       const left = timeLeft(q.expires_at);
@@ -326,10 +326,10 @@
       if (repriced) renderAmount(q);
       syncWidgetWallet(q);
       if (firstRender) {
-        $('title').textContent = `Buy ${q.quota} credits`;
-        $('lede').textContent = `$${q.usd} in Bitcoin · 1 credit = 1 inbox for 30 days`;
+        $('title').textContent = `Buy ${q.quota} inboxes`;
+        $('lede').textContent = `$${q.usd} in Bitcoin · they never expire, and the inboxes you already have become permanent`;
         if (q.intent_id && q.usd > INSTANT_MAX_USD) {
-          $('fine-when').textContent = 'Credits are added after two confirmations, usually within 30 minutes.';
+          $('fine-when').textContent = 'Inboxes are added after two confirmations, usually within 30 minutes.';
         }
         if (!q.intent_id) showQuote();
         else if (!q.quota_credited && !q.revoked) mountWidget(q);
@@ -337,14 +337,14 @@
       }
 
       if (q.revoked) {
-        setStatus('error', 'This payment was replaced or reversed on the network, so the credits were withdrawn.');
+        setStatus('error', 'This payment was replaced or reversed on the network, so the inboxes were withdrawn.');
         return stop();
       }
       if (q.quota_credited) {
         $('pay').hidden = true;
         $('widget').hidden = true;
         $('fine').hidden = true;
-        $('title').textContent = `${q.quota} credits added`;
+        $('title').textContent = `${q.quota} inboxes added`;
         setStatus('credited', `${q.settled ? 'Payment confirmed.' : 'Payment seen on the network.'} ${COPY.ready}`);
         return stop();
       }
@@ -352,7 +352,7 @@
       if (q.intent_id) {
         // The widget shows the countdown and any shortfall itself.
         if (q.received_satoshis > 0) {
-          setStatus('waiting', 'Payment seen. Credits are added once the full amount confirms, usually within 30 minutes.');
+          setStatus('waiting', 'Payment seen. Inboxes are added once the full amount confirms, usually within 30 minutes.');
         }
         return;
       }
