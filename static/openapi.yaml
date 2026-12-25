@@ -255,6 +255,12 @@ components:
       properties:
         error:
           type: string
+          description: Short code, or the whole explanation where there is no `message`
+          example: invalid_request
+        message:
+          type: string
+          description: What went wrong and what to do about it
+          example: usd must be between 1 and 100
 
 paths:
   /auth/register:

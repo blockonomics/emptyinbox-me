@@ -102,15 +102,22 @@ def json_body():
     return data if isinstance(data, dict) else {}
 
 
+ERROR_CODES = {400: 'invalid_request', 401: 'unauthorized', 403: 'forbidden', 404: 'not_found',
+               409: 'conflict', 429: 'too_many_orders', 500: 'internal_error',
+               502: 'provider_unavailable', 503: 'unavailable'}
+
+
 def error_response(message: str, code: int = 400):
-    return jsonify({'error': message}), code
+    """`error` is a code for programs, `message` a sentence for whoever reads it."""
+    error = ERROR_CODES.get(code, 'invalid_request' if code < 500 else 'internal_error')
+    return jsonify({'error': error, 'message': message}), code
 
 
 def unauthorized():
     # A bare "Unauthorized" leaves a script author guessing which header and
     # which credential; say both.
     return jsonify({
-        'error': 'Unauthorized',
+        'error': 'unauthorized',
         'message': ('Missing or invalid API key. Send it as '
                     '"Authorization: Bearer <api_key>". Get a key from '
                     'POST https://emptyinbox.me/api/auth/register or the dashboard.'),

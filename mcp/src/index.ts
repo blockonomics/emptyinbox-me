@@ -121,7 +121,7 @@ server.registerTool("register_account", {
 });
 
 server.registerTool("get_quota", {
-  description: "Check how many inboxes this account can still create. When few are left, the result says how to buy more with Bitcoin.",
+  description: "Check how many inboxes this account can still create. When few are left, the result has a pay_link where the user can add more in Bitcoin or USDT.",
 }, async () => {
   await ensureKey();
   const { inbox_quota, username, pay_link } = await client.getQuota();

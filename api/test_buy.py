@@ -222,6 +222,13 @@ class BuyTest(Base):
         self.assertEqual(self.buy(PAYMENT_SIGNATURE='junk').status_code, 400)
         self.assertEqual(self.buy(PAYMENT_SIGNATURE=buy.b64_json([])).status_code, 400)
 
+    def test_errors_have_a_code_and_a_message(self):
+        for body, key, status, code in (({'usd': 500}, None, 400, 'invalid_request'),
+                                        ({'usd': 5}, 'nope', 401, 'unauthorized')):
+            r = self.buy(body, key)
+            self.assertEqual((r.status_code, r.json['error']), (status, code))
+            self.assertIn(' ', r.json['message'])
+
     def test_failed_quote_leaves_no_account(self):
         self.api.down = True
         self.assertEqual(self.buy().status_code, 502)
@@ -243,11 +250,10 @@ class BuyTest(Base):
         self.assertIn(f'uint256={micro}', pay['uri'])
 
         self.assertEqual(self.buy({'order': order, 'txhash': '0xabc'}, key).status_code, 400)
-        with mock.patch('buy.monitor_usdt', return_value=(app.response_class(
-                '{"error": "not found"}', mimetype='application/json'), 400)):
+        with mock.patch('buy.monitor_usdt', return_value=buy.error_response('not found')):
             again = self.buy({'order': order, 'txhash': TX}, key)
         self.assertEqual((again.status_code, again.json['payment_status']), (402, 'not_seen'))
-        self.assertIn('Do not pay again', again.json['message'])
+        self.assertIn('could not be checked: not found. Do not pay again', again.json['message'])
         with mock.patch('buy.monitor_usdt', return_value=app.response_class('{}')) as monitor:
             again = self.buy({'order': order}, key)             # the hash is remembered
         monitor.assert_called_once_with(TX)

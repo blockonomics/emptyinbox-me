@@ -233,7 +233,7 @@ def submit_usdt(order, txhash):
     result = monitor_usdt(txhash)
     if not isinstance(result, tuple):       # only errors carry a status
         return None
-    return result[0].get_json()['error']
+    return result[0].get_json()['message']
 
 
 def collect_order(user_id, order, txhash=None, wait=None):

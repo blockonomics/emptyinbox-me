@@ -372,7 +372,7 @@ def create_inbox(api_key, as_json=False):
             'error': 'insufficient_quota',
             'message': (
                 'No inboxes left on this API key. Reuse another key you hold '
-                f'with inboxes left, or buy more with Bitcoin: {PRICE_TEXT}.'
+                f'with inboxes left, or buy more in Bitcoin or USDT: {PRICE_TEXT}.'
             ),
         }
         # Same lookup the zero-grant registration does, so a key that ran dry
