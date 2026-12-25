@@ -26,7 +26,7 @@ function _renderQuota(payments, inboxQuota) {
     (sum, p) => sum + (typeof p.amount === "number" ? p.amount : 0),
     USER_STARTING_QUOTA
   );
-  // inbox_quota is the credit balance left, not the count consumed.
+  // inbox_quota is the inboxes left, not the count consumed.
   const remaining = Math.max(0, typeof inboxQuota === "number" ? inboxQuota : 0);
   const totalQuota = Math.max(maxQuota, remaining);
   const usedQuota = Math.max(0, totalQuota - remaining);
@@ -38,7 +38,7 @@ function _renderQuota(payments, inboxQuota) {
   const lowCta = document.getElementById("quota-low-cta");
 
   if (remainingEl) remainingEl.textContent = remaining;
-  if (suffixEl) suffixEl.textContent = `of ${totalQuota} credits left · 1 credit = 1 inbox`;
+  if (suffixEl) suffixEl.textContent = `of ${totalQuota} inboxes left`;
 
   if (fillEl) {
     fillEl.style.width = `${pct}%`;

@@ -166,4 +166,4 @@ sudo postfix/setup_postfix.sh YOUR_HOSTNAME YOUR_DOMAIN YOUR_SECRET
 ## Pricing
 
 - Free: 5 inboxes per account
-- Paid: $0.05 per inbox ($1 = 20) at any amount, in Bitcoin or USDT (via Blockonomics — no credit card, no KYC)
+- $5: 100 more, in Bitcoin or USDT (via Blockonomics — no credit card, no KYC)

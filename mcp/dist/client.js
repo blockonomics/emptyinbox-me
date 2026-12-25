@@ -67,18 +67,6 @@ export class EmptyInboxClient {
             throw new Error(`createInbox failed: ${res.status} ${await res.text()}`);
         return res.json();
     }
-    /** Make an inbox permanent. Costs credits; a no-op on one already permanent. */
-    async keepInbox(address) {
-        const res = await fetch(`${BASE_URL}/inbox/${encodeURIComponent(address)}/keep`, {
-            method: "POST",
-            headers: this.headers,
-        });
-        if (res.status === 402)
-            throw new QuotaExhaustedError(await res.json());
-        if (!res.ok)
-            throw new Error(`keepInbox failed: ${res.status} ${await res.text()}`);
-        return res.json();
-    }
     async listInboxes() {
         const res = await fetch(`${BASE_URL}/inboxes`, { headers: this.headers });
         if (!res.ok)
@@ -124,13 +112,12 @@ export class EmptyInboxClient {
             throw new Error(`getBundles failed: ${res.status} ${await res.text()}`);
         return res.json();
     }
-    async createQuote(bundle, usd) {
+    async createQuote(usd) {
         // usd wins when both are given: a caller that names an amount means it.
-        const body = usd !== undefined ? { usd } : bundle ? { bundle } : {};
         const res = await fetch(`${BASE_URL}/payments/quote`, {
             method: "POST",
             headers: this.headers,
-            body: JSON.stringify(body),
+            body: JSON.stringify({ usd }),
         });
         if (!res.ok)
             throw new Error(`createQuote failed: ${res.status} ${await res.text()}`);

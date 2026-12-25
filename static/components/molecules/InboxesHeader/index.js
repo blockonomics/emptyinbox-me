@@ -10,7 +10,7 @@ export function renderInboxesHeader() {
 
   const balance = createElement("span", "quota-text");
   balance.id = "credit-balance";
-  balance.title = "1 credit creates 1 inbox for 30 days";
+  balance.title = "Inboxes you can still create";
 
   const right = createElement("div", "quota-right");
   right.append(balance, renderBuyQuotaButton());

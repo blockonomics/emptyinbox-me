@@ -64,7 +64,7 @@
         "name": "Do I need a new inbox for every workflow run?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Only if each run needs a distinct identity. Creating one inbox and reusing the address costs a single credit, and old messages still expire after 7 days."
+          "text": "Only if each run needs a distinct identity. Creating one inbox and reusing the address uses only one, and old messages still expire after 7 days."
         }
       }
     ]
@@ -126,7 +126,7 @@
         <li>Three HTTP Request nodes cover it: create inbox, list messages, read the code</li>
         <li>A Wait node plus an If node makes the polling loop, with no code node required</li>
         <li>Store the API key as an n8n Header Auth credential rather than in the node</li>
-        <li>Each run consumes one inbox credit, so a scheduled workflow needs a credit budget</li>
+        <li>Each run uses one inbox, so a scheduled workflow needs a budget</li>
       </ul>
     </div>
 
@@ -185,7 +185,7 @@ limit = 1</code></pre>
       <p>For a confirmation link, use <code>{{ $json.action_url }}</code> instead and feed it into an HTTP Request node that visits it. Messages also carry <code>text</code>, <code>html_body</code>, <code>subject</code>, <code>sender</code> and <code>timestamp</code> if you need to assert on more than the body text.</p>
 
       <h2>Cost of a scheduled workflow</h2>
-      <p>One inbox credit is consumed per inbox created, not per message received. A workflow that runs hourly and creates one inbox per run spends about 720 credits a month, which is $36. If the runs do not each need a fresh identity, create one inbox and reuse the address across runs, which costs a single credit.</p>
+      <p>You pay per inbox created, not per message received. A workflow that runs hourly and creates one inbox per run spends about 720 inboxes a month, which is $36. If the runs do not each need a fresh identity, create one inbox and reuse the address across runs, which uses only one.</p>
       <p>Messages are deleted after 7 days, so a long-lived reused inbox does not accumulate storage.</p>
 
       <h2>Frequently asked questions</h2>
@@ -204,7 +204,7 @@ limit = 1</code></pre>
         </div>
         <div class="faq-item">
           <h3>Do I need a new inbox for every workflow run?</h3>
-          <p>Only if each run needs a distinct identity. Creating one inbox and reusing the address costs a single credit, and old messages still expire after 7 days.</p>
+          <p>Only if each run needs a distinct identity. Creating one inbox and reusing the address uses only one, and old messages still expire after 7 days.</p>
         </div>
       </div>
 
@@ -233,7 +233,7 @@ limit = 1</code></pre>
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email infrastructure for AI agents and developers.</p>
+          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>

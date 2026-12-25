@@ -1,9 +1,9 @@
 import { API_BASE_URL } from "../../../utils/constants.js";
-import { formatCredits, getCreditBalance } from "../../../utils/credits.js";
+import { formatInboxes, getCreditBalance } from "../../../utils/credits.js";
 
 export function renderBuyQuotaButton() {
   const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<button id="buy-quota-btn" class="buy-quota-btn">Buy credits</button>`;
+  wrapper.innerHTML = `<button id="buy-quota-btn" class="buy-quota-btn">Buy inboxes</button>`;
 
   setTimeout(() => {
     setupPaymentModal();
@@ -16,10 +16,11 @@ export function renderBuyQuotaButton() {
 // header, and the balance moves as inboxes are created and kept.
 function balanceLine() {
   const n = getCreditBalance();
-  return `${n !== null ? `${formatCredits(n)} left · ` : ""}1 credit = 1 inbox for 30 days`;
+  return `${n !== null ? `${formatInboxes(n)} left · ` : ""}$5 for 100, 30 days each`;
 }
 
-// Whole-dollar amounts on offer. What each one buys comes from the server.
+// One price, $5 per 100; these are quantities of it, so a large buyer pays the
+// network fee once. What each one buys comes from the server.
 const AMOUNTS = [5, 20, 40];
 
 const HINT_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
@@ -48,7 +49,7 @@ function setupPaymentModal() {
         <div class="modal-step" id="step-select">
           <div class="qm-header">
             <div>
-              <h2 id="qm-title" class="qm-title">Buy credits</h2>
+              <h2 id="qm-title" class="qm-title">Buy inboxes</h2>
               <p class="qm-subtitle" id="qm-balance"></p>
             </div>
             <button class="close-modal" aria-label="Close">&times;</button>
@@ -97,7 +98,7 @@ function setupPaymentModal() {
             <div class="qm-receipt">
               <div class="qm-receipt-row">
                 <span id="confirm-slots"></span>
-                <span class="qm-receipt-muted">1 credit = 1 inbox</span>
+                <span class="qm-receipt-muted">30 days each</span>
               </div>
               <div class="qm-receipt-divider"></div>
               <div class="qm-receipt-row qm-receipt-total">
@@ -106,7 +107,7 @@ function setupPaymentModal() {
               </div>
             </div>
 
-            <p class="qm-hint">The total includes a fraction of a cent that identifies your order. Send exactly this amount — credits are added once it confirms on-chain, usually within 1–2 minutes.</p>
+            <p class="qm-hint">The total includes a fraction of a cent that identifies your order. Send exactly this amount — inboxes are added once it confirms on-chain, usually within 1–2 minutes.</p>
 
             <button id="pay-now-btn" class="btn btn-primary btn-full">Pay with USDT</button>
           </div>
@@ -291,7 +292,7 @@ function setupPaymentModal() {
       proceedBtn.disabled = false;
       proceedBtn.textContent = "Continue";
 
-      confirmSlots.textContent = `${usdtOrder.quota} credits`;
+      confirmSlots.textContent = `${usdtOrder.quota} inboxes`;
       confirmCost.textContent = `${usdtOrder.amount} USDT`;
       stepSelect.classList.add("hidden");
       stepConfirm.classList.remove("hidden");

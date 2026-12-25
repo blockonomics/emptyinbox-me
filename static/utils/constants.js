@@ -18,7 +18,7 @@ export const ROUTES = {
 
 export const TEXT = {
   SITE_NAME: "EmptyInbox.me",
-  TAGLINE: "Disposable email infrastructure for AI agents and developers.",
+  TAGLINE: "Disposable email inboxes for automated tests.",
 };
 
 export const NAV_LINKS = [
@@ -74,7 +74,5 @@ export const LOCAL_STORAGE_KEYS = {
 // Legacy rate for old USDT rows with no dollar value. Not the current price.
 export const QUOTA_PER_USDT = 10;
 
-// Mirrors KEEP_INBOX_CREDITS in api/constants.py.
-export const KEEP_INBOX_CREDITS = 30;
 
 export const USER_STARTING_QUOTA = 5;

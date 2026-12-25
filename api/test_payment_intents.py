@@ -17,11 +17,8 @@ os.environ['BLOCKONOMICS_API_KEY'] = 'key'
 
 from config import app, db
 from db_models import BtcPaymentIntent, User
-from payments import payments_bp
 import reconcile
-
-if 'payments' not in app.blueprints:
-    app.register_blueprint(payments_bp, url_prefix='/payments')
+import tempmail_api  # registers every route
 
 AUTH = {'Authorization': 'Bearer k1'}
 
@@ -216,6 +213,35 @@ class PaymentIntentTest(unittest.TestCase):
         self.api.pay('pi_1', 'paid')
         self.callback(); self.callback()
         self.assertEqual(self.credits(), 100)
+
+    def new_inbox(self, code=201):
+        r = self.http.post('/inbox?format=json', headers=AUTH)
+        self.assertEqual(r.status_code, code, r.data)
+        return r.json
+
+    def give(self, n):
+        db.session.get(User, 'u1').inbox_quota = n
+        db.session.commit()
+
+    def test_inboxes_last_30_days_free_or_bought(self):
+        self.give(1)
+        free = self.new_inbox()
+        body = self.new_inbox(402)
+        self.assertEqual(body['pricing'], '$5 for 100 inboxes')
+        self.assertNotIn('credit', body['message'] + body['pricing'] + body['what_you_get'])
+        self.quote(5)
+        self.api.pay('pi_1', 'paid')
+        self.callback()
+        for got in (free, self.new_inbox()):
+            left = datetime.fromisoformat(got['expires_at'][:-1]) - datetime.utcnow()
+            self.assertEqual(round(left.total_seconds() / 86400), 30)
+
+    def test_one_price_listed_and_old_ids_still_work(self):
+        listed = self.http.get('/payments/bundles').json
+        self.assertEqual(listed['bundles'], [{'id': 'starter', 'quota': 100, 'usd': 5}])
+        for body, quota in (({}, 100), ({'bundle': 'bulk'}, 800), ({'usd': 1}, 20)):
+            r = self.http.post('/payments/quote', json=body, headers=AUTH)
+            self.assertEqual((r.status_code, r.json['quota']), (201, quota))
 
     def test_flag_off_keeps_address_quotes(self):
         with mock.patch.dict(os.environ, {'INTENT_MATCH_CALLBACK': ''}), \

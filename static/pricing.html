@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
   <title>Pricing — Disposable Email API | EmptyInbox</title>
-  <meta name="description" content="5 inboxes free, then $0.05 each. One flat price, paid in Bitcoin or USDT. No subscription, no credit card." />
+  <meta name="description" content="5 inboxes free, then $5 for 100. Paid in Bitcoin or USDT. No subscription, no credit card." />
   <link rel="canonical" href="https://emptyinbox.me/pricing.html" />
   <meta property="og:title" content="Pricing — Disposable Email API | EmptyInbox" />
-  <meta property="og:description" content="5 inboxes free, then $0.05 each. Bitcoin or USDT. No subscription, no credit card." />
+  <meta property="og:description" content="5 inboxes free, then $5 for 100. Bitcoin or USDT. No subscription, no credit card." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/pricing.png" />
   <meta property="og:url" content="https://emptyinbox.me/pricing.html" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Pricing — Disposable Email API | EmptyInbox" />
-  <meta name="twitter:description" content="5 inboxes free, then $0.05 each. Bitcoin or USDT. No subscription, no credit card." />
+  <meta name="twitter:description" content="5 inboxes free, then $5 for 100. Bitcoin or USDT. No subscription, no credit card." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/pricing.png" />
   <script type="application/ld+json">
   {
@@ -35,15 +35,15 @@
         "name": "Free",
         "price": "0",
         "priceCurrency": "USD",
-        "description": "5 inbox credits, REST API and MCP access included",
+        "description": "5 inboxes, REST API and MCP access included",
         "availability": "https://schema.org/InStock"
       },
       {
         "@type": "Offer",
-        "name": "Pay as you go",
-        "price": "0.05",
+        "name": "100 inboxes",
+        "price": "5",
         "priceCurrency": "USD",
-        "description": "Per inbox, any amount from $1. Credits never expire. Paid in Bitcoin or USDT",
+        "description": "100 inboxes. One payment, in Bitcoin or USDT",
         "availability": "https://schema.org/InStock"
       }
     ]
@@ -56,26 +56,26 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Do EmptyInbox credits expire?",
+        "name": "Do inboxes expire?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. A credit sits on the account until an inbox is created with it. There is no monthly reset and no subscription to keep alive, so bursty use never pays for idle months."
+          "text": "Yes, 30 days after creation, free and bought alike. That is plenty for a test run or a one-off verification code. An address is never given to anyone else."
         }
       },
       {
         "@type": "Question",
-        "name": "What exactly consumes a credit?",
+        "name": "What uses up an inbox?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Creating an inbox costs one, and keeping an inbox permanently costs 30 ($1.50). Receiving messages, listing them and reading them are all free, so one inbox that receives fifty emails still costs a single credit."
+          "text": "Only creating one. Receiving, listing and reading messages are free, so an inbox that gets fifty emails still counts once. Inboxes you have bought but not created yet wait on the account for as long as you like."
         }
       },
       {
         "@type": "Question",
-        "name": "How much should I buy?",
+        "name": "Can I buy more than 100?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The price per inbox is the same at every size, and credits never expire. The network fee is also the same whatever you send, so one $20 payment costs less in fees than four of $5."
+          "text": "Yes, at the same price: $20 buys 400 and $40 buys 800. The network fee is the same whatever you send, so one $20 payment costs less in fees than four of $5."
         }
       },
       {
@@ -88,10 +88,10 @@
       },
       {
         "@type": "Question",
-        "name": "How fast do credits arrive?",
+        "name": "How fast do the inboxes arrive?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Bitcoin payments up to $20 are credited within seconds of being sent. Larger ones take two confirmations, usually about 30 minutes. USDT is credited once it confirms, usually within 1–2 minutes."
+          "text": "Bitcoin payments up to $20 count within seconds of being sent. Larger ones take two confirmations, usually about 30 minutes. USDT counts once it confirms, usually within 1–2 minutes."
         }
       },
       {
@@ -99,23 +99,15 @@
         "name": "Are purchases refundable?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. Credit purchases are non-refundable, which is why the free tier exists: 5 inbox credits are enough to test the whole flow before spending anything."
+          "text": "No, which is why the free tier exists: 5 inboxes are enough to test the whole flow before spending anything."
         }
       },
       {
         "@type": "Question",
-        "name": "What happens when I run out of credits?",
+        "name": "What happens when I run out?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Inbox creation starts failing while existing inboxes keep receiving mail. Buying more restores creation immediately, and unused credits carry over."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Do inboxes expire?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Thirty days after creation, then it stops receiving mail. For a one-off verification code that is plenty. If the address signed up for an account you will keep, keep the inbox permanently for 30 credits ($1.50), once: password resets keep arriving, and an address is never given to anyone else, so an expired one can still be restored."
+          "text": "You cannot create new inboxes until you buy more. The ones you have are not affected."
         }
       },
       {
@@ -123,7 +115,7 @@
         "name": "How long are messages kept?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Seven days, then they are deleted automatically. There is no storage tier to buy and no cleanup job to run."
+          "text": "Seven days, then they are deleted automatically."
         }
       }
     ]
@@ -165,8 +157,8 @@
     <div class="pricing-inner">
 
       <header class="pricing-header">
-        <h1 class="pricing-title">5 inboxes free.<br>Then $0.05 each.</h1>
-        <p class="pricing-subtitle">One price, whatever you buy.<br>1&nbsp;credit&nbsp;=&nbsp;1&nbsp;inbox.</p>
+        <h1 class="pricing-title">5 inboxes free.<br>$5 for 100 more.</h1>
+        <p class="pricing-subtitle">Each inbox receives mail for 30 days.<br>One payment, no subscription.</p>
       </header>
 
       <div class="pricing-card">
@@ -175,66 +167,60 @@
           <tbody>
             <tr><td>$0</td><td>5 inboxes</td></tr>
             <tr><td>$5</td><td>100 inboxes</td></tr>
-            <tr><td>$20</td><td>400 inboxes</td></tr>
-            <tr><td>$40</td><td>800 inboxes</td></tr>
           </tbody>
         </table>
 
         <ul class="card-features">
-          <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Each inbox receives mail for 30 days</span></li>
-          <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Keep an inbox forever for $1.50 (30 credits)</span></li>
-          <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Credits never expire, no subscription</span></li>
+          <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Unused inboxes stay on your account until you need them</span></li>
+          <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Messages are private to your account</span></li>
+          <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Codes and links pulled out of every message</span></li>
           <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Bitcoin or USDT (Ethereum), no card, no KYC</span></li>
           <li class="card-feature"><span class="feature-check"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>API and MCP server included</span></li>
         </ul>
 
         <div class="card-cta">
           <a href="/login.html" id="main-cta" class="btn btn-primary btn-full">Get 5 free inboxes</a>
-          <p class="card-alt" id="alt-cta">Used them up? <a href="/login.html?next=buy">Buy credits</a></p>
+          <p class="card-alt" id="alt-cta">Used them up? <a href="/login.html?next=buy">Buy 100 for $5</a></p>
         </div>
       </div>
 
-      <p class="pricing-note">Testing signups in CI? One run a day costs $1.50 a month. See the <a href="/use-cases/playwright-email-testing.html">Playwright guide</a>.</p>
-      <p class="pricing-note">Building an agent? It can <a href="/docs.html#register">register and pay through the API</a>. Bulk signups from one network get fewer free credits, or none.</p>
+      <p class="pricing-note">Testing signups in CI? At one inbox a run, $5 covers 100 runs. See the <a href="/use-cases/playwright-email-testing.html">Playwright guide</a>.</p>
+      <p class="pricing-note">Building an agent? It can <a href="/docs.html#register">register and pay through the API</a>. Bulk signups from one network get fewer free inboxes, or none.</p>
 
       <section class="pricing-faq-section">
         <h2 class="pricing-faq-title">Pricing questions</h2>
         <div class="faq-list">
           <div class="faq-item">
-            <h3>Do credits expire?</h3>
-            <p>No. A credit sits on the account until an inbox is created with it. There is no monthly reset and no subscription to keep alive, so bursty use never pays for idle months.</p>
+            <h3>Do inboxes expire?</h3>
+            <p>Yes, 30 days after creation, free and bought alike. That is plenty for a test run or a one-off verification code. An address is never given to anyone else.</p>
           </div>
           <div class="faq-item">
-            <h3>What exactly consumes a credit?</h3>
-            <p>Creating an inbox costs one, and keeping an inbox permanently costs 30 ($1.50). Receiving messages, listing them and reading them are all free, so one inbox that receives fifty emails still costs a single credit.</p>
+            <h3>What uses up an inbox?</h3>
+            <p>Only creating one. Receiving, listing and reading messages are free, so an inbox that gets fifty emails still counts once. Inboxes you have bought but not created yet wait on the account for as long as you like.</p>
           </div>
           <div class="faq-item">
-            <h3>How much should I buy?</h3>
-            <p>The price per inbox is the same at every size, and credits never expire. The network fee is also the same whatever you send, so one $20 payment costs less in fees than four of $5.</p>
+            <h3>Can I buy more than 100?</h3>
+            <p>Yes, at the same price: $20 buys 400 and $40 buys 800. The network fee is the same whatever you send, so one $20 payment costs less in fees than four of $5.</p>
           </div>
           <div class="faq-item">
             <h3>Can I pay with a credit card?</h3>
             <p>No. Payment is in Bitcoin or USDT (on Ethereum) through Blockonomics, with no card on file and no KYC step.</p>
           </div>
           <div class="faq-item">
-            <h3>How fast do credits arrive?</h3>
-            <p>Bitcoin payments up to $20 are credited within seconds of being sent. Larger ones take two confirmations, usually about 30 minutes. USDT is credited once it confirms, usually within 1&ndash;2 minutes.</p>
+            <h3>How fast do the inboxes arrive?</h3>
+            <p>Bitcoin payments up to $20 count within seconds of being sent. Larger ones take two confirmations, usually about 30 minutes. USDT counts once it confirms, usually within 1&ndash;2 minutes.</p>
           </div>
           <div class="faq-item">
             <h3>Are purchases refundable?</h3>
-            <p>No. Credit purchases are non-refundable, which is why the free tier exists: 5 inbox credits are enough to test the whole flow before spending anything.</p>
+            <p>No, which is why the free tier exists: 5 inboxes are enough to test the whole flow before spending anything.</p>
           </div>
           <div class="faq-item">
-            <h3>What happens when I run out of credits?</h3>
-            <p>Inbox creation starts failing while existing inboxes keep receiving mail. Buying more restores creation immediately, and unused credits carry over.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Do inboxes expire?</h3>
-            <p>Thirty days after creation, then it stops receiving mail. For a one-off verification code that is plenty. If the address signed up for an account you will keep, keep the inbox permanently for 30 credits ($1.50), once: password resets keep arriving, and an address is never given to anyone else, so an expired one can still be restored.</p>
+            <h3>What happens when I run out?</h3>
+            <p>You cannot create new inboxes until you buy more. The ones you have are not affected.</p>
           </div>
           <div class="faq-item">
             <h3>How long are messages kept?</h3>
-            <p>Seven days, then they are deleted automatically. There is no storage tier to buy and no cleanup job to run.</p>
+            <p>Seven days, then they are deleted automatically.</p>
           </div>
         </div>
       </section>
@@ -250,7 +236,7 @@
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email infrastructure for AI agents and developers.</p>
+          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
@@ -285,7 +271,7 @@
     if (localStorage.getItem('isLoggedIn')) {
       const cta = document.getElementById('main-cta');
       cta.href = '/inboxes.html?buy=1';
-      cta.textContent = 'Buy credits';
+      cta.textContent = 'Buy 100 inboxes for $5';
       document.getElementById('alt-cta').remove();
     }
   </script>

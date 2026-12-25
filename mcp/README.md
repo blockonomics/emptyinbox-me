@@ -50,16 +50,15 @@ Get an API key at https://emptyinbox.me/settings.html
 
 | Tool | Description |
 |------|-------------|
-| `create_inbox` | Create a new email address; it expires after 30 days unless kept |
+| `create_inbox` | Create a new email address; it expires after 30 days |
 | `list_inboxes` | List all inboxes on your account |
 | `list_messages` | List received messages, each with its extracted code, action link and text preview |
 | `get_message` | Get one message parsed (code, links, plain text), or `format="text"` for a flat rendering |
 | `wait_for_message` | **Block until an email arrives** — perfect for signup/OTP flows; returns the extracted code with it |
-| `get_quota` | Credits remaining on the account |
-| `list_bundles` | Show the price of credits |
+| `get_quota` | How many inboxes the account can still create |
+| `list_bundles` | Show the price of more inboxes |
 | `buy_quota` | Quote a Bitcoin payment; returns a `pay_url` for the user plus address, amount and BIP21 URI |
 | `check_payment` | Check whether a payment landed and quota was credited |
-| `keep_inbox` | Make an inbox permanent (30 credits) so it keeps receiving mail, e.g. password resets |
 | `report_issue` | Send a bug, payment problem, docs gap or feature request to the team; never creates an account |
 
 ## Example agent workflow
@@ -73,18 +72,17 @@ Get an API key at https://emptyinbox.me/settings.html
 
 ## Payment
 
-Every account starts with free inboxes. When they run out, `create_inbox` returns
-the prices and the agent can close the purchase without leaving the session:
+Every account starts with free inboxes. $5 buys 100 more.
+When the free ones run out, `create_inbox` returns the price and the agent can close the purchase without leaving the session:
 
-1. the agent tells its user the price ($1 = 20 inboxes) and the user picks an amount
+1. the agent tells its user the price and the user agrees
 2. `buy_quota` returns a `pay_url` — a page with a QR code, the exact amount and
    live status — plus the raw address, amount and BIP21 URI
 3. the user pays from any Bitcoin wallet (or an agent with its own wallet pays the BIP21 URI)
 4. `check_payment` with `wait_seconds` confirms the credit, usually within seconds of broadcast for payments up to $20
 
-`buy_quota` takes a whole-dollar `usd` amount from $1 to $100. The rate is the same
-for every amount. The network fee the payer adds on top is also the same whatever
-the size of the payment, so it eats a far larger share of a dollar-sized top-up.
+To buy more than 100 at once, pass `buy_quota` a larger `usd`, up to 100, at the
+same rate.
 
 Payments up to $20 are credited as soon as they are seen on the network. Larger
 ones are credited after two confirmations, usually within 30 minutes. Humans can also buy at https://emptyinbox.me/inboxes.html

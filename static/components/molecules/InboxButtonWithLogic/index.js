@@ -45,13 +45,13 @@ export function createInboxButtonWithLogic({ onCreating, onCreated }) {
         show(ButtonStates.success("Created!"), 2000);
         onCreated(inbox);
       } else if (response.status === 402) {
-        show(ButtonStates.error("Out of credits"), 3000);
+        show(ButtonStates.error("No inboxes left"), 3000);
         setCreditBalance(0);
 
         const buy = await confirmDialog({
-          title: "Out of credits",
-          body: "<p>Each new inbox costs <strong>1 credit</strong> and lasts 30 days. Buy credits to keep creating inboxes; your existing inboxes keep receiving mail either way.</p>",
-          confirmText: "Buy credits",
+          title: "No inboxes left",
+          body: "<p><strong>$5</strong> buys 100 more. Each one receives mail for 30 days.</p>",
+          confirmText: "Buy inboxes",
           cancelText: "Not now",
         });
         if (buy) document.getElementById("buy-quota-btn")?.click();

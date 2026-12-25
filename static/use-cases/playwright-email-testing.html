@@ -61,7 +61,7 @@
       },
       {
         "@type": "Question",
-        "name": "How many credits does a Playwright test suite consume?",
+        "name": "How many inboxes does a Playwright test suite consume?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "One per inbox created. Scoping the fixture to a describe block instead of a single test is the simplest way to cut that count when several assertions can share an address."
@@ -126,7 +126,7 @@
         <li>Signup tests stall at the verification email, so most suites stub it out and stop testing it</li>
         <li>A disposable inbox per test run keeps the real path under test without a shared mailbox</li>
         <li>Create the inbox in a fixture, poll <code>/api/messages</code> with <code>expect.poll</code>, extract the code</li>
-        <li>Each inbox costs one credit, so a suite of 40 signup tests costs $60 a month at daily runs</li>
+        <li>At $5 per 100 inboxes, a suite of 40 signup tests costs $60 a month at daily runs</li>
       </ul>
     </div>
 
@@ -217,7 +217,7 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
 
       <h2>Running tests in parallel</h2>
       <p>Because the fixture creates an inbox per test, parallel workers never share an address and there is nothing to reset between runs. Messages delete themselves after 7 days, so no teardown step is needed either.</p>
-      <p>One thing to watch: each inbox creation consumes one credit. A suite with 40 signup tests running daily uses about 1,200 credits a month, which is $60. A single signup test running daily costs $1.50 a month. To spend less, scope the fixture to <code>test.describe</code> rather than to each test, so a group of related assertions shares one address.</p>
+      <p>One thing to watch: each test that creates an inbox uses one up. A suite with 40 signup tests running daily uses about 1,200 inboxes a month, which is $60. A single signup test running daily costs $1.50 a month. To spend less, scope the fixture to <code>test.describe</code> rather than to each test, so a group of related assertions shares one address.</p>
 
       <h2>Keeping the key out of the repository</h2>
       <p>Register once, then store the key as a CI secret and read it from the environment, as the fixture above does.</p>
@@ -243,7 +243,7 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
           <p>Yes. Pass the address as the <code>inbox</code> query parameter on the messages endpoint, as the fixture does, and only mail for that address comes back.</p>
         </div>
         <div class="faq-item">
-          <h3>How many credits does a test suite consume?</h3>
+          <h3>How many inboxes does a test suite consume?</h3>
           <p>One per inbox created. Scoping the fixture to a describe block instead of a single test is the simplest way to cut that count when several assertions can share an address.</p>
         </div>
       </div>
@@ -273,7 +273,7 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email infrastructure for AI agents and developers.</p>
+          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>

@@ -43,20 +43,13 @@ export interface ListMessagesOptions {
 export interface Inbox {
     inbox: string;
     created_at: string;
-    /** Null when permanent. After it passes the inbox stops receiving mail. */
+    /** Null only on older inboxes that never expire. After it passes the inbox stops receiving mail. */
     expires_at: string | null;
     permanent: boolean;
     expired: boolean;
 }
 export interface CreatedInbox extends Inbox {
-    keep_cost_credits: number;
-    keep_url: string;
     note: string;
-}
-export interface KeepResult extends Inbox {
-    charged_credits: number;
-    inbox_quota?: number;
-    message: string;
 }
 export interface Bundle {
     id: string;
@@ -105,7 +98,7 @@ export interface RegisterResult {
     api_key: string;
     username: string;
     inbox_quota: number;
-    /** Present when the account was created with no free credits. */
+    /** Present when the account was created with no free inboxes. */
     message?: string;
     bundles_url?: string;
 }
@@ -130,8 +123,6 @@ export declare class EmptyInboxClient {
     constructor(apiKey: string | null);
     setKey(apiKey: string): void;
     createInbox(): Promise<CreatedInbox>;
-    /** Make an inbox permanent. Costs credits; a no-op on one already permanent. */
-    keepInbox(address: string): Promise<KeepResult>;
     listInboxes(): Promise<Inbox[]>;
     listMessages(options?: ListMessagesOptions): Promise<Message[]>;
     getMessage(msgid: string): Promise<Message>;
@@ -143,7 +134,7 @@ export declare class EmptyInboxClient {
         default: string;
         bundles: Bundle[];
     }>;
-    createQuote(bundle?: string, usd?: number): Promise<Quote>;
+    createQuote(usd: number): Promise<Quote>;
     getPaymentStatus(address: string): Promise<PaymentState>;
     /**
      * File a report. Works with or without a key: the callers with the most to

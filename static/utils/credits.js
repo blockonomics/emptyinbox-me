@@ -1,5 +1,5 @@
-export function formatCredits(n) {
-  return `${n} ${n === 1 ? "credit" : "credits"}`;
+export function formatInboxes(n) {
+  return `${n} ${n === 1 ? "inbox" : "inboxes"}`;
 }
 
 // The balance shown in the inboxes header is the one place the page keeps it,
@@ -14,5 +14,5 @@ export function setCreditBalance(n) {
   const el = document.getElementById("credit-balance");
   if (!el) return;
   el.dataset.credits = String(n);
-  el.textContent = `${formatCredits(n)} left`;
+  el.textContent = `${formatInboxes(n)} left`;
 }
