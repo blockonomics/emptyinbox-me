@@ -7,6 +7,44 @@
   max-width: var(--container-content);
 }
 
+/* A page that opens with a sentence instead of a date. */
+.compare-page header > p:not(.post-meta) {
+  color: var(--color-text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 62ch;
+}
+
+/* A block meant to be pasted elsewhere. Wraps, because a prompt that runs off
+   the side of a phone cannot be read before it is copied. */
+.copyable {
+  position: relative;
+}
+
+.copyable pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 5rem;
+}
+
+.copyable button {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.3rem 0.7rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--color-code-text);
+  background: transparent;
+  border: 1px solid var(--color-border-strong, var(--color-border));
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+}
+
+.copyable button:hover {
+  border-color: var(--color-primary);
+}
+
 /* Hub pages */
 .hub-header {
   margin-bottom: 3rem;

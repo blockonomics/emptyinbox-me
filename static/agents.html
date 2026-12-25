@@ -113,20 +113,20 @@
 
       <h2>Try it: paste this into your agent</h2>
       <p>Works in Claude Code, Cursor, Codex and anything else that can make HTTP requests. Nothing to install, and the first 5 inboxes are free.</p>
-      <pre><code>Read https://emptyinbox.me/llms.txt, then test this app&#x27;s signup with a real email.
+      <div class="copyable"><button type="button">Copy</button><pre><code>Read https://emptyinbox.me/llms.txt, then test this app&#x27;s signup with a real email.
 
 Register for an API key once and keep it in .env as EMPTYINBOX_API_KEY
 (make sure .env is in .gitignore). Create an inbox, sign up with that address,
 wait for the email, and finish signup with the code or link in it.
 
-If the email never arrives, find out why. Then turn this into an automated test.</code></pre>
+If the email never arrives, find out why. Then turn this into an automated test.</code></pre></div>
 
       <h2>Or connect it as an MCP server</h2>
       <p>Then the agent has the tools in every project. In Claude Code:</p>
-      <pre><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre>
+      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
       <p>Without Node, use the hosted server. Send the key as a header so it stays out of the conversation:</p>
-      <pre><code>claude mcp add --transport http emptyinbox https://emptyinbox.me/api/mcp \
-  --header "Authorization: Bearer YOUR_API_KEY"</code></pre>
+      <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --transport http emptyinbox https://emptyinbox.me/api/mcp \
+  --header "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
       <p>Other clients take the same command or URL in their MCP settings.</p>
 
       <h2>What the agent does</h2>
@@ -261,6 +261,15 @@ const receipt = await response.json(); // { paid: true, api_key, inbox_quota, ..
     </div>
   </footer>
 
+  <script>
+    document.querySelectorAll('.copyable button').forEach((button) => {
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.nextElementSibling.textContent);
+        button.textContent = 'Copied';
+        setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+      });
+    });
+  </script>
   <script type="module" src="/main.js"></script>
 </body>
 </html>

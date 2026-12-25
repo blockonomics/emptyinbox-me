@@ -185,6 +185,19 @@ class BuyTest(Base):
         self.assertEqual(db.session.query(User).count(), 1)
 
 
+class FunnelTest(Base):
+    def test_counts_each_step(self):
+        import agent_funnel
+        self.buy(X_Client='bot/2')
+        self.paid()
+        key, address = self.new_inbox()
+        self.mail(address)
+        got = agent_funnel.funnel(1)
+        self.assertEqual(got['bot'], {'accounts': 1, 'ordered': 1, 'paid': 1})
+        self.assertEqual(got['unknown'], {'accounts': 1, 'made inbox': 1, 'got mail': 1})
+        self.assertEqual(got['ALL']['accounts'], 2)
+
+
 class WaitTest(Base):
     def test_returns_when_mail_arrives(self):
         key, address = self.new_inbox()

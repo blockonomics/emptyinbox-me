@@ -67,12 +67,10 @@ def purchase_block(unused_credits_nearby: int = 0) -> dict:
         ),
         'pricing_url': f'{SITE_URL}/pricing.html',
         'buy_with_api': (
-            f'POST {SITE_URL}/api/payments/quote with header '
-            '"Authorization: Bearer <api_key>" and '
-            f'{{"usd": {PACK_USD}}} to get a BTC address; '
-            f'open {SITE_URL}/pay.html?address=<address> to pay from a browser.'
+            f'POST {SITE_URL}/api/buy with header "Authorization: Bearer <api_key>" and '
+            f'{{"usd": {PACK_USD}}}. The answer says where to pay and includes a pay_url, '
+            'a page with a QR code for a person to pay from. Ask your user before spending.'
         ),
-        # For an agent holding a wallet: the whole purchase in one endpoint.
         'buy_url': f'{SITE_URL}/api/buy',
         'bundles_url': f'{SITE_URL}/api/payments/bundles',
         'quote_url': f'{SITE_URL}/api/payments/quote',
