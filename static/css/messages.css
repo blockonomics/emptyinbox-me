@@ -193,3 +193,4 @@
   .qm-body { padding: var(--space-4); }
   .cd-actions .btn { flex: 1; }
 }
+.qm-title:focus { outline: none; }

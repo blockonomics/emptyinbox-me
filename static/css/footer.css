@@ -46,8 +46,13 @@
 .site-footer--slim .footer-bottom { margin-top: 0; }
 
 @media (max-width: 899px) {
-  .footer-container { padding-inline: var(--space-4); }
-  .footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-content { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
   .footer-link, .footer-meta-link { padding-block: 0.55rem; }
+}
+@media (max-width: 559px) {
+  .footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .footer-container { padding-inline: var(--space-4); }
 }

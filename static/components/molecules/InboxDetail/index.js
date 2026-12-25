@@ -29,7 +29,7 @@ export function createInboxDetail(inbox) {
   // The only place an address may break is before the @.
   const [name, domain] = inbox.inbox.split("@");
   address.append(name, document.createElement("wbr"), `@${domain}`);
-  const copy = createElement("button", "btn btn-primary", "<span data-label>Copy address</span>");
+  const copy = createElement("button", inbox.expired ? "btn btn-secondary" : "btn btn-primary", "<span data-label>Copy address</span>");
   copy.type = "button";
   copy.addEventListener("click", () => copyToClipboard(inbox.inbox, copy));
   top.append(address, copy);

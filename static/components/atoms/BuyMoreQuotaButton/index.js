@@ -150,7 +150,10 @@ function setupPaymentModal() {
     modal.style.display = "flex";
     document.body.style.overflow = "hidden";
     release = trapFocus(modal);
-    modal.querySelector(".close-modal").focus({ preventScroll: true });
+    // The title, so a screen reader starts there and Tab goes to the amounts.
+    const title = modal.querySelector(".qm-title");
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
   });
 
   function setupModalEvents(modal) {

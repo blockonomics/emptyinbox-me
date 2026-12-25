@@ -133,6 +133,7 @@ export function renderInboxesPage() {
       return {
         title: "This inbox has expired",
         text: "It no longer receives mail, and messages are deleted after 7 days. Create a new inbox to carry on.",
+        action: { label: "New inbox", onClick: sidebar.create },
       };
     }
     return {

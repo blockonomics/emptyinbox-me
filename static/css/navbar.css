@@ -40,7 +40,7 @@
 
 .nav-toggle { display: none; }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .navbar-container { padding-inline: var(--space-4); justify-content: space-between; }
 
   .nav-toggle {
