@@ -94,6 +94,8 @@
   margin: 0 0 var(--space-5) 0;
 }
 
+.about-why-text a { color: var(--color-primary-darker); text-underline-offset: 3px; }
+
 .about-why-text p:last-child {
   margin-bottom: 0;
 }

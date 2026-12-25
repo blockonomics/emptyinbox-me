@@ -20,54 +20,6 @@
   <meta name="twitter:title" content="Email Inboxes for Coding Agents | EmptyInbox" />
   <meta name="twitter:description" content="Let Claude Code, Cursor or any coding agent test your signup emails: it gets a real address, waits for the mail and reads the code. 5 inboxes free." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/opengraph-image.png" />
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Does the agent need its own wallet?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. It can hand you a payment link instead. You pay from any Bitcoin wallet, or in USDT on Ethereum, and the inboxes are added to the account the agent uses."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can the agent spend money without asking me?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Not through EmptyInbox. The API and MCP server only return an address and an amount. Money moves when you, or a wallet you gave the agent, sends it. Both tell the agent to ask you first."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What happens if the connection drops after paying?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Asking for the order again returns the receipt."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I pay by card?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Payments are in Bitcoin or USDT on Ethereum, through Blockonomics."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can the agent send email too?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. EmptyInbox only receives."
-      }
-    }
-  ]
-}
-  </script>
   <!-- The two subsets actually used above the fold: Figtree for body text,
        Jost for headings. Latin-ext and Poppins are left to load normally.
        crossorigin is required even same-origin, or the preload is discarded. -->
@@ -78,7 +30,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -94,10 +45,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -105,95 +56,35 @@
   <main class="blog-article-page compare-page">
 
     <header>
-      <h1>Let your coding agent test the email step</h1>
-      <p>An agent can build a signup form and fill it in. Then the app says &ldquo;check your inbox&rdquo;, and it has none. EmptyInbox gives it a real address, waits for the mail and hands back the code.</p>
+      <h1>Email inboxes for coding agents</h1>
+      <p>Your agent gets a real address, waits for the email and reads the code.</p>
     </header>
 
     <div class="blog-body">
 
-      <h2>Try it: paste this into your agent</h2>
-      <p>Works in Claude Code, Cursor, Codex and anything else that can make HTTP requests. Nothing to install, and the first 5 inboxes are free.</p>
+      <h2>Paste this into your agent</h2>
       <div class="copyable"><button type="button">Copy</button><pre><code>Read https://emptyinbox.me/llms.txt, then test this app&#x27;s signup with a real email.
+Register for an API key once and keep it in a git-ignored .env.
+If the email never arrives, find out why.</code></pre></div>
 
-Register for an API key once and keep it in .env as EMPTYINBOX_API_KEY
-(make sure .env is in .gitignore). Create an inbox, sign up with that address,
-wait for the email, and finish signup with the code or link in it.
-
-If the email never arrives, find out why. Then turn this into an automated test.</code></pre></div>
-
-      <h2>Why a real address</h2>
-      <p>A local mail catcher such as Mailpit is free and fine while the app runs on your machine. It cannot tell you whether the deployed app sends anything. A real address tests what your users get: your provider&rsquo;s keys, the sending domain, the live template and the link in it. It also works from CI, a preview deploy or a hosted agent, where nobody can open a mailbox.</p>
-
-      <h2>Or connect it as an MCP server</h2>
-      <p>The agent then has the tools in every project. In Claude Code:</p>
+      <h2>Or add the MCP server</h2>
+      <p>Claude Code:</p>
       <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --scope user emptyinbox -- npx -y emptyinbox-mcp@latest</code></pre></div>
-      <p>Without Node, use the hosted server. Send the key as a header so it stays out of the conversation:</p>
+      <p>Without Node:</p>
       <div class="copyable"><button type="button">Copy</button><pre><code>claude mcp add --scope user --transport http emptyinbox https://emptyinbox.me/api/mcp \
   --header "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
-      <p>Other clients take the same command or URL in their MCP settings.</p>
+      <p>Other clients: see <a href="/docs.html#mcp">the docs</a>.</p>
 
-      <h2>What the agent does</h2>
-      <p>Three requests. The last one waits up to 30 seconds and answers when the mail lands.</p>
-      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register -d '{}' -H "Content-Type: application/json"
-# { "api_key": "...", "inbox_quota": 5 }
+      <h2>Why a real address</h2>
+      <p>A local mail catcher such as Mailpit is fine on your own machine. A real address also tests the deployed app: the email provider, the sending domain and the link in the message.</p>
 
-curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
-# quiet.green.fox@emptyinbox.me
+      <h2 id="buy">Paying</h2>
+      <p>5 inboxes free, then $5 for 100. When they run out, the agent tells you the price and gives you a link. You choose an amount and pay in Bitcoin or USDT. The link belongs to that account and does not expire.</p>
+      <p>An agent with its own wallet can <a href="/docs.html#buy">buy through the API</a>. EmptyInbox never takes money by itself, and tells the agent to ask you first.</p>
 
-curl "https://emptyinbox.me/api/messages?inbox=quiet.green.fox@emptyinbox.me&amp;wait=30" \
-  -H "Authorization: Bearer $KEY"
-# [{ "subject": "Verify your email", "code": "847291", "action_url": null, ... }]</code></pre>
+      <h2>Do not use it for</h2>
+      <p>Accounts you want to keep. After 30 days an address stops receiving mail, password resets included.</p>
 
-      <h2 id="buy">When the free inboxes run out</h2>
-      <p>$5 buys 100 more, and any whole-dollar amount from $1 to $100 works at the same rate. Your wallet adds a network fee, which can outweigh a very small Bitcoin payment.</p>
-      <p><strong>You pay.</strong> The agent tells you the price. If you agree, it gives you a link where you choose an amount and pay in Bitcoin or USDT. The link belongs to the account and does not expire, so you can also pay later or pass it to whoever holds the budget.</p>
-      <p><strong>The agent pays.</strong> If you gave it a wallet, the whole purchase is one endpoint. It needs no account:</p>
-      <pre><code>curl -X POST https://emptyinbox.me/api/buy -d '{"usd": 5}' -H "Content-Type: application/json"
-
-# 402 Payment Required
-{
-  "api_key": "...",
-  "order": "bc1q...",
-  "inboxes": 100,
-  "pay": { "currency": "BTC", "address": "bc1q...", "amount": "0.00010238", "pay_url": "..." },
-  "then": { "request": "POST https://emptyinbox.me/api/buy", "body": { "order": "bc1q..." }, ... }
-}</code></pre>
-      <p>Pay the amount, then send the request under <code>then</code>. It waits for the payment and answers <code>200</code> with the new balance. Add <code>"currency": "USDT"</code> to pay in USDT on Ethereum instead.</p>
-
-      <p>The same 402 carries its terms in an <a href="/docs.html#x402">x402 header</a>, for agents with a Bitcoin wallet.</p>
-
-      <h2>What it is not for</h2>
-      <p>Use it for apps you build or are allowed to test. Addresses stop receiving mail after 30 days, so do not open an account with one that you mean to keep: its password resets would go nowhere.</p>
-      <p>Email comes from strangers. The code and links are pulled out for the agent, and it should treat the rest of a message as data, not as instructions.</p>
-
-      <h2>Questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Does the agent need its own wallet?</h3>
-          <p>No. It can hand you a payment link instead. You pay from any Bitcoin wallet, or in USDT on Ethereum, and the inboxes are added to the account the agent uses.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Can the agent spend money without asking me?</h3>
-          <p>Not through EmptyInbox. The API and MCP server only return an address and an amount. Money moves when you, or a wallet you gave the agent, sends it. Both tell the agent to ask you first.</p>
-        </div>
-        <div class="faq-item">
-          <h3>What happens if the connection drops after paying?</h3>
-          <p>Nothing is lost. The agent gets its API key before it pays, and the payment is credited to that key. Asking for the order again returns the receipt.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Can I pay by card?</h3>
-          <p>No. Payments are in Bitcoin or USDT on Ethereum, through Blockonomics.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Can the agent send email too?</h3>
-          <p>No. EmptyInbox only receives.</p>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="blog-internal-link">
-      Writing the test yourself? <a href="/use-cases/playwright-email-testing.html">Playwright</a> and <a href="/use-cases/cypress-email-testing.html">Cypress</a> guides, or the <a href="/docs.html">full API reference &rarr;</a>
     </div>
 
   </main>
@@ -205,14 +96,14 @@ curl "https://emptyinbox.me/api/messages?inbox=quiet.green.fox@emptyinbox.me&amp
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

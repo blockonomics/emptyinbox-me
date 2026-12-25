@@ -82,8 +82,8 @@ export async function createNavbar() {
     }
 
     const currentPath = window.location.pathname;
-    const isActive = href === "/blog/"
-      ? currentPath.startsWith("/blog/")
+    const isActive = href === ROUTES.USE_CASES
+      ? currentPath.startsWith(ROUTES.USE_CASES)
       : currentPath === href || currentPath === href.replace(/\.html$/, "");
     if (isActive) link.classList.add("active");
 

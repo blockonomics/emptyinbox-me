@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>Playwright Email Verification Testing with Disposable Inboxes | EmptyInbox</title>
-  <meta name="description" content="Test the real signup flow in Playwright. A fixture gives every test its own disposable inbox, and expect.poll waits for the verification email. Full code included." />
+  <title>Test email verification in Playwright | EmptyInbox</title>
+  <meta name="description" content="A Playwright fixture that gives every test its own email address, waits for the message and reads the code. Full code to copy." />
   <link rel="canonical" href="https://emptyinbox.me/use-cases/playwright-email-testing.html" />
-  <meta property="og:title" content="Playwright Email Verification Testing with Disposable Inboxes | EmptyInbox" />
-  <meta property="og:description" content="Test the real signup flow in Playwright. A fixture gives every test its own disposable inbox, and expect.poll waits for the verification email. Full code included." />
+  <meta property="og:title" content="Test email verification in Playwright | EmptyInbox" />
+  <meta property="og:description" content="A Playwright fixture that gives every test its own email address, waits for the message and reads the code. Full code to copy." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/playwright-email-testing.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/use-cases/playwright-email-testing.html" />
   <meta property="og:type" content="article" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Playwright Email Verification Testing with Disposable Inboxes | EmptyInbox" />
-  <meta name="twitter:description" content="Test the real signup flow in Playwright. A fixture gives every test its own disposable inbox, and expect.poll waits for the verification email. Full code included." />
+  <meta name="twitter:title" content="Test email verification in Playwright | EmptyInbox" />
+  <meta name="twitter:description" content="A Playwright fixture that gives every test its own email address, waits for the message and reads the code. Full code to copy." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/playwright-email-testing.png" />
   <script type="application/ld+json">
   {
@@ -25,48 +25,8 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emptyinbox.me/" },
-      { "@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://emptyinbox.me/use-cases/" },
+      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://emptyinbox.me/use-cases/" },
       { "@type": "ListItem", "position": 3, "name": "Playwright Email Testing", "item": "https://emptyinbox.me/use-cases/playwright-email-testing.html" }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Does this work with Playwright's parallel workers?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Each test gets its own inbox from the fixture, so workers never contend for the same address and no cleanup is required between runs."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How long does a verification email usually take to arrive?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Delivery is normally a few seconds, but it depends on the sending service rather than on EmptyInbox. Poll with a 30 second ceiling and short early intervals so fast deliveries finish fast."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I filter messages to a single inbox?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Pass the address as the inbox query parameter on the messages endpoint, as the fixture does, and only mail for that address comes back."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How many inboxes does a Playwright test suite consume?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "One per inbox created. Scoping the fixture to a describe block instead of a single test is the simplest way to cut that count when several assertions can share an address."
-        }
-      }
     ]
   }
   </script>
@@ -80,7 +40,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -96,10 +55,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -109,41 +68,24 @@
     <nav class="blog-breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <a href="/use-cases/">Use Cases</a>
+      <a href="/use-cases/">Guides</a>
       <span>&rsaquo;</span>
-      <span>Playwright Email Testing</span>
+      <span>Playwright</span>
     </nav>
 
     <header>
-      <span class="blog-case-tag">Use Case</span>
-      <h1>Email Verification Testing in Playwright</h1>
-      <p class="post-meta">Updated December 23, 2026 · 6 min read</p>
+      <h1>Test email verification in Playwright</h1>
+      <p class="guide-lead">Give every test its own address, then read the code from the email your app really sent.</p>
     </header>
 
-    <div class="blog-tldr">
-      <strong>TL;DR</strong>
-      <ul>
-        <li>Signup tests stall at the verification email, so most suites stub it out and stop testing it</li>
-        <li>A disposable inbox per test run keeps the real path under test without a shared mailbox</li>
-        <li>Create the inbox in a fixture, poll <code>/api/messages</code> with <code>expect.poll</code>, extract the code</li>
-        <li>At $5 per 100 inboxes, a suite of 40 signup tests costs $60 a month at daily runs</li>
-      </ul>
-    </div>
-
-    <div class="blog-verdict">
-      <strong>Verdict</strong>
-      A Playwright fixture that hands each test its own address turns email verification from the reason your signup test is skipped into three lines of setup.
-    </div>
-
     <div class="blog-body">
+      <h2>1. Get a key</h2>
+      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
 
-      <h2>Why signup tests get skipped</h2>
-      <p>The flow is easy right up to the point where the application sends mail. Then the test needs an inbox, and every option is awkward. A shared Gmail account leaks state between runs and between engineers. Plus-addressing gets filtered by some providers and collides under parallel runs. Reading the code out of your own database works, but at that point the test no longer covers the thing that breaks in production, which is delivery.</p>
-      <p>A disposable inbox per test sidesteps all three. The address is fresh, nothing else writes to it, and the assertion happens against a real delivered message.</p>
+# {"api_key": "3f9c1a2b...", "inbox_quota": 5, ...}</code></pre>
+      <p>Do this once. Save the key as a CI secret named <code>EMPTYINBOX_API_KEY</code>.</p>
 
-      <h2>A fixture that hands each test its own inbox</h2>
-      <p>Playwright fixtures are the natural home for this. The inbox is created once per test and the address is injected wherever the test needs it.</p>
-
+      <h2>2. Add a fixture</h2>
       <pre><code>// fixtures.ts
 import { test as base } from '@playwright/test';
 
@@ -159,6 +101,7 @@ type Inbox = {
 export const test = base.extend&lt;{ inbox: Inbox }&gt;({
   inbox: async ({}, use) =&gt; {
     const res = await fetch(`${API}/inbox`, { method: 'POST', headers: auth });
+    if (!res.ok) throw new Error(`EmptyInbox ${res.status}: ${await res.text()}`);
     const address = (await res.text()).trim();
 
     await use({
@@ -174,14 +117,12 @@ export const test = base.extend&lt;{ inbox: Inbox }&gt;({
 
 export { expect } from '@playwright/test';</code></pre>
 
-      <p>The API returns the new address as plain text, not JSON, which is why the fixture reads the body with <code>text()</code>.</p>
-
-      <h2>Waiting for the message</h2>
-      <p>Do not reach for a fixed sleep. <code>expect.poll</code> retries until the message lands or the timeout expires, so a fast delivery does not pay for the slowest case.</p>
-
+      <h2>3. Use it in a test</h2>
       <pre><code>import { test, expect } from './fixtures';
 
 test('new user can verify their email', async ({ page, inbox }) =&gt; {
+  test.setTimeout(60_000); // the default 30s leaves no room to wait for mail
+
   await page.goto('/signup');
   await page.getByLabel('Email').fill(inbox.address);
   await page.getByLabel('Password').fill('correct horse battery staple');
@@ -212,55 +153,22 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByText('Welcome')).toBeVisible();
 });</code></pre>
+      <p>If the email has a link instead of a code, open <code>message.action_url</code> with <code>page.goto</code>.</p>
 
-      <p>If the email carries a link rather than a code, read <code>action_url</code> and navigate straight to it with <code>page.goto</code>. Every link in the message is also listed in <code>links</code>.</p>
-
-      <h2>Running tests in parallel</h2>
-      <p>Because the fixture creates an inbox per test, parallel workers never share an address and there is nothing to reset between runs. Messages delete themselves after 7 days, so no teardown step is needed either.</p>
-      <p>One thing to watch: each test that creates an inbox uses one up. A suite with 40 signup tests running daily uses about 1,200 inboxes a month, which is $60. A single signup test running daily costs $1.50 a month. To spend less, scope the fixture to <code>test.describe</code> rather than to each test, so a group of related assertions shares one address.</p>
-
-      <h2>Keeping the key out of the repository</h2>
-      <p>Register once, then store the key as a CI secret and read it from the environment, as the fixture above does.</p>
-
-      <pre><code>curl -X POST https://emptyinbox.me/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username": "ci-playwright"}'
-
-# {"api_key": "ei...", "inbox_quota": 5}</code></pre>
-
-      <h2>Frequently asked questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Does this work with Playwright's parallel workers?</h3>
-          <p>Yes. Each test gets its own inbox from the fixture, so workers never contend for the same address and no cleanup is required between runs.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How long does a verification email usually take to arrive?</h3>
-          <p>Delivery is normally a few seconds, but it depends on the sending service rather than on EmptyInbox. Poll with a 30 second ceiling and short early intervals so fast deliveries finish fast.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Can I filter messages to a single inbox?</h3>
-          <p>Yes. Pass the address as the <code>inbox</code> query parameter on the messages endpoint, as the fixture does, and only mail for that address comes back.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How many inboxes does a test suite consume?</h3>
-          <p>One per inbox created. Scoping the fixture to a describe block instead of a single test is the simplest way to cut that count when several assertions can share an address.</p>
-        </div>
-      </div>
-
+      <h2>Good to know</h2>
+      <ul>
+        <li>Parallel workers are safe, because no two tests share an address.</li>
+        <li>There is nothing to clean up. Messages are deleted after 7 days.</li>
+        <li>Every test that uses the fixture uses one inbox. 40 signup tests a day is about 1,200 inboxes a month, or $60.</li>
+      </ul>
     </div>
 
     <div class="blog-internal-link">
-      Using Cypress instead? <a href="/use-cases/cypress-email-testing.html">The same flow in Cypress &rarr;</a>
-    </div>
-
-    <div class="blog-internal-link">
-      Full endpoint reference with request and response examples: <a href="/docs.html">API Documentation &rarr;</a>
+      See also: <a href="/use-cases/cypress-email-testing.html">Cypress guide</a> &middot; <a href="/docs.html">API docs</a>
     </div>
 
     <div class="blog-cta">
-      <h3>Put a real inbox in your test suite</h3>
-      <p>Free tier includes 5 inboxes. No credit card required.</p>
+      <h3>5 inboxes free, then $5 for 100</h3>
       <a href="/docs.html#register" class="btn">Get an API key</a>
     </div>
 
@@ -273,14 +181,14 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>

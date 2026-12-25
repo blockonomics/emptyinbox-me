@@ -7,7 +7,7 @@
   /* Brand — Emerald */
   --color-primary:        oklch(0.696 0.17 162.5);
   --color-primary-dark:   oklch(0.627 0.155 162.5);
-  --color-primary-darker: oklch(0.554 0.135 162.5);
+  --color-primary-darker: oklch(0.52 0.127 162.5);
   --color-primary-alpha:  oklch(0.696 0.17 162.5 / 0.15);
   --color-primary-glow:   oklch(0.696 0.17 162.5 / 0.3);
 
@@ -362,7 +362,7 @@ html { scroll-behavior: smooth; }
 
 /* Primary */
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  background: var(--color-primary-darker);
   color: var(--color-text-inverse);
   box-shadow: var(--shadow-primary);
 }

@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1e24" media="(prefers-color-scheme: dark)" />
-  <title>Disposable Email APIs Compared: 6 Options for Agents | EmptyInbox</title>
-  <meta name="description" content="EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur compared on price, privacy, sending, and agent support. Verified against each vendor's own pricing page." />
+  <title>Six disposable email APIs compared | EmptyInbox</title>
+  <meta name="description" content="EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur: price, privacy, sending and MCP support in one table." />
   <link rel="canonical" href="https://emptyinbox.me/compare/disposable-email-api-comparison.html" />
-  <meta property="og:title" content="Disposable Email APIs Compared: 6 Options for Agents | EmptyInbox" />
-  <meta property="og:description" content="EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur compared on price, privacy, sending, and agent support. Verified against each vendor's own pricing page." />
+  <meta property="og:title" content="Six disposable email APIs compared | EmptyInbox" />
+  <meta property="og:description" content="EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur: price, privacy, sending and MCP support in one table." />
   <meta property="og:image" content="https://emptyinbox.me/assets/og/disposable-email-api-comparison.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://emptyinbox.me/compare/disposable-email-api-comparison.html" />
   <meta property="og:type" content="article" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Disposable Email APIs Compared: 6 Options for Agents | EmptyInbox" />
-  <meta name="twitter:description" content="EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur compared on price, privacy, sending, and agent support. Verified against each vendor's own pricing page." />
+  <meta name="twitter:title" content="Six disposable email APIs compared | EmptyInbox" />
+  <meta name="twitter:description" content="EmptyInbox, Boomlify, mail.tm, Mailinator, MailSlurp and Mailosaur: price, privacy, sending and MCP support in one table." />
   <meta name="twitter:image" content="https://emptyinbox.me/assets/og/disposable-email-api-comparison.png" />
   <script type="application/ld+json">
   {
@@ -27,46 +27,6 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://emptyinbox.me/" },
       { "@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://emptyinbox.me/compare/" },
       { "@type": "ListItem", "position": 3, "name": "Disposable Email APIs Compared", "item": "https://emptyinbox.me/compare/disposable-email-api-comparison.html" }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Which disposable email API is free for commercial use?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "EmptyInbox's free tier of 5 inboxes carries no commercial restriction. MailSlurp labels its $19.99 plan for personal use and its plans from $69 a month for commercial use. Boomlify's pricing page does not say. mail.tm's terms discourage building paid products on it, and Mailinator's free inboxes are public, which rules them out for most production flows."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which of these works with Claude or another MCP agent?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "EmptyInbox ships a first-party MCP server, installed with npx emptyinbox-mcp. MailSlurp hosts one at api.mailslurp.com/mcp, and Mailinator ships one in its CLI. We found no official server for Boomlify, mail.tm or Mailosaur, but agents can still call their REST APIs."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I test outbound email with EmptyInbox?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. EmptyInbox only receives. To assert on mail your own application sends, use MailSlurp, Mailosaur or Mailinator."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is the cheapest way to get a disposable inbox in CI?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Start with the free tiers: MailSlurp includes 100 new inboxes a month, Boomlify 50 credits a day, and mail.tm is free subject to its terms. Past those, Boomlify is the cheapest per inbox here, from $0.001. EmptyInbox costs $0.05 each, with no monthly floor, and is the one to pick if you want to pay in Bitcoin or USDT."
-        }
-      }
     ]
   }
   </script>
@@ -80,7 +40,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -96,10 +55,10 @@
         <span class="hamburger-line"></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/login.html" class="nav-link"><span>Login</span></a>
         <a href="/pricing.html" class="nav-link"><span>Pricing</span></a>
         <a href="/docs.html" class="nav-link"><span>Docs</span></a>
-        <a href="/blog/" class="nav-link"><span>Blog</span></a>
+        <a href="/use-cases/" class="nav-link"><span>Guides</span></a>
+        <a href="/login.html" class="nav-link"><span>Login</span></a>
       </nav>
     </div>
   </header>
@@ -111,38 +70,15 @@
       <span>&rsaquo;</span>
       <a href="/compare/">Comparisons</a>
       <span>&rsaquo;</span>
-      <span>Disposable Email APIs Compared</span>
+      <span>Six services compared</span>
     </nav>
 
     <header>
-      <span class="blog-case-tag">Comparison</span>
-      <h1>Disposable Email APIs Compared: 6 Options for Agents and Test Suites</h1>
-      <p class="post-meta">Updated December 23, 2026 · 8 min read</p>
+      <h1>Six disposable email APIs compared</h1>
+      <p class="guide-lead">To test the emails you send, use MailSlurp or Mailosaur. To receive a verification code, start with EmptyInbox, Boomlify or mail.tm.</p>
     </header>
 
-    <div class="blog-tldr">
-      <strong>TL;DR</strong>
-      <ul>
-        <li>mail.tm is free and needs no key, but forbids wrapping it in a paid product</li>
-        <li>Mailinator's free inboxes are public; private ones start at $79/mo billed yearly</li>
-        <li>Boomlify is the cheapest per inbox, with prepaid credits from $0.001</li>
-        <li>MailSlurp and Mailosaur are full testing platforms, priced from $19.99 and $20/mo</li>
-        <li>EmptyInbox is receive-only, prepaid at $0.05 an inbox in Bitcoin or USDT, and an agent can register and pay by itself</li>
-      </ul>
-    </div>
-
-    <div class="blog-verdict">
-      <strong>Verdict</strong>
-      Match the tool to the job. Testing your own outbound mail needs a platform. Getting a verification code into an agent needs a primitive, so check the free tiers and prepaid options before taking on a monthly subscription.
-    </div>
-
     <div class="blog-body">
-
-      <h2>What these tools are actually for</h2>
-      <p>Everything on this page hands you an email address over an API. They diverge on what happens next, and that difference matters more than any feature checklist.</p>
-      <p>Two of them, MailSlurp and Mailosaur, are email testing platforms. Their job is testing email itself: does the message render, does it land in the inbox rather than spam, does the outbound path work. Email is the subject under test.</p>
-      <p>The other four treat email as plumbing. Something sent a code, the code needs to reach your automation, and nobody cares what the message looks like. That is a smaller problem and it should cost less.</p>
-
       <div class="cmp-table-wrap">
         <table class="cmp-table cmp-table-wide">
           <caption>Six disposable email APIs, side by side</caption>
@@ -222,7 +158,7 @@
               <td>No</td>
             </tr>
             <tr>
-              <th scope="row">Open source</th>
+              <th scope="row">Public source code</th>
               <td class="cmp-own">Yes</td>
               <td>Not stated</td>
               <td>No</td>
@@ -234,77 +170,22 @@
         </table>
       </div>
       <p class="cmp-asof">Boomlify and MailSlurp details, and all MCP support, checked December 23, 2026. Other details checked September 9, 2026. Sources are each vendor's own pricing or documentation pages. Prices drift, so verify before committing.</p>
-
-      <h2>Boomlify</h2>
-      <p>The closest to EmptyInbox in how you pay, and much cheaper. API credits are prepaid and never expire, at 1,000 for $1. A 10-minute mailbox costs 1 credit, a 1-day mailbox 3 and a permanent one 15, and reading mail is free. Every account also gets 50 free credits a day, plus support for custom domains.</p>
-      <p>If price per inbox decides it, pick Boomlify. Its pricing page does not mention crypto payment, and we found no official MCP server, so check both if they matter to you.</p>
-
-      <h2>mail.tm</h2>
-      <p>Free, no API key, no signup, and an 8 queries per second cap per IP address. For a personal script or a one-off scrape it is hard to beat, and there is no billing relationship to manage.</p>
-      <p>The catch is in the terms rather than the technology. The documentation asks you not to build a paid product that wraps the API, not to mirror or proxy it under another domain, and to attribute mail.tm if you use it. Those are reasonable requests from a free service, but they rule out a lot of commercial use. Read them before shipping anything that depends on it.</p>
-
-      <h2>Mailinator</h2>
-      <p>The free tier is unlimited and needs no signup, because every inbox is public. Anyone who guesses the address reads the mail. That is fine for disposable manual QA and unacceptable for a flow creating real accounts.</p>
-      <p>Private inboxes, private domains, SMS and load testing all live on the paid plans, which start at $79 per month billed yearly. If you need the load testing specifically, nothing else here competes.</p>
-      <p><a href="/compare/mailinator-alternative.html">Full Mailinator comparison &rarr;</a></p>
-
-      <h2>MailSlurp</h2>
-      <p>The broadest feature set of the group: send and receive, attachments, SMS, device rendering, inbox placement tests. The free tier gives 100 new inboxes and 250 inbound emails per month, temporary inboxes only. The $19.99 Starter plan raises that to 500 new inboxes, but sending to outside addresses starts with Pro at $69 per month.</p>
-      <p>If you are testing your own email product, this is a strong pick. If you just need a code out of an inbox, the free tier may cover you. Past it, you are paying a platform price for a primitive.</p>
-      <p><a href="/compare/mailslurp-alternative.html">Full MailSlurp comparison &rarr;</a></p>
-
-      <h2>Mailosaur</h2>
-      <p>Aimed squarely at QA teams. Email and SMS testing, previews, and integrations with the usual test runners. Pricing starts at $20 per month billed annually with a 14-day trial, and add-ons for SMS and previews are billed on top.</p>
-      <p>There is no free tier past the trial, which makes it a poor fit for an open source project or a side project that needs one inbox a fortnight.</p>
-
-      <h2>EmptyInbox</h2>
-      <p>Receive-only by design. Create an inbox, wait for mail, read it, over REST or MCP. No sending, no private domains, no SMS, no rendering. Messages are deleted after 7 days.</p>
-      <p>The free tier is 5 inboxes and after that $5 buys 100, paid in Bitcoin or USDT with no card and no KYC. Unused inboxes stay on the account, so bursty use does not pay for idle months. It is not the cheapest per inbox. What it adds is that an agent can do the whole thing: register over the API or MCP, create inboxes, and hand its user a Bitcoin payment link when inboxes run out.</p>
-
-      <div class="cmp-caveat">
-        <strong>Choosing quickly</strong>
-        <ul>
-          <li>Testing email your own product sends: MailSlurp or Mailosaur</li>
-          <li>Load testing or a private domain: Mailinator</li>
-          <li>Personal script, no budget, non-commercial: mail.tm</li>
-          <li>Lowest price per inbox: Boomlify</li>
-          <li>An agent that signs itself up and pays in crypto: EmptyInbox</li>
-        </ul>
-      </div>
-
-      <h2>Frequently asked questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Which disposable email API is free for commercial use?</h3>
-          <p>EmptyInbox's free tier of 5 inboxes carries no commercial restriction. MailSlurp labels its $19.99 plan for personal use and its plans from $69 a month for commercial use. Boomlify's pricing page does not say. mail.tm's terms discourage building paid products on it, and Mailinator's free inboxes are public, which rules them out for most production flows.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Which of these works with Claude or another MCP agent?</h3>
-          <p>EmptyInbox ships a first-party MCP server, installed with <code>npx emptyinbox-mcp</code>. MailSlurp hosts one at api.mailslurp.com/mcp, and Mailinator ships one in its CLI. We found no official server for Boomlify, mail.tm or Mailosaur, but agents can still call their REST APIs.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Can I test outbound email with EmptyInbox?</h3>
-          <p>No. EmptyInbox only receives. To assert on mail your own application sends, use MailSlurp, Mailosaur or Mailinator.</p>
-        </div>
-        <div class="faq-item">
-          <h3>What is the cheapest way to get a disposable inbox in CI?</h3>
-          <p>Start with the free tiers: MailSlurp includes 100 new inboxes a month, Boomlify 50 credits a day, and mail.tm is free subject to its terms. Past those, Boomlify is the cheapest per inbox here, from $0.001. EmptyInbox costs $0.05 each, with no monthly floor, and is the one to pick if you want to pay in Bitcoin or USDT.</p>
-        </div>
-      </div>
-
+      <h2>Which one to pick</h2>
+      <ul>
+        <li><strong>Lowest price per inbox:</strong> Boomlify. $1 buys 1,000 credits. A 10-minute mailbox costs 1 credit, a 1-day mailbox 3 and a permanent one 15. You also get 50 free credits a day.</li>
+        <li><strong>Free, for a personal script:</strong> mail.tm. No key or signup, up to 8 requests a second. Its terms ask you not to resell the API and to credit mail.tm.</li>
+        <li><strong>Load testing or your own domain:</strong> Mailinator, from $79 a month billed yearly. Its free inboxes are public. <a href="/compare/mailinator-alternative.html">Compare</a></li>
+        <li><strong>Testing emails your product sends:</strong> MailSlurp or Mailosaur. MailSlurp has a free plan with 100 new inboxes a month, and sending to outside addresses starts at $69 a month. Mailosaur starts at $20 a month billed yearly. <a href="/compare/mailslurp-alternative.html">Compare MailSlurp</a></li>
+        <li><strong>An agent that signs up by itself, or paying in crypto:</strong> EmptyInbox. $5 for 100 inboxes. It cannot send mail, use your domain or receive SMS.</li>
+      </ul>
     </div>
 
     <div class="blog-internal-link">
-      Wiring one into a browser test suite: <a href="/use-cases/playwright-email-testing.html">Playwright email testing &rarr;</a>
-    </div>
-
-    <div class="blog-internal-link">
-      Full endpoint reference with request and response examples: <a href="/docs.html">API Documentation &rarr;</a>
+      See also: <a href="/use-cases/">Guides</a> &middot; <a href="/docs.html">API docs</a>
     </div>
 
     <div class="blog-cta">
-      <h3>Start with the free tier</h3>
-      <p>5 inboxes, REST and MCP access, no credit card.</p>
+      <h3>5 inboxes free, then $5 for 100</h3>
       <a href="/docs.html#register" class="btn">Get an API key</a>
     </div>
 
@@ -317,14 +198,14 @@
           <a href="/" class="footer-logo-link">
             <svg class="footer-logo" width="150" height="31" viewBox="0 0 194 40" role="img" aria-label="EmptyInbox.me"><use href="/assets/logo.svg#logo"/></svg>
           </a>
-          <p class="footer-brand-text">Disposable email inboxes for automated tests.</p>
+          <p class="footer-brand-text">Disposable email inboxes with an API.</p>
         </div>
         <div class="footer-links">
           <h3 class="footer-section-title">Product</h3>
           <nav class="footer-nav">
             <a href="/pricing.html" class="footer-link">Pricing</a>
-            <a href="/docs.html" class="footer-link">API Docs</a>
-            <a href="/use-cases/" class="footer-link">Use Cases</a>
+            <a href="/docs.html" class="footer-link">Docs</a>
+            <a href="/use-cases/" class="footer-link">Guides</a>
             <a href="/compare/" class="footer-link">Comparisons</a>
           </nav>
         </div>
