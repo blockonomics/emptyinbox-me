@@ -43,6 +43,8 @@
 
 .price-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
+@media (max-width: 599px) { .price-cta .btn { width: 100%; } }
+
 .price-facts { margin: var(--space-16) 0 0; line-height: 1.55; }
 
 .price-facts div {

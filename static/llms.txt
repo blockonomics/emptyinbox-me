@@ -4,11 +4,13 @@
 
 ## Pricing
 
-- Free: 5 inboxes per account
+- Free: 5 inboxes per account, once
 - $5: 100 inboxes, one payment in Bitcoin or USDT, no subscription
-- Each inbox receives mail for 30 days from creation. Unused inboxes never expire
+- An inbox is one email address. It receives mail for 30 days from creation
+- Inboxes you paid for but have not created yet do not expire
 - Only creating an inbox counts. Receiving and reading mail is free
-- Larger amounts are the same rate: $20 for 400, $40 for 800
+- Larger amounts are the same rate: $20 for 400, $40 for 800, up to $100 at once
+- The buyer also pays the Bitcoin or Ethereum network fee
 
 New accounts get fewer free inboxes, or none, when one network or `X-Client`
 registers many. Register once and reuse the key. `inbox_quota` in a response
@@ -21,10 +23,11 @@ is how many inboxes the account can still create.
 curl -X POST https://emptyinbox.me/api/auth/register
 # {"api_key": "...", "username": "agent-3f9c1a2b7d04", "inbox_quota": 5, ...}
 
-# 2. Create an address. The reply is the address as plain text.
+# 2. Create an inbox. KEY is api_key from step 1. The reply is the address as plain text.
 curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
 
-# 3. Repeat every few seconds until the email arrives.
+# 3. ADDRESS is the reply from step 2. Repeat every few seconds until the
+# email arrives; the reply is [] until then.
 curl "https://emptyinbox.me/api/messages?inbox=$ADDRESS" -H "Authorization: Bearer $KEY"
 ```
 
@@ -67,13 +70,14 @@ OpenAPI: https://emptyinbox.me/openapi.yaml
 
 - `POST /auth/register`: create an account, no auth. Optional JSON body `{"username": "..."}`, optional header `X-Client: my-agent/1.0`
 - `POST /inbox`: create an address. Plain text, or JSON with `?format=json`
+- `GET /auth/me`: your account. `inbox_quota` is how many inboxes are left. Contains the key, so do not log it
 - `GET /inboxes`: list addresses `[{inbox, created_at, expires_at, permanent, expired}]`
 - `GET /messages`: list messages, newest first `[{id, inbox, subject, sender, timestamp, code, action_url, links, text, text_body, html_body}]`. Optional: `inbox`, `since` (Unix time), `limit` (default 50, max 200), `include_body`
 - `GET /message/{id}`: one message in full
 - `GET /payments/bundles`: the price, no auth
-- `POST /payments/quote`: start a payment `{"usd": 5}`
+- `POST /payments/quote`: start a payment `{"usd": 5}`. Returns `address`, `amount_btc`, `bip21`, `pay_url`, `status_url`, `expires_at`
 - `GET /payments/status/{address}`: check a payment
-- `POST /feedback`: report a problem `{"message": "...", "category": "bug"}`, key optional
+- `POST /feedback`: report a problem `{"message": "...", "category": "bug"}`, message 10 to 4000 characters, key optional
 
 Messages are deleted after 7 days.
 
@@ -91,7 +95,8 @@ curl -X POST https://emptyinbox.me/api/payments/quote \
 
 3. Give the user `pay_url`, a page with a QR code. If you have a wallet and the
    user approved the spend, send exactly `amount_btc` to `address` yourself.
-   Pay before `expires_at`, 5 to 15 minutes away, or ask for a new quote.
+   Pay before `expires_at`, 5 to 15 minutes away. Asking for a new quote is
+   safe; pay only one.
 4. Call `status_url` with your key until `quota_credited` is true. Up to $20
    takes seconds. More takes about 30 minutes.
 

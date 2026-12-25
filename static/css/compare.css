@@ -62,7 +62,7 @@
 }
 
 .hub-card h2 a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
 }
 
 .hub-card p {
@@ -142,7 +142,7 @@
 }
 
 .cmp-table thead .cmp-own {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   background: var(--color-primary-soft-strong);
 }
 

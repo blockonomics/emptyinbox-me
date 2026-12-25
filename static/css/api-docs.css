@@ -50,7 +50,7 @@
 .sidebar-base-code {
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
   font-size: 0.75rem;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   word-break: break-all;
 }
 
@@ -97,7 +97,7 @@
 }
 
 .nav-link.active {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   font-weight: 600;
   background: var(--color-primary-soft-strong);
 }
@@ -224,7 +224,7 @@
 .hero-base-url code {
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
   font-size: 0.875rem;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   font-weight: 600;
 }
 
@@ -271,7 +271,7 @@
 
 .info-block a,
 .endpoint-description a {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   text-decoration: none;
   font-weight: 500;
 }
@@ -573,12 +573,12 @@
   content: "→";
   position: absolute;
   left: 0;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   font-weight: 700;
 }
 
 .limits-list a {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   text-decoration: none;
   font-weight: 500;
 }

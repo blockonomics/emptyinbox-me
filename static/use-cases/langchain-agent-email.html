@@ -40,7 +40,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -83,10 +82,11 @@
       <h2>1. Get a key</h2>
       <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
 
-# {"api_key": "ei...", "inbox_quota": 5, ...}</code></pre>
+# {"api_key": "3f9c1a2b...", "inbox_quota": 5, ...}</code></pre>
       <p>Do this once. Save the key as an environment variable named <code>EMPTYINBOX_API_KEY</code>.</p>
 
       <h2>2. Add the tools</h2>
+      <pre><code>pip install langchain langchain-anthropic requests</code></pre>
       <pre><code>import os, time, requests
 from langchain_core.tools import tool
 
@@ -104,7 +104,7 @@ def create_inbox() -&gt; str:
 
 @tool
 def wait_for_message(address: str, timeout_seconds: int = 60) -&gt; str:
-    """Block until an email arrives at the address, then return its text and main link.
+    """Block until an email arrives at the address, then return its code, link and text.
 
     Poll inside the tool rather than asking the model to retry: one call, one
     decision, no tokens spent on waiting.
@@ -115,8 +115,8 @@ def wait_for_message(address: str, timeout_seconds: int = 60) -&gt; str:
         r = requests.get(f"{API}/messages", headers=HEADERS, params=params, timeout=10)
         r.raise_for_status()
         for m in r.json():
-            link = f"Link: {m['action_url']}\n" if m["action_url"] else ""
-            return f"From: {m['sender']}\nSubject: {m['subject']}\n{link}\n{m['text']}"
+            return (f"From: {m['sender']}\nSubject: {m['subject']}\n"
+                    f"Code: {m['code']}\nLink: {m['action_url']}\n\n{m['text']}")
         time.sleep(3)
     return f"No email arrived at {address} within {timeout_seconds} seconds."
 
@@ -129,21 +129,22 @@ def list_inboxes() -&gt; list:
     return r.json()</code></pre>
 
       <h2>3. Give them to the agent</h2>
-      <pre><code>from langchain.chat_models import init_chat_model
-from langgraph.prebuilt import create_react_agent
+      <pre><code>from langchain.agents import create_agent
 
-model = init_chat_model("claude-sonnet-5", model_provider="anthropic")
-agent = create_react_agent(model, [create_inbox, wait_for_message, list_inboxes])
+agent = create_agent(
+    "anthropic:claude-sonnet-5-6",
+    tools=[create_inbox, wait_for_message, list_inboxes],  # plus your browser tool
+)
 
 result = agent.invoke({"messages": [
-    ("user", "Sign up for the service at example.com with a throwaway address "
-             "and confirm the verification code.")
+    ("user", "Create an inbox, sign up at example.com with it, "
+             "and enter the code from the email.")
 ]})</code></pre>
+      <p>Set <code>ANTHROPIC_API_KEY</code> too, or use another model. The agent needs its own browser tool to fill in the signup form.</p>
 
       <h2>Good to know</h2>
       <ul>
         <li><code>wait_for_message</code> does the waiting in Python, so the model spends no tokens on checking again.</li>
-        <li>It returns the whole email text and lets the model find the code, since every service formats codes differently.</li>
         <li>These are plain Python functions. They also work in CrewAI or your own agent loop.</li>
         <li>Prefer generated tools? Load the <a href="/openapi.yaml">OpenAPI file</a>.</li>
         <li>Each <code>create_inbox</code> call uses one inbox.</li>

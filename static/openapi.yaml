@@ -196,7 +196,7 @@ components:
       properties:
         api_key:
           type: string
-          example: "eiXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+          example: "3f9c1a2b7d04e85f3f9c1a2b7d04e85f"
         username:
           type: string
           example: "agent-k3j9f2ab"

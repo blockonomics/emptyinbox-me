@@ -129,7 +129,7 @@
 
 .way h3 { margin: 0; font-size: var(--text-lg); font-weight: 600; color: var(--color-text-primary); }
 .way p { margin: 0; line-height: 1.6; color: var(--color-text-secondary); }
-.way .code + p { margin-top: var(--space-3); }
+.way-codes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 
 .code {
   position: relative;
@@ -167,7 +167,15 @@
 }
 
 .copy-btn:hover { color: var(--color-primary); }
-.copy-btn:focus-visible { outline: 2px solid var(--color-primary); }
+.copy-btn:focus-visible,
+.code pre:focus-visible { outline: 2px solid var(--color-primary); }
+
+/* On phones the commands wrap, so none is cut off mid-word. The buttons
+   share one width. */
+@media (max-width: 599px) {
+  .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .home-cta .btn { width: 100%; }
+}
 
 .home-guides ul {
   display: flex;

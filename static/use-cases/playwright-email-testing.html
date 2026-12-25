@@ -40,7 +40,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -83,7 +82,7 @@
       <h2>1. Get a key</h2>
       <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
 
-# {"api_key": "ei...", "inbox_quota": 5, ...}</code></pre>
+# {"api_key": "3f9c1a2b...", "inbox_quota": 5, ...}</code></pre>
       <p>Do this once. Save the key as a CI secret named <code>EMPTYINBOX_API_KEY</code>.</p>
 
       <h2>2. Add a fixture</h2>
@@ -102,6 +101,7 @@ type Inbox = {
 export const test = base.extend&lt;{ inbox: Inbox }&gt;({
   inbox: async ({}, use) =&gt; {
     const res = await fetch(`${API}/inbox`, { method: 'POST', headers: auth });
+    if (!res.ok) throw new Error(`EmptyInbox ${res.status}: ${await res.text()}`);
     const address = (await res.text()).trim();
 
     await use({
@@ -121,6 +121,8 @@ export { expect } from '@playwright/test';</code></pre>
       <pre><code>import { test, expect } from './fixtures';
 
 test('new user can verify their email', async ({ page, inbox }) =&gt; {
+  test.setTimeout(60_000); // the default 30s leaves no room to wait for mail
+
   await page.goto('/signup');
   await page.getByLabel('Email').fill(inbox.address);
   await page.getByLabel('Password').fill('correct horse battery staple');
@@ -158,7 +160,6 @@ test('new user can verify their email', async ({ page, inbox }) =&gt; {
         <li>Parallel workers are safe, because no two tests share an address.</li>
         <li>There is nothing to clean up. Messages are deleted after 7 days.</li>
         <li>Every test that uses the fixture uses one inbox. 40 signup tests a day is about 1,200 inboxes a month, or $60.</li>
-        <li>To spend less, create one inbox per file and let its tests share it.</li>
       </ul>
     </div>
 

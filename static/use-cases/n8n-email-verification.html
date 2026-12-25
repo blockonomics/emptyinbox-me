@@ -40,7 +40,6 @@
   <link rel="stylesheet" href="/css/footer.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <link rel="stylesheet" href="/css/compare.css" />
-  <link rel="stylesheet" href="/css/faq.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -83,8 +82,8 @@
       <h2>1. Get a key</h2>
       <pre><code>curl -X POST https://emptyinbox.me/api/auth/register
 
-# {"api_key": "ei...", "inbox_quota": 5, ...}</code></pre>
-      <p>Do this once. In n8n, create a <strong>Header Auth</strong> credential with the name <code>Authorization</code> and the value <code>Bearer ei...</code>, using your key. Use it in both HTTP Request nodes below.</p>
+# {"api_key": "3f9c1a2b...", "inbox_quota": 5, ...}</code></pre>
+      <p>Do this once. In n8n, create a <strong>Header Auth</strong> credential with the name <code>Authorization</code> and the value <code>Bearer</code> followed by a space and your key. Use it in both HTTP Request nodes below.</p>
 
       <h2>2. Create the address</h2>
       <p>Add an HTTP Request node named <strong>Create inbox</strong>: method POST, URL <code>https://emptyinbox.me/api/inbox</code>. Set the response format to <strong>Text</strong>, because the reply is the address itself, not JSON.</p>
@@ -108,7 +107,7 @@ limit = 1</code></pre>
       <h2>Good to know</h2>
       <ul>
         <li>Each new address uses one inbox. An hourly workflow uses about 720 a month, or $36.</li>
-        <li>To spend less, reuse one address. It works for 30 days.</li>
+        <li>To spend less, reuse one address for up to 30 days. Add a <code>since</code> query parameter with the Unix time just before the signup, or you get the previous code.</li>
       </ul>
     </div>
 

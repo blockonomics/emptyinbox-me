@@ -187,3 +187,8 @@
     gap: var(--space-6);
   }
 }
+
+/* Below that, headings are centred, so the links are too. */
+@media (max-width: 899px) {
+  .footer-nav { align-items: center; }
+}

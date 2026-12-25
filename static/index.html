@@ -111,7 +111,7 @@
     <section class="home-top">
       <div class="home-pitch">
         <h1>Disposable email inboxes with an API</h1>
-        <p class="home-lead">For signup tests, AI agents, and anything else that wants you to confirm an email address.</p>
+        <p class="home-lead">For signup tests, AI agents, and any site that asks you to confirm an email address.</p>
 
         <table class="home-price">
           <caption class="visually-hidden">Price</caption>
@@ -120,7 +120,7 @@
             <tr><th scope="row">$5</th><td>100 inboxes</td></tr>
           </tbody>
         </table>
-        <p class="home-terms">Each inbox works for 30 days.<br>One payment in Bitcoin or USDT, no subscription.</p>
+        <p class="home-terms">Each inbox is one email address that works for 30 days.<br>One payment in Bitcoin or USDT, no subscription.</p>
 
         <div class="home-cta">
           <a href="/login.html" class="btn btn-primary">Get 5 free inboxes</a>
@@ -130,12 +130,12 @@
 
       <ol class="home-steps">
         <li>
-          <span class="step-label">Create an address</span>
+          <span class="step-label">Create an inbox</span>
           <span class="step-address">quiet.green.fox@emptyinbox.me</span>
         </li>
         <li>
-          <span class="step-label">Sign up with it</span>
-          <span class="step-mail"><b>Your app</b> Confirm your email</span>
+          <span class="step-label">Get the email</span>
+          <span class="step-mail"><b>Your app</b> Your code is 482910</span>
         </li>
         <li>
           <span class="step-label">Read the code</span>
@@ -149,41 +149,41 @@
 
       <div class="way">
         <h3>Browser</h3>
-        <p><a href="/login.html">Open the web inbox</a> to create addresses and read mail by hand.</p>
+        <p><a href="/login.html">Open the web inbox</a> to create inboxes and read mail by hand.</p>
       </div>
 
       <div class="way">
         <h3>API</h3>
-        <div class="code" data-copy='curl -X POST https://emptyinbox.me/api/auth/register
-curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
-curl https://emptyinbox.me/api/messages -H "Authorization: Bearer $KEY"'>
-            <button class="copy-btn" type="button" aria-label="Copy">
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
-          <pre><span class="c"># Get a key, once</span>
+        <div class="way-codes">
+          <div class="code" data-copy='curl -X POST https://emptyinbox.me/api/auth/register'>
+            <button class="copy-btn" type="button" aria-label="Copy: get a key"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <pre tabindex="0"><span class="c"># Get a key, once</span>
 curl -X POST https://emptyinbox.me/api/auth/register
-<span class="o">{"api_key": "...", "inbox_quota": 5, ...}</span>
-
-<span class="c"># Create an address</span>
+<span class="o">{"api_key": "...", "inbox_quota": 5, ...}</span></pre>
+          </div>
+          <div class="code" data-copy='curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"'>
+            <button class="copy-btn" type="button" aria-label="Copy: create an inbox"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <pre tabindex="0"><span class="c"># Create an inbox. $KEY is your api_key</span>
 curl -X POST https://emptyinbox.me/api/inbox -H "Authorization: Bearer $KEY"
-<span class="o">quiet.green.fox@emptyinbox.me</span>
-
-<span class="c"># Read the code</span>
+<span class="o">quiet.green.fox@emptyinbox.me</span></pre>
+          </div>
+          <div class="code" data-copy='curl https://emptyinbox.me/api/messages -H "Authorization: Bearer $KEY"'>
+            <button class="copy-btn" type="button" aria-label="Copy: read mail"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <pre tabindex="0"><span class="c"># Read the code. Repeat until the email arrives</span>
 curl https://emptyinbox.me/api/messages -H "Authorization: Bearer $KEY"
 <span class="o">[{"subject": "Confirm your email", "code": "482910", ...}]</span></pre>
+          </div>
         </div>
       </div>
 
       <div class="way">
         <h3>AI agent</h3>
-        <div>
-          <div class="code" data-copy="claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest">
-            <button class="copy-btn" type="button" aria-label="Copy">
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
-            <pre>claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</pre>
+        <div class="way-codes">
+          <div class="code" data-copy='claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest'>
+            <button class="copy-btn" type="button" aria-label="Copy: Claude Code command"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <pre tabindex="0">claude mcp add emptyinbox -- npx -y emptyinbox-mcp@latest</pre>
           </div>
-          <p>No key needed. <a href="/docs.html#quick-start">Set up Cursor and other MCP clients</a>, or point your agent at <a href="/llms.txt">llms.txt</a>.</p>
+          <p>No key needed. <a href="/docs.html#mcp">Set up Cursor and other MCP clients</a>, or point your agent at <a href="/llms.txt">llms.txt</a>.</p>
         </div>
       </div>
     </section>
@@ -197,7 +197,7 @@ curl https://emptyinbox.me/api/messages -H "Authorization: Bearer $KEY"
         <li><a href="/use-cases/langchain-agent-email.html">LangChain</a></li>
         <li><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude</a></li>
         <li><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html">ChatGPT</a></li>
-        <li><a href="https://github.com/shivaenigma/tmpmail" target="_blank" rel="noopener noreferrer">Terminal</a></li>
+        <li><a href="https://github.com/shivaenigma/tmpmail" target="_blank" rel="noopener noreferrer">Terminal client</a></li>
         <li><a href="/compare/">Compare with others</a></li>
       </ul>
     </section>

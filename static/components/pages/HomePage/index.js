@@ -4,10 +4,22 @@ export function renderHomePage() {
 
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     const copyIcon = btn.innerHTML;
+    const label = btn.getAttribute("aria-label");
     btn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(btn.closest("[data-copy]").dataset.copy);
+      const block = btn.closest("[data-copy]");
+      try {
+        await navigator.clipboard.writeText(block.dataset.copy);
+      } catch {
+        // Clipboard refused or missing: select the text so it can be copied by hand.
+        window.getSelection().selectAllChildren(block.querySelector("pre"));
+        return;
+      }
       btn.innerHTML = CHECK_ICON;
-      setTimeout(() => { btn.innerHTML = copyIcon; }, 2000);
+      btn.setAttribute("aria-label", "Copied");
+      setTimeout(() => {
+        btn.innerHTML = copyIcon;
+        btn.setAttribute("aria-label", label);
+      }, 2000);
     });
   });
 }

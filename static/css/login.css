@@ -44,7 +44,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   background: var(--color-primary-alpha);
   border: 1px solid var(--color-primary-ring);
   border-radius: var(--radius-full);
@@ -121,7 +121,7 @@ input[type="text"]:focus {
   gap: var(--space-2);
   width: 100%;
   padding: var(--space-3) var(--space-6);
-  background: var(--color-primary);
+  background: var(--color-primary-darker);
   color: var(--color-text-inverse);
   border: none;
   border-radius: var(--radius-md);
@@ -137,7 +137,7 @@ input[type="text"]:focus {
 }
 
 .primary-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--color-primary-darker);
   transform: translateY(-1px);
   box-shadow: var(--shadow-primary-lg);
 }
@@ -179,7 +179,7 @@ input[type="text"]:focus {
 
 .secondary-btn:hover:not(:disabled) {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   transform: translateY(-1px);
   box-shadow: 0 2px 8px var(--color-primary-alpha);
 }
@@ -261,13 +261,13 @@ input[type="text"]:focus {
 }
 
 .login-footnote a {
-  color: var(--color-primary);
+  color: var(--color-primary-darker);
   text-decoration: none;
   transition: color var(--duration-fast) ease;
 }
 
 .login-footnote a:hover {
-  color: var(--color-primary-dark);
+  color: var(--color-primary-darker);
   text-decoration: underline;
 }
 

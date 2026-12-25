@@ -81,7 +81,7 @@
 
         <nav class="sidebar-nav">
           <div class="nav-group">
-            <span class="nav-group-label">Getting Started</span>
+            <span class="nav-group-label">Getting started</span>
             <a href="#quick-start" class="nav-link">Quick start</a>
             <a href="#authentication" class="nav-link">Authentication</a>
           </div>
@@ -132,7 +132,7 @@
           </div>
           <div class="nav-group">
             <span class="nav-group-label">Reference</span>
-            <a href="#error-codes" class="nav-link">Error Codes</a>
+            <a href="#error-codes" class="nav-link">Error codes</a>
             <a href="#limits" class="nav-link">Limits</a>
             <a href="#guides" class="nav-link">Guides</a>
           </div>
@@ -143,7 +143,7 @@
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
-            OpenAPI 3.1 Spec
+            OpenAPI file
           </a>
         </div>
       </div>
@@ -196,7 +196,7 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" -H "Authorization: Beare
         </div>
 
         <div class="info-block">
-          <h3>With an AI agent</h3>
+          <h3 id="mcp">With an AI agent</h3>
           <p>Claude Code:</p>
           <div class="code-block">
             <div class="code-header">
@@ -253,7 +253,7 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" -H "Authorization: Beare
           </div>
           <div class="endpoint-body">
             <p class="endpoint-description">Creates an account and returns its API key. The key is the account, so keep it and reuse it.</p>
-            <p class="endpoint-description">New accounts get 5 free inboxes. They get fewer, or none, when one network or tool registers many accounts, so read <code>inbox_quota</code> in the response. A key with 0 still works: buy inboxes, or wait 7 days without registering.</p>
+            <p class="endpoint-description">New accounts get 5 free inboxes. They get fewer, or none, when one network or tool registers many accounts, so read <code>inbox_quota</code> in the response. A key with 0 still works, but its free inboxes never refill. Buy more, or use an older key that has some left.</p>
 
             <h4>Headers</h4>
             <table class="parameter-table">
@@ -268,7 +268,7 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" -H "Authorization: Beare
               </tbody>
             </table>
 
-            <h4>Request Body</h4>
+            <h4>Request body</h4>
             <table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -282,7 +282,7 @@ curl "https://emptyinbox.me/api/messages?inbox=ADDRESS" -H "Authorization: Beare
             </table>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -309,9 +309,10 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                 </div>
                 <pre><code>{
-  "api_key": "eiXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "api_key": "3f9c1a2b...",
   "username": "my-agent",
-  "inbox_quota": 5
+  "inbox_quota": 5,
+  ...
 }</code></pre>
               </div>
               <p><span class="status-code status-400">400 Bad Request</span> — Invalid username</p>
@@ -328,10 +329,10 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/auth/me</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns the authenticated account's username and how many inboxes it can still create (<code>inbox_quota</code>).</p>
+            <p class="endpoint-description">Returns your account. <code>inbox_quota</code> is how many inboxes you can still create. The reply includes your API key, so do not log it.</p>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -352,7 +353,8 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
                 </div>
                 <pre><code>{
   "username": "my-agent",
-  "inbox_quota": 5
+  "inbox_quota": 5,
+  ...
 }</code></pre>
               </div>
             </div>
@@ -360,9 +362,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         </div>
       </section>
 
-      <!-- Inbox Management -->
+      <!-- Inboxes -->
       <section class="docs-section" id="inboxes">
-        <h2>Inbox Management</h2>
+        <h2>Inboxes</h2>
 
         <div class="endpoint" id="inbox-create">
           <div class="endpoint-header">
@@ -373,7 +375,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <p class="endpoint-description">Creates an address and returns it as plain text, or as JSON with <code>?format=json</code>. It receives mail for <strong>30 days</strong>, so do not use it for an account you want to keep.</p>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -408,7 +410,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <p class="endpoint-description">Returns all inboxes on this account, newest first. <code>expires_at</code> is <code>null</code> only for older inboxes that never expire; <code>expired</code> inboxes no longer receive mail.</p>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -449,9 +451,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         </div>
       </section>
 
-      <!-- Message Management -->
+      <!-- Messages -->
       <section class="docs-section" id="messages">
-        <h2>Message Management</h2>
+        <h2>Messages</h2>
 
         <div class="endpoint" id="messages-list">
           <div class="endpoint-header">
@@ -461,7 +463,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           <div class="endpoint-body">
             <p class="endpoint-description">Returns messages, newest first. Pass <code>inbox</code> to get one address only. There is no endpoint that waits, so call this every few seconds; the MCP tool <code>wait_for_message</code> does that for you. Messages are deleted after 7 days.</p>
 
-            <h4>Query Parameters</h4>
+            <h4>Query parameters</h4>
             <table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -493,7 +495,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </table>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -504,7 +506,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
               </div>
             </div>
 
-            <h4>Response Fields (per message)</h4>
+            <h4>Response fields (per message)</h4>
             <table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
               <tbody>
@@ -523,7 +525,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </table>
 
             <div class="response-example">
-              <h4>Example Response</h4>
+              <h4>Example response</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">json</span>
@@ -555,9 +557,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/message/{msgid}</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns the full content of a specific message including all headers.</p>
+            <p class="endpoint-description">Returns one message with the same fields as <code>GET /messages</code>, plus <code>headers</code>. Add <code>?format=text</code> to get plain text.</p>
 
-            <h4>Path Parameters</h4>
+            <h4>Path parameters</h4>
             <table class="parameter-table">
               <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -571,7 +573,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </table>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -582,35 +584,25 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
               </div>
             </div>
 
-            <h4>Response Fields</h4>
-            <table class="parameter-table">
-              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
-              <tbody>
-                <tr><td><code>recipients</code></td><td>array</td><td>Recipient email addresses</td></tr>
-                <tr><td><code>headers</code></td><td>object</td><td>Raw email headers (Subject, From, Date, etc.)</td></tr>
-                <tr><td><code>text_body</code></td><td>string</td><td>Plain text body</td></tr>
-                <tr><td><code>html_body</code></td><td>string</td><td>HTML body</td></tr>
-                <tr><td><code>sender</code></td><td>string</td><td>Sender email address</td></tr>
-              </tbody>
-            </table>
-
             <div class="response-example">
-              <h4>Example Response</h4>
+              <h4>Example response</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">json</span>
                   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                 </div>
                 <pre><code>{
-  "recipients": ["clever.sunny.butterfly@emptyinbox.me"],
+  "id": "a1b2c3d4",
+  "inbox": "clever.sunny.butterfly@emptyinbox.me",
+  "subject": "Confirm your email address",
+  "code": "482910",
+  "action_url": null,
+  "text": "Your verification code is 482910",
   "headers": {
-    "Subject": "Confirm your email address",
     "From": "noreply@example.com",
     "Date": "Mon, 1 Jan 2024 10:00:00 +0000"
   },
-  "text_body": "Your verification code is 482910",
-  "html_body": "&lt;p&gt;Your verification code is &lt;strong&gt;482910&lt;/strong&gt;&lt;/p&gt;",
-  "sender": "noreply@example.com"
+  ...
 }</code></pre>
               </div>
               <p><span class="status-code status-404">404 Not Found</span> — Message not found</p>
@@ -633,7 +625,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <p class="endpoint-description">The price: $5 for 100 inboxes. No authentication required.</p>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -676,16 +668,19 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <code class="endpoint-path">/payments/quote</code>
           </div>
           <div class="endpoint-body">
-            <p class="endpoint-description">Returns a Bitcoin address and the exact amount to send. <code>usd</code> is a whole number up to 100; 5 buys 100 inboxes. Pay before <code>expires_at</code>, 5 to 15 minutes away, or ask again. No wallet of your own? Give the person paying the <code>pay_url</code>, a page with a QR code.</p>
+            <p class="endpoint-description">Returns a Bitcoin address and the exact amount to send. <code>usd</code> is a whole number up to 100; 5 buys 100 inboxes. Pay before <code>expires_at</code>, 5 to 15 minutes away, or ask again; that is safe, and you only pay one quote. No wallet of your own? Give the person paying the <code>pay_url</code>, a page with a QR code.</p>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
                   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                 </div>
-                <pre><code>curl -X POST "https://emptyinbox.me/api/payments/quote"   -H "Authorization: Bearer YOUR_API_KEY"   -H "Content-Type: application/json"   -d '{"usd": 5}'</code></pre>
+                <pre><code>curl -X POST "https://emptyinbox.me/api/payments/quote" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"usd": 5}'</code></pre>
               </div>
             </div>
 
@@ -725,13 +720,14 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <p class="endpoint-description">Call this until <code>quota_credited</code> is true. Your inboxes are ready then, even if <code>settled</code> is still false. <code>revoked</code> means the payment never confirmed within 6 hours and the inboxes were taken back.</p>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
                   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                 </div>
-                <pre><code>curl "https://emptyinbox.me/api/payments/status/bc1qexampleaddress"   -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
+                <pre><code>curl "https://emptyinbox.me/api/payments/status/bc1qexampleaddress" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
               </div>
             </div>
 
@@ -774,7 +770,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
           <div class="endpoint-body">
             <p class="endpoint-description">Tell us about a bug, a stuck payment, unclear docs or a missing feature. A person reads every report, and agents can send them too (MCP: <code>report_issue</code>). The key is optional. Do not include passwords, codes or email contents.</p>
 
-            <h4>Request Body</h4>
+            <h4>Request body</h4>
             <table class="parameter-table">
               <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
               <tbody>
@@ -818,7 +814,7 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             </table>
 
             <div class="response-example">
-              <h4>Example Request</h4>
+              <h4>Example request</h4>
               <div class="code-block">
                 <div class="code-header">
                   <span class="code-lang">curl</span>
@@ -852,9 +848,9 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
         </div>
       </section>
 
-      <!-- Error Codes -->
+      <!-- Error codes -->
       <section class="docs-section" id="error-codes">
-        <h2>Error Codes</h2>
+        <h2>Error codes</h2>
         <table class="parameter-table">
           <thead><tr><th>Status</th><th>Description</th><th>Common Causes</th></tr></thead>
           <tbody>
@@ -909,6 +905,8 @@ curl -X POST "https://emptyinbox.me/api/auth/register" \
             <li><a href="/use-cases/cypress-email-testing.html">Cypress</a></li>
             <li><a href="/use-cases/n8n-email-verification.html">n8n</a></li>
             <li><a href="/use-cases/langchain-agent-email.html">LangChain</a></li>
+            <li><a href="/blog/how-to-give-your-claude-agent-an-email-inbox.html">Claude</a></li>
+            <li><a href="/blog/how-to-connect-emptyinbox-to-chatgpt-with-gpt-actions.html">ChatGPT</a></li>
           </ul>
         </div>
       </section>
