@@ -15,9 +15,7 @@ import sqlite3
 import logging
 from words import adjectives, nouns
 from auth_utils import auth_required, get_api_key_from_token
-from constants import (purchase_block, FREE_INBOX_DAYS, KEEP_INBOX_CREDITS, SITE_URL,
-                       PACK_USD, PACK_INBOXES, PRICE_TEXT, QUOTA_BLOCK_WINDOW)
-from lifetime import new_inbox_dates
+from constants import (purchase_block, INBOX_DAYS, PRICE_TEXT, QUOTA_BLOCK_WINDOW)
 from sqlalchemy import or_
 import message_parse
 
@@ -227,12 +225,6 @@ def unused_address():
             return candidate
     return None
 
-def keep_info(address):
-    return {
-        'keep_cost_credits': KEEP_INBOX_CREDITS,
-        'keep_url': f'{SITE_URL}/api/inbox/{address}/keep',
-    }
-
 def consume_quota(api_key):
     """Spend one inbox credit, returning False if there were none left.
 
@@ -310,8 +302,8 @@ def create_mailbox(token):
                         'message': 'Could not allocate a free address. Retry.'}), 503
     # The credit was spent above and is committed with the inbox it paid for,
     # so a failed insert takes the decrement down with it.
-    user_id = db.session.query(User.user_id).filter(User.api_key == api_key).scalar()
-    inbox = Inbox(api_key=api_key, inbox=email_address, **new_inbox_dates(user_id))
+    inbox = Inbox(api_key=api_key, inbox=email_address,
+                  expires_at=datetime.utcnow() + timedelta(days=INBOX_DAYS))
     db.session.add(inbox)
     db.session.commit()
 
@@ -320,85 +312,14 @@ def create_mailbox(token):
     # full under format=json for clients that want to tell their user.
     if (request.args.get('format') or '').lower() == 'json':
         body = inbox.to_dict()
-        if inbox.expires_at is None:
-            body['note'] = 'Never expires.'
-            return jsonify(body), 201
-        body.update(keep_info(email_address))
         body['note'] = (
-            f'Expires in {FREE_INBOX_DAYS} days and then stops receiving mail, password '
-            f'resets included. Inboxes on a paid account never expire: {PRICE_TEXT}, '
-            f'and the ones already on this account become permanent too.'
+            f'Expires in {INBOX_DAYS} days and then stops receiving mail, password '
+            'resets included. Do not use it for an account you mean to keep.'
         )
         return jsonify(body), 201
-    if inbox.expires_at is None:
-        return email_address, 201
     return email_address, 201, {
         'X-Inbox-Expires-At': inbox.to_dict()['expires_at'],
-        'X-Keep-Cost-Credits': str(KEEP_INBOX_CREDITS),
     }
-
-@app.route(f'{url_prefix}/inbox/<path:address>/keep', methods=['POST'])
-@auth_required
-def keep_mailbox(token, address):
-    '''Make an inbox permanent for KEEP_INBOX_CREDITS credits.
-
-    Works on an expired inbox too: the address was never reissued, so its
-    owner can still bring it back. Keeping an inbox that is already permanent
-    is a no-op and costs nothing, so a retried call never charges twice.'''
-    api_key = get_api_key_from_token(token)
-    inbox = db.session.execute(
-        db.select(Inbox).filter(Inbox.api_key == api_key, Inbox.inbox == address)
-    ).scalar_one_or_none()
-    if not inbox:
-        return jsonify({'error': 'not_found', 'message': 'No such inbox on this account.'}), 404
-    if inbox.expires_at is None:
-        return jsonify({**inbox.to_dict(), 'charged_credits': 0,
-                        'message': 'Already permanent.'}), 200
-
-    # Charge and keep in one transaction, with the balance check inside the
-    # UPDATE, for the same reason consume_quota does it: two concurrent calls
-    # must not both pass a read of the balance.
-    spent = db.session.query(User).filter(
-        User.api_key == api_key,
-        User.inbox_quota >= KEEP_INBOX_CREDITS,
-    ).update({'inbox_quota': User.inbox_quota - KEEP_INBOX_CREDITS}, synchronize_session=False)
-    if not spent:
-        db.session.rollback()
-        record_quota_block(api_key)
-        have = db.session.query(User.inbox_quota).filter(User.api_key == api_key).scalar() or 0
-        body = {
-            'error': 'insufficient_quota',
-            'message': (
-                'Inboxes on a free account expire. Any payment makes every inbox on '
-                f'the account permanent: {PRICE_TEXT}. No need to call this again after paying.'
-            ),
-            'credits_needed': KEEP_INBOX_CREDITS,
-            'credits_available': have,
-        }
-        body.update(purchase_block())
-        body['suggested_purchase'] = {
-            'usd': PACK_USD,
-            'credits': PACK_INBOXES,
-            'how': f'POST {SITE_URL}/api/payments/quote with {{"usd": {PACK_USD}}}',
-        }
-        return jsonify(body), 402
-
-    # Conditional on still being temporary: a concurrent keep that already won
-    # must not be paid for twice.
-    kept = db.session.query(Inbox).filter(
-        Inbox.api_key == api_key, Inbox.inbox == address, Inbox.expires_at.isnot(None),
-    ).update({'expires_at': None, 'kept_at': datetime.utcnow()}, synchronize_session=False)
-    if not kept:
-        db.session.rollback()
-        db.session.refresh(inbox)
-        return jsonify({**inbox.to_dict(), 'charged_credits': 0,
-                        'message': 'Already permanent.'}), 200
-    db.session.commit()
-    db.session.refresh(inbox)
-    remaining = db.session.query(User.inbox_quota).filter(User.api_key == api_key).scalar()
-    return jsonify({**inbox.to_dict(), 'charged_credits': KEEP_INBOX_CREDITS,
-                    'inbox_quota': remaining,
-                    'message': 'Inbox is now permanent.'}), 200
 
 @app.route(f'{url_prefix}/inboxes', methods=['GET']) 
 @auth_required

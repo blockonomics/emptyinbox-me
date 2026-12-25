@@ -66,9 +66,9 @@ const INSTRUCTIONS = `EmptyInbox gives you real, private email addresses for sig
 Typical flow: create_inbox -> use the address -> wait_for_message (returns the parsed code and link).
 Reuse inboxes when you can; an account can only create so many. Accounts start with a few free ones and register themselves on first use.
 
-Price: $5 for 100 inboxes that never expire. Paying also makes every inbox already on the account permanent.
+Price: $5 for 100 inboxes.
 
-On a free account inboxes expire 30 days after creation and then stop receiving mail. That is fine for one-off codes. But if you used the address to create an account the user will keep, the address is where that account's password resets go: tell the user it will expire and offer the purchase below, which stops that.
+Inboxes expire 30 days after creation and then stop receiving mail. That is fine for tests and one-off codes. Do not use one to create an account the user will keep: that account's password resets would go to an address that no longer receives them.
 
 When the free inboxes run out (create_inbox returns insufficient_quota, or get_quota shows 0):
 1. Tell the user the price and ask whether to buy; do not buy on your own initiative.
@@ -123,7 +123,7 @@ server.registerTool("get_quota", {
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
 });
 server.registerTool("create_inbox", {
-    description: "Create a new disposable email inbox. Returns the email address and when it expires (30 days on a free account, never once it has paid). Use this before triggering any signup or email verification flow.",
+    description: "Create a new disposable email inbox. Returns the email address and when it expires (30 days). Use this before triggering any signup or email verification flow.",
 }, async () => {
     await ensureKey();
     try {
@@ -148,7 +148,7 @@ server.registerTool("create_inbox", {
     }
 });
 server.registerTool("list_inboxes", {
-    description: "List all email inboxes on this account, with when each expires (null = permanent) and whether it already has.",
+    description: "List all email inboxes on this account, with when each expires (null on older inboxes that never expire) and whether it already has.",
 }, async () => {
     await ensureKey();
     const inboxes = await client.listInboxes();
@@ -242,7 +242,7 @@ server.registerTool("wait_for_message", {
                 }, null, 2) }] };
 });
 server.registerTool("buy_quota", {
-    description: "Buy 100 inboxes that never expire for $5, paid in Bitcoin. Also makes the account's existing inboxes permanent. Only call this after the user has agreed. Returns a pay_url to give the user: a page with a QR code, the exact amount and a live payment status, which works with any Bitcoin wallet. Also returns the raw address, amount and BIP21 URI for paying directly. Payments up to $20 are credited as soon as they are seen on the network, larger ones after two confirmations. Call check_payment once the user has paid.",
+    description: "Buy 100 inboxes for $5, paid in Bitcoin. Each receives mail for 30 days from creation. Only call this after the user has agreed. Returns a pay_url to give the user: a page with a QR code, the exact amount and a live payment status, which works with any Bitcoin wallet. Also returns the raw address, amount and BIP21 URI for paying directly. Payments up to $20 are credited as soon as they are seen on the network, larger ones after two confirmations. Call check_payment once the user has paid.",
     inputSchema: {
         usd: z.number().int().default(5).describe("Whole-dollar amount to spend. Leave it out for 100 inboxes at $5; pass more, up to 100, only if the user wants more at once (same rate)."),
     },
@@ -284,7 +284,7 @@ server.registerTool("check_payment", {
     return { content: [{ type: "text", text: JSON.stringify({
                     ...state,
                     message: state.quota_credited
-                        ? `${state.quota} inboxes added. create_inbox will now succeed, and no inbox on this account expires any more.`
+                        ? `${state.quota} inboxes added. create_inbox will now succeed.`
                         : state.received_satoshis > 0
                             ? "Payment seen, not credited yet: it is waiting for confirmation or is short of the full amount. Do not pay again. Check again in a few minutes; the pay_url page shows any remaining amount."
                             : "Payment not yet detected. Send the exact amount, then check again. If the user cannot or will not pay, call report_issue with category payment and the reason.",

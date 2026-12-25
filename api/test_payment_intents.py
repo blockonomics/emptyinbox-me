@@ -16,7 +16,7 @@ os.environ['BLOCKONOMICS_CALLBACK_SECRET'] = 's3cret'
 os.environ['BLOCKONOMICS_API_KEY'] = 'key'
 
 from config import app, db
-from db_models import BtcPaymentIntent, Inbox, PaymentIntent, User, UsdtOrder
+from db_models import BtcPaymentIntent, User
 import reconcile
 import tempmail_api  # registers every route
 
@@ -223,76 +223,18 @@ class PaymentIntentTest(unittest.TestCase):
         db.session.get(User, 'u1').inbox_quota = n
         db.session.commit()
 
-    def permanent(self):
-        return [i['permanent'] for i in self.http.get('/inboxes', headers=AUTH).json]
-
-    def test_free_inbox_expires_and_says_how_not_to(self):
+    def test_inboxes_last_30_days_free_or_bought(self):
         self.give(1)
-        got = self.new_inbox()
-        self.assertFalse(got['permanent'])
-        self.assertIn('$5 for 100 inboxes', got['note'])
+        free = self.new_inbox()
         body = self.new_inbox(402)
-        self.assertEqual(body['pricing'], '$5 for 100 inboxes that never expire')
+        self.assertEqual(body['pricing'], '$5 for 100 inboxes')
         self.assertNotIn('credit', body['message'] + body['pricing'] + body['what_you_get'])
-
-    def test_payment_makes_all_inboxes_permanent(self):
-        self.give(2)
-        self.new_inbox(); self.new_inbox()
-        db.session.query(Inbox).first().expires_at = datetime.utcnow() - timedelta(days=1)
-        db.session.add(User(user_id='u2', username='b', api_key='k2', inbox_quota=0))
-        db.session.add(Inbox(api_key='k2', inbox='other@x', expires_at=datetime.utcnow()))
-        db.session.commit()
         self.quote(5)
-        self.assertEqual(self.permanent(), [False, False])
         self.api.pay('pi_1', 'paid')
         self.callback()
-        self.assertEqual(self.permanent(), [True, True])
-        self.assertIsNone(self.new_inbox()['expires_at'])
-        plain = self.http.post('/inbox', headers=AUTH)
-        self.assertEqual(plain.status_code, 201)
-        self.assertNotIn('X-Inbox-Expires-At', plain.headers)
-        self.assertIsNotNone(db.session.query(Inbox).filter_by(inbox='other@x').one().expires_at)
-
-    def test_reversed_payment_puts_the_expiry_back(self):
-        self.give(1)
-        first = self.new_inbox()
-        db.session.add(Inbox(api_key='k1', inbox='old@x'))      # from before expiry existed
-        db.session.commit()
-        self.quote(5)
-        self.api.pay('pi_1', 'processing')
-        self.callback()
-        self.new_inbox()
-        self.assertEqual(self.permanent(), [True] * 3)
-        self.age(credited_at=timedelta(hours=7))
-        reconcile.revoke_stale_credits()
-        rows = {i['inbox']: i for i in self.http.get('/inboxes', headers=AUTH).json}
-        self.assertEqual(sorted(i['permanent'] for i in rows.values()), [False, False, True])
-        self.assertTrue(rows['old@x']['permanent'])
-        self.assertEqual(rows[first['inbox']]['expires_at'][:16], first['expires_at'][:16])
-        self.api.pay('pi_1', 'paid')
-        self.callback()
-        self.assertEqual(self.permanent(), [True] * 3)
-
-    def test_reversed_payment_leaves_an_account_with_another_payment(self):
-        db.session.add(UsdtOrder(id='o', user_id='u1', bundle='custom', quota=100, usd_amount=5,
-                                 expected_value=1, credited=True, expires_at=datetime.utcnow()))
-        db.session.commit()
-        self.quote(5)
-        self.api.pay('pi_1', 'processing')
-        self.callback()
-        self.new_inbox()
-        self.age(credited_at=timedelta(hours=7))
-        reconcile.revoke_stale_credits()
-        self.assertEqual(self.permanent(), [True])
-
-    def test_old_usdt_purchase_counts_as_paid(self):
-        self.give(2)
-        db.session.add(PaymentIntent(txhash='0x1', user_id='u1', status='1'))
-        db.session.commit()
-        self.assertFalse(self.new_inbox()['permanent'])
-        db.session.get(PaymentIntent, '0x1').status = '2'
-        db.session.commit()
-        self.assertTrue(self.new_inbox()['permanent'])
+        for got in (free, self.new_inbox()):
+            left = datetime.fromisoformat(got['expires_at'][:-1]) - datetime.utcnow()
+            self.assertEqual(round(left.total_seconds() / 86400), 30)
 
     def test_one_price_listed_and_old_ids_still_work(self):
         listed = self.http.get('/payments/bundles').json
@@ -300,17 +242,6 @@ class PaymentIntentTest(unittest.TestCase):
         for body, quota in (({}, 100), ({'bundle': 'bulk'}, 800), ({'usd': 1}, 20)):
             r = self.http.post('/payments/quote', json=body, headers=AUTH)
             self.assertEqual((r.status_code, r.json['quota']), (201, quota))
-
-    def test_keep_still_works_for_unpaid_credits(self):
-        self.give(31)
-        address = self.new_inbox()['inbox']
-        keep = lambda: self.http.post(f'/inbox/{address}/keep', headers=AUTH)
-        self.assertEqual(keep().json['charged_credits'], 30)
-        self.assertEqual(keep().json['charged_credits'], 0)
-        self.give(1)
-        address = self.new_inbox()['inbox']
-        r = keep()
-        self.assertEqual((r.status_code, r.json['suggested_purchase']['usd']), (402, 5))
 
     def test_flag_off_keeps_address_quotes(self):
         with mock.patch.dict(os.environ, {'INTENT_MATCH_CALLBACK': ''}), \

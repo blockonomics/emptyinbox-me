@@ -56,7 +56,7 @@ export interface ListMessagesOptions {
 export interface Inbox {
   inbox: string;
   created_at: string;
-  /** Null when permanent. After it passes the inbox stops receiving mail. */
+  /** Null only on older inboxes that never expire. After it passes the inbox stops receiving mail. */
   expires_at: string | null;
   permanent: boolean;
   expired: boolean;

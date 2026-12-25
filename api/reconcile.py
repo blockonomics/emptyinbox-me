@@ -21,7 +21,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 from config import app, db
 from db_models import BtcPaymentIntent, User
 from constants import PROVISIONAL_TTL_HOURS, INTENT_SYNC_DAYS
-from lifetime import undo_keep
 from payments import fetch_payment_intent, apply_intent_state
 
 
@@ -69,8 +68,6 @@ def revoke_stale_credits(skip_intents=()):
                 # Quota may already be spent; never push a user negative.
                 user.inbox_quota = max(0, user.inbox_quota - intent.quota)
             intent.revoked = True
-            if user:
-                undo_keep(user, intent.credited_at)
             revoked += 1
             print(f'Revoked {intent.quota} inboxes from {intent.user_id} '
                   f'addr={intent.address} txid={intent.txid}')

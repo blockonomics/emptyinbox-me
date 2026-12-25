@@ -16,7 +16,7 @@ export function renderBuyQuotaButton() {
 // header, and the balance moves as inboxes are created and kept.
 function balanceLine() {
   const n = getCreditBalance();
-  return `${n !== null ? `${formatInboxes(n)} left · ` : ""}$5 for 100 that never expire`;
+  return `${n !== null ? `${formatInboxes(n)} left · ` : ""}$5 for 100, 30 days each`;
 }
 
 // One price, $5 per 100; these are quantities of it, so a large buyer pays the
@@ -98,7 +98,7 @@ function setupPaymentModal() {
             <div class="qm-receipt">
               <div class="qm-receipt-row">
                 <span id="confirm-slots"></span>
-                <span class="qm-receipt-muted">Never expire</span>
+                <span class="qm-receipt-muted">30 days each</span>
               </div>
               <div class="qm-receipt-divider"></div>
               <div class="qm-receipt-row qm-receipt-total">

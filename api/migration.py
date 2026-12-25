@@ -244,25 +244,6 @@ def migrate_btc_intent_id():
     print("Migration completed: btc_payment_intents.intent_id.")
 
 
-def migrate_paid_inboxes():
-    """Inboxes on an account that has paid never expire. Applies that to the
-    accounts that paid before it was true; later ones are handled on payment.
-    Mirrors has_paid() in lifetime.py."""
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute("""
-        UPDATE inboxes SET expires_at = NULL, kept_at = CURRENT_TIMESTAMP
-        WHERE expires_at IS NOT NULL AND api_key IN (
-            SELECT api_key FROM users WHERE user_id IN (
-                SELECT user_id FROM btc_payment_intents WHERE credited = 1 AND revoked = 0
-                UNION SELECT user_id FROM usdt_orders WHERE credited = 1
-                UNION SELECT user_id FROM payment_intents WHERE status = '2'));
-    """)
-    print(f"Migration completed: {cur.rowcount} inboxes on paid accounts made permanent.")
-    conn.commit()
-    conn.close()
-
-
 def main():
     """Every migration is idempotent, so a deploy runs the whole set."""
     migrate_passkey_challenges()
@@ -273,7 +254,6 @@ def main():
     migrate_usdt_value()
     migrate_usdt_orders()
     migrate_btc_intent_id()
-    migrate_paid_inboxes()
 
 
 if __name__ == "__main__":

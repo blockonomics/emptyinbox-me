@@ -327,7 +327,7 @@
       syncWidgetWallet(q);
       if (firstRender) {
         $('title').textContent = `Buy ${q.quota} inboxes`;
-        $('lede').textContent = `$${q.usd} in Bitcoin · they never expire, and the inboxes you already have become permanent`;
+        $('lede').textContent = `$${q.usd} in Bitcoin · each receives mail for 30 days`;
         if (q.intent_id && q.usd > INSTANT_MAX_USD) {
           $('fine-when').textContent = 'Inboxes are added after two confirmations, usually within 30 minutes.';
         }

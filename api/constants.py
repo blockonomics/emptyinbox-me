@@ -12,7 +12,7 @@ BTC_DECIMALS = 100_000_000  # satoshis per BTC
 CREDITS_PER_USD = 20
 PACK_USD = 5
 PACK_INBOXES = PACK_USD * CREDITS_PER_USD
-PRICE_TEXT = f'${PACK_USD} for {PACK_INBOXES} inboxes that never expire'
+PRICE_TEXT = f'${PACK_USD} for {PACK_INBOXES} inboxes'
 
 USER_STARTING_QUOTA = 5
 AGENT_STARTING_QUOTA = 5
@@ -62,8 +62,8 @@ def purchase_block(unused_credits_nearby: int = 0) -> dict:
     block = {
         'pricing': PRICE_TEXT,
         'what_you_get': (
-            f'{PACK_INBOXES} more inboxes, and every inbox already on the account '
-            f'becomes permanent (free ones last {FREE_INBOX_DAYS} days). One payment, no subscription.'
+            f'{PACK_INBOXES} more inboxes, each receiving mail for {INBOX_DAYS} days from '
+            'the day it is created. One payment, no subscription; unused ones do not expire.'
         ),
         'pricing_url': f'{SITE_URL}/pricing.html',
         'buy_with_api': (
@@ -208,19 +208,11 @@ REGISTER_V6_PREFIX = 64
 
 # --- Inbox lifetime ---
 #
-# Creating an inbox costs one credit. On a free account it expires after
-# FREE_INBOX_DAYS, which is plenty for a one-off verification code. Any payment
-# makes every inbox on the account permanent, past and future: see lifetime.py.
-#
-# KEEP_INBOX_CREDITS is the older way to keep a single inbox. It is no longer
-# advertised, but still works for an account that was given credits without
-# paying, and for callers written against it.
-#
-# Inboxes created before expiry existed have no expires_at and stay permanent.
-# An expired address is never handed to anyone else: its row is kept, which
-# reserves it, and it can still be kept (revived) by its owner.
-FREE_INBOX_DAYS = 30
-KEEP_INBOX_CREDITS = 30
+# Every inbox, free or bought, stops receiving mail this long after creation.
+# Inboxes from before expiry existed, and ones their owner paid to keep while
+# that was sold, have no expires_at and stay permanent. An address is never
+# handed to anyone else.
+INBOX_DAYS = 30
 
 # --- Feedback ---
 #

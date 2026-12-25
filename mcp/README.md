@@ -50,7 +50,7 @@ Get an API key at https://emptyinbox.me/settings.html
 
 | Tool | Description |
 |------|-------------|
-| `create_inbox` | Create a new email address; it expires after 30 days on a free account, never once it has paid |
+| `create_inbox` | Create a new email address; it expires after 30 days |
 | `list_inboxes` | List all inboxes on your account |
 | `list_messages` | List received messages, each with its extracted code, action link and text preview |
 | `get_message` | Get one message parsed (code, links, plain text), or `format="text"` for a flat rendering |
@@ -72,9 +72,8 @@ Get an API key at https://emptyinbox.me/settings.html
 
 ## Payment
 
-Every account starts with free inboxes. $5 buys 100 more that
-never expire, and makes the existing ones permanent. When the free ones run out,
-`create_inbox` returns the price and the agent can close the purchase without leaving the session:
+Every account starts with free inboxes. $5 buys 100 more.
+When the free ones run out, `create_inbox` returns the price and the agent can close the purchase without leaving the session:
 
 1. the agent tells its user the price and the user agrees
 2. `buy_quota` returns a `pay_url` — a page with a QR code, the exact amount and

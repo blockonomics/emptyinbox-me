@@ -1,6 +1,5 @@
 import { createElement } from "../../../utils/domHelpers.js";
 import { copyToClipboard } from "../../../utils/clipboard.js";
-import { confirmDialog } from "../../atoms/ConfirmDialog/index.js";
 
 const DAY_MS = 86400000;
 
@@ -19,7 +18,7 @@ export function lifetimeLabel(inbox) {
   return { text, short: text, tone: days <= 7 ? "soon" : "temporary" };
 }
 
-/** Header for the open inbox: address, copy, lifetime and the keep action. */
+/** Header for the open inbox: address, copy and lifetime. */
 export function createInboxDetail(inbox) {
   const container = createElement("div", "inbox-detail");
 
@@ -38,26 +37,6 @@ export function createInboxDetail(inbox) {
   badge.textContent = life.text;
   footer.appendChild(badge);
 
-  if (life.tone !== "permanent") {
-    const keep = createElement("button", "keep-inbox-btn");
-    keep.type = "button";
-    keep.textContent = inbox.expired ? "Restore permanently" : "Keep permanently";
-    keep.title = "Keep this address receiving mail forever, e.g. for password resets";
-    keep.addEventListener("click", offerPurchase);
-    footer.appendChild(keep);
-  }
-
   container.append(top, footer);
   return container;
-}
-
-// Free inboxes expire; any payment makes every inbox on the account permanent.
-async function offerPurchase() {
-  const buy = await confirmDialog({
-    title: "Keep your inboxes forever",
-    body: "<p>$5 makes every inbox you have permanent, expired ones included, and adds 100 more that never expire.</p>",
-    confirmText: "Buy inboxes",
-    cancelText: "Not now",
-  });
-  if (buy) document.getElementById("buy-quota-btn")?.click();
 }

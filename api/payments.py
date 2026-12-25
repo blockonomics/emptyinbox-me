@@ -13,11 +13,10 @@ from constants import (
     USDT_DECIMALS, CREDITS_PER_USD, BTC_DECIMALS, QUOTA_BUNDLES, DEFAULT_BUNDLE,
     PACK_USD, PACK_INBOXES, PRICE_TEXT,
     QUOTE_TTL_MINUTES, UNDERPAYMENT_TOLERANCE, MAX_PROVISIONAL_INTENTS,
-    MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS, SITE_URL,
+    MAX_PROVISIONAL_USD, MIN_CUSTOM_USD, MAX_CUSTOM_USD, MIN_PAYMENT_SATS,
     USDT_ORDER_TTL_MINUTES, USDT_MATCH_DAYS, USDT_OFFSET_MAX,
     MAX_UNCONFIRMED_CREDIT_USD, INTENT_REUSE_HOURS,
 )
-from lifetime import keep_all_inboxes
 from db_models import (
     User, UserSession, PaymentStatus, BtcPaymentIntent, PaymentCallback, UsdtOrder,
 )
@@ -577,13 +576,11 @@ def record_callback(txid, addr, status, value, crypto):
 
 
 def credit(user_id, quota):
-    """Add what a payment bought: inboxes, and no expiry on any of them."""
     user = db.session.query(User).filter_by(user_id=user_id).first()
     if not user:
         app.logger.error(f'Cannot credit unknown user {user_id}')
         return False
     user.inbox_quota += quota
-    keep_all_inboxes(user)
     return True
 
 

@@ -194,7 +194,7 @@ components:
         expires_at:
           type: ["string", "null"]
           format: date-time
-          description: When the inbox stops receiving mail. Null means permanent.
+          description: When the inbox stops receiving mail. Null only on older inboxes that never expire.
         permanent:
           type: boolean
         expired:
@@ -362,10 +362,9 @@ paths:
       summary: Create a new disposable email inbox
       description: |
         Creates a new inbox and returns its email address as plain text, or
-        JSON with `?format=json`. On a free account the inbox expires 30 days
-        after creation and then stops receiving mail; the expiry is also in
-        the `X-Inbox-Expires-At` header. Once an account has paid, none of its
-        inboxes expire, earlier ones included. Accounts normally start with 5
+        JSON with `?format=json`. The inbox expires 30 days after creation
+        and then stops receiving mail; the expiry is also in the
+        `X-Inbox-Expires-At` header. Accounts normally start with 5
         free inboxes; `inbox_quota` in registration and `GET /auth/me` is how
         many can still be created, so read it rather than assuming. When they
         run out this returns 402 with a link to POST /payments/quote, which
@@ -386,9 +385,6 @@ paths:
               schema:
                 type: string
                 format: date-time
-            X-Keep-Cost-Credits:
-              schema:
-                type: integer
           content:
             text/plain:
               schema:
@@ -400,11 +396,6 @@ paths:
                   - $ref: "#/components/schemas/Inbox"
                   - type: object
                     properties:
-                      keep_cost_credits:
-                        type: integer
-                        example: 30
-                      keep_url:
-                        type: string
                       note:
                         type: string
         "401":
@@ -428,7 +419,7 @@ paths:
                     type: string
                   pricing:
                     type: string
-                    example: "$5 for 100 inboxes that never expire"
+                    example: "$5 for 100 inboxes"
                   pricing_url:
                     type: string
                     example: https://emptyinbox.me/pricing.html
@@ -443,70 +434,6 @@ paths:
                   feedback:
                     type: string
                     description: How to report a price or payment problem.
-
-  /inbox/{address}/keep:
-    post:
-      operationId: keepInbox
-      summary: Make an inbox permanent
-      description: |
-        Rarely needed: any payment makes every inbox on the account permanent,
-        expired ones included. This keeps a single inbox on an account that has
-        not paid but holds at least 30 unused inboxes, and spends 30 of them.
-        Free and idempotent on an inbox that is already permanent.
-      parameters:
-        - name: address
-          in: path
-          required: true
-          schema:
-            type: string
-          example: clever.sunny.butterfly@emptyinbox.me
-      responses:
-        "200":
-          description: Inbox is permanent
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: "#/components/schemas/Inbox"
-                  - type: object
-                    properties:
-                      charged_credits:
-                        type: integer
-                        description: 30, or 0 if it was already permanent
-                      inbox_quota:
-                        type: integer
-                      message:
-                        type: string
-        "401":
-          description: Missing or invalid API key
-        "402":
-          description: |
-            Not enough inboxes left. Carries `credits_needed`, `credits_available`,
-            `suggested_purchase` (`usd` for `POST /payments/quote`) and the
-            usual purchase links.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: insufficient_quota
-                  credits_needed:
-                    type: integer
-                  credits_available:
-                    type: integer
-                  suggested_purchase:
-                    type: object
-                    properties:
-                      usd:
-                        type: integer
-                      credits:
-                        type: integer
-                      how:
-                        type: string
-        "404":
-          description: No such inbox on this account
 
   /feedback:
     post:
@@ -705,7 +632,7 @@ paths:
       operationId: listBundles
       summary: Get the price
       description: |
-        $5 buys 100 inboxes that never expire. Priced in USD and
+        $5 buys 100 inboxes. Priced in USD and
         quoted in BTC at purchase time. No authentication required.
       security: []
       responses:

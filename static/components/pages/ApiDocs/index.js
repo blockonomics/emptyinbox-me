@@ -158,7 +158,7 @@ export function renderApiDocsPage() {
           <span class="endpoint-path">/inbox</span>
         </div>
         <div class="endpoint-body">
-          <p class="endpoint-description">Creates a new disposable email inbox. Returns the email address as plain text. Accounts start with up to 5 free inboxes that last 30 days; once an account has paid, none of its inboxes expire. When they run out this returns <strong>402</strong> with links for buying more with Bitcoin. Humans can also buy at <a href="/inboxes.html" style="color: var(--color-primary);">emptyinbox.me/inboxes.html</a>.</p>
+          <p class="endpoint-description">Creates a new disposable email inbox. Returns the email address as plain text. The inbox receives mail for 30 days. Accounts start with up to 5 free inboxes. When they run out this returns <strong>402</strong> with links for buying more with Bitcoin. Humans can also buy at <a href="/inboxes.html" style="color: var(--color-primary);">emptyinbox.me/inboxes.html</a>.</p>
 
           <div class="response-example">
             <h4>Example Request</h4>
@@ -412,9 +412,9 @@ Your verification code is 482910. It expires in 10 minutes.</div>
       <div class="auth-info">
         <ul style="margin-left: 1.5rem; color: var(--color-text-secondary);">
           <li style="margin-bottom: 0.5rem;">Accounts start with up to <strong>5 free inboxes</strong>; <code>inbox_quota</code> is how many you can still create</li>
-          <li style="margin-bottom: 0.5rem;"><strong>$5</strong> buys 100 more that never expire — agents pay with Bitcoin via <code>POST /api/payments/quote</code>; humans at <a href="/inboxes.html" style="color: var(--color-primary);">emptyinbox.me/inboxes.html</a></li>
+          <li style="margin-bottom: 0.5rem;"><strong>$5</strong> buys 100 more — agents pay with Bitcoin via <code>POST /api/payments/quote</code>; humans at <a href="/inboxes.html" style="color: var(--color-primary);">emptyinbox.me/inboxes.html</a></li>
           <li style="margin-bottom: 0.5rem;">Messages are automatically deleted after <strong>7 days</strong></li>
-          <li style="margin-bottom: 0.5rem;">Free inboxes expire <strong>30 days</strong> after creation and stop receiving mail. Once an account has paid, none of its inboxes expire</li>
+          <li style="margin-bottom: 0.5rem;">Inboxes expire <strong>30 days</strong> after creation and stop receiving mail</li>
           <li style="margin-bottom: 0.5rem;">Registration is limited to <strong>3 new accounts per IP per 24 hours</strong></li>
           <li>Full OpenAPI 3.1 spec available at <a href="/openapi.yaml" style="color: var(--color-primary);">/openapi.yaml</a></li>
         </ul>

@@ -165,5 +165,5 @@ sudo postfix/setup_postfix.sh YOUR_HOSTNAME YOUR_DOMAIN YOUR_SECRET
 
 ## Pricing
 
-- Free: 5 inboxes per account, 30 days each
-- $5: 100 inboxes that never expire, in Bitcoin or USDT (via Blockonomics — no credit card, no KYC)
+- Free: 5 inboxes per account
+- $5: 100 more, in Bitcoin or USDT (via Blockonomics — no credit card, no KYC)

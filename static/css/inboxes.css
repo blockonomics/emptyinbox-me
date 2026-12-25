@@ -267,26 +267,6 @@
   border-color: var(--color-danger-border);
 }
 
-.keep-inbox-btn {
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-primary);
-  background: none;
-  color: var(--color-primary);
-  transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
-}
-
-.keep-inbox-btn:hover:not(:disabled) {
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
-}
-
-.keep-inbox-btn:disabled { opacity: 0.6; cursor: wait; }
-
 /* Payment pending banner */
 .payment-pending-banner {
   display: flex;

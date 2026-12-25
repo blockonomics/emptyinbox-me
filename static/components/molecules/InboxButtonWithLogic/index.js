@@ -50,7 +50,7 @@ export function createInboxButtonWithLogic({ onCreating, onCreated }) {
 
         const buy = await confirmDialog({
           title: "No inboxes left",
-          body: "<p><strong>$5</strong> buys 100 more that never expire, and makes the ones you have permanent too.</p>",
+          body: "<p><strong>$5</strong> buys 100 more. Each one receives mail for 30 days.</p>",
           confirmText: "Buy inboxes",
           cancelText: "Not now",
         });
