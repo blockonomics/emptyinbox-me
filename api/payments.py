@@ -717,11 +717,12 @@ def record_callback(txid, addr, status, value, crypto):
 
 
 def credit(user_id, quota):
-    user = db.session.query(User).filter_by(user_id=user_id).first()
-    if not user:
+    # In one statement: another thread may be spending from the same balance.
+    added = (db.session.query(User).filter_by(user_id=user_id)
+             .update({'inbox_quota': User.inbox_quota + quota}, synchronize_session='fetch'))
+    if not added:
         app.logger.error(f'Cannot credit unknown user {user_id}')
         return False
-    user.inbox_quota += quota
     return True
 
 
